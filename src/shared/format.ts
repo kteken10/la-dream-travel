@@ -55,6 +55,16 @@ export function dayOffset(fromLocal: string, toLocal: string): number {
   return Math.round((b - a) / 86_400_000);
 }
 
+/** Date du jour dans un fuseau (« 2026-12-16 »), pour borner un calendrier ou calculer une date proposée. */
+export function todayIso(timeZone = "Europe/Paris", now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** « 2026-12-16 » + 3 → « 2026-12-19 » (date calendaire, sans fuseau). */
+export function addDays(isoDate: string, days: number): string {
+  return new Date(Date.parse(`${isoDate.slice(0, 10)}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
   return `${count} ${count > 1 ? plural : singular}`;
 }

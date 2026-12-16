@@ -21,10 +21,10 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "assets.duffel.com" },
-    ],
+    // Photos redimensionnées par le CDN d'Unsplash ; liste des domaines autorisés dans le chargeur.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    qualities: [70, 75],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
