@@ -66,6 +66,8 @@ export type ProviderOffer = {
   expiresAt: string;
   /** Identifiants des voyageurs chez le fournisseur (nécessaires pour émettre la commande). */
   providerPassengers: { id: string; type: PassengerType }[];
+  /** Prix tel que formulé par le fournisseur (montant et devise d'origine), pour émettre la commande. */
+  providerMeta?: { amount: string; currency: string };
 };
 
 /** Offre proposée au client : prix fournisseur + marge (R-PRIX-1). */
@@ -111,10 +113,11 @@ export interface FlightProvider {
   readonly label: string;
   readonly isDemo: boolean;
   search(query: SearchQuery, opts: { signal: AbortSignal }): Promise<ProviderOffer[]>;
-  reprice(offer: { providerOfferId: string; providerAmountCents: Cents; itinerary: Itinerary }): Promise<RepriceResult>;
+  reprice(offer: { providerOfferId: string; providerAmountCents: Cents }): Promise<RepriceResult>;
   createOrder(input: {
     providerOfferId: string;
     providerAmountCents: Cents;
+    providerMeta?: { amount: string; currency: string };
     passengers: OrderPassenger[];
   }): Promise<OrderResult>;
 }

@@ -75,6 +75,8 @@ create table public.flight_offers (
   provider              text not null check (provider in ('duffel', 'demo')),
   provider_offer_id     text not null,
   itinerary             jsonb not null,
+  provider_passengers   jsonb not null default '[]', -- identifiants des voyageurs chez le fournisseur
+  provider_meta         jsonb not null default '{}', -- prix d'origine et devise, pour l'émission
   provider_amount_cents integer not null check (provider_amount_cents > 0),
   margin_cents          integer not null check (margin_cents >= 0),
   total_cents           integer not null,
