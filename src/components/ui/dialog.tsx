@@ -56,7 +56,7 @@ export function DialogContent({ title, description, hideClose, footer, className
         </div>
         <div className="overflow-y-auto px-6 py-4">{children}</div>
         {footer && (
-          <div className="flex flex-col-reverse gap-2 border-t border-line bg-subtle/60 px-6 py-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 border-t border-line bg-subtle/60 px-6 py-4 sm:flex-row sm:flex-wrap sm:justify-end">
             {footer}
           </div>
         )}

@@ -1,0 +1,247 @@
+"use client";
+
+import { ArrowRight, CircleCheck, Lock, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { acceptPriceAction, cancelBookingAction, payAction } from "@/app/reservation/actions";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Alert } from "@/components/ui/surfaces";
+import type { PriceCheck } from "@/modules/booking";
+import { formatMoney } from "@/shared/money";
+
+type Props = {
+  reference: string;
+  check: PriceCheck;
+  /** Montant actuellement retenu pour la réservation (après une éventuelle baisse). */
+  totalCents: number;
+  gatewayLabel: string;
+  paymentCancelled: boolean;
+  previousFailure: string | null;
+};
+
+type Busy = "accept" | "search" | "abandon" | "pay" | "retry" | null;
+
+/**
+ * Résultat de la vérification du prix et décision du client (cas imposé : 430 € → 495 €).
+ * Une hausse ouvre une fenêtre avec trois issues explicites ; le paiement n'est proposé
+ * qu'une fois le prix confirmé, et toujours pour le montant affiché sur le bouton.
+ */
+export function PriceCheckPanel({ reference, check: initial, totalCents, gatewayLabel, paymentCancelled, previousFailure }: Props) {
+  const router = useRouter();
+  const [check, setCheck] = useState(initial);
+  // Montant du bouton « Payer » : mis à jour dès l'acceptation, sans attendre le rechargement de la page.
+  const [amount, setAmount] = useState(totalCents);
+  const [dialogOpen, setDialogOpen] = useState(initial.status === "increased");
+  const [busy, setBusy] = useState<Busy>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [, start] = useTransition();
+
+  const run = (kind: Busy, fn: () => Promise<void>) => {
+    setBusy(kind);
+    setError(null);
+    start(async () => {
+      try {
+        await fn();
+      } finally {
+        setBusy(null);
+      }
+    });
+  };
+
+  const showCheck = (next: PriceCheck) => {
+    setCheck(next);
+    if (next.status === "unchanged") setAmount(next.totalCents);
+    if (next.status === "decreased") setAmount(next.toCents);
+    if (next.status === "increased") setDialogOpen(true);
+    else router.refresh(); // montants à jour (baisse appliquée, nouveau prix accepté)
+  };
+
+  // La page est recalculée côté serveur dans la réponse de l'action (récapitulatif compris).
+  const accept = (seen: number) =>
+    run("accept", async () => {
+      const r = await acceptPriceAction(reference, seen);
+      if (!r.ok) return setError(r.error.message);
+      setCheck(r.data);
+      setDialogOpen(r.data.status === "increased");
+      if (r.data.status === "unchanged") setAmount(r.data.totalCents);
+      if (r.data.status === "decreased") setAmount(r.data.toCents);
+    });
+
+  const leave = (then: "search" | "home") =>
+    run(then === "search" ? "search" : "abandon", async () => {
+      const r = await cancelBookingAction(reference, then);
+      if (r && !r.ok) setError(r.error.message);
+    });
+
+  const pay = () =>
+    run("pay", async () => {
+      const r = await payAction(reference, amount);
+      if (!r) return; // redirection vers la page de paiement
+      if (!r.ok) return setError(r.error.message);
+      showCheck(r.data.priceCheck);
+    });
+
+  const otherFlights = (
+    <Button variant="secondary" onClick={() => leave("search")} loading={busy === "search"} disabled={busy !== null && busy !== "search"}>
+      Voir d&apos;autres vols
+    </Button>
+  );
+  const abandon = (className?: string) => (
+    <Button variant="ghost" className={className} onClick={() => leave("home")} loading={busy === "abandon"} disabled={busy !== null && busy !== "abandon"}>
+      Abandonner la réservation
+    </Button>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {paymentCancelled && check.status !== "increased" && (
+        <Alert tone="info" title="Paiement interrompu">
+          Vous êtes revenu sans payer : aucun montant n&apos;a été débité. Vous pouvez reprendre le paiement.
+        </Alert>
+      )}
+      {previousFailure && (
+        <Alert tone="danger" title="Le paiement précédent a été refusé">
+          {previousFailure}. Vous pouvez réessayer avec une autre carte.
+        </Alert>
+      )}
+      {error && <Alert tone="danger">{error}</Alert>}
+
+      {check.status === "unchanged" && (
+        <Alert tone="success" title="Tarif confirmé par la compagnie">
+          Nous venons de vérifier ce vol : il est disponible au prix de {formatMoney(check.totalCents)}.
+        </Alert>
+      )}
+      {check.status === "decreased" && (
+        <Alert tone="success" title="Bonne nouvelle : le prix a baissé">
+          La compagnie propose désormais ce vol à {formatMoney(check.toCents)} au lieu de {formatMoney(check.fromCents)}. Le nouveau
+          prix est appliqué.
+        </Alert>
+      )}
+      {check.status === "increased" && !dialogOpen && (
+        <Alert
+          tone="warning"
+          title={`Le prix est passé de ${formatMoney(check.fromCents)} à ${formatMoney(check.toCents)}`}
+          action={
+            <Button size="sm" variant="secondary" onClick={() => setDialogOpen(true)}>
+              Choisir
+            </Button>
+          }
+        >
+          Rien ne sera débité tant que vous n&apos;aurez pas accepté le nouveau prix.
+        </Alert>
+      )}
+      {check.status === "unavailable" && (
+        <Alert tone="danger" title="Ce vol n'est plus disponible">
+          {check.message} Vos voyageurs et vos coordonnées sont conservés : ils seront repris si vous choisissez un autre vol.
+          <div className="mt-3 flex flex-wrap gap-2">
+            {otherFlights}
+            {abandon()}
+          </div>
+        </Alert>
+      )}
+      {check.status === "expired" && (
+        <Alert tone="warning" title="Cette offre a expiré">
+          Les tarifs des compagnies ne sont garantis que pour une durée limitée. Relancez la recherche : vos voyageurs seront repris.
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => leave("search")} loading={busy === "search"}>
+              Relancer la recherche
+            </Button>
+          </div>
+        </Alert>
+      )}
+      {check.status === "error" && (
+        <Alert
+          tone="danger"
+          title="Impossible de vérifier le prix"
+          action={
+            <Button size="sm" variant="secondary" loading={busy === "retry"} onClick={() => run("retry", async () => router.refresh())}>
+              {busy !== "retry" && <RefreshCw aria-hidden />}
+              Réessayer
+            </Button>
+          }
+        >
+          {check.message} Par sécurité, le paiement n&apos;est proposé qu&apos;après une vérification réussie.
+        </Alert>
+      )}
+
+      {(check.status === "unchanged" || check.status === "decreased") && (
+        <div className="flex flex-col gap-2 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
+          <Button size="lg" onClick={pay} loading={busy === "pay"} disabled={busy !== null && busy !== "pay"} className="w-full sm:w-auto sm:self-end">
+            {busy !== "pay" && <Lock aria-hidden />}
+            Payer {formatMoney(amount)}
+          </Button>
+          <p className="text-[13px] text-ink-3 sm:text-right">
+            {gatewayLabel}. Vous serez débité de {formatMoney(amount)}, ni plus ni moins.
+          </p>
+        </div>
+      )}
+
+      {check.status === "increased" && (
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent
+            hideClose
+            className="sm:max-w-2xl"
+            title="Le prix de ce vol a changé"
+            description="La compagnie a modifié son tarif depuis votre recherche. Rien n'a été débité."
+            onInteractOutside={(e) => e.preventDefault()}
+            footer={
+              <>
+                {abandon("sm:mr-auto")}
+                {otherFlights}
+                <Button onClick={() => accept(check.toCents)} loading={busy === "accept"} disabled={busy !== null && busy !== "accept"}>
+                  {busy !== "accept" && <CircleCheck aria-hidden />}
+                  Accepter {formatMoney(check.toCents)}
+                </Button>
+              </>
+            }
+          >
+            <PriceDelta fromCents={check.fromCents} toCents={check.toCents} />
+            <ul className="mt-4 flex flex-col gap-2 text-sm text-ink-2">
+              <li className="flex gap-2">
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                <span>
+                  <strong className="font-semibold text-ink">Accepter</strong> : vous paierez {formatMoney(check.toCents)} ; vos voyageurs
+                  sont déjà enregistrés.
+                </span>
+              </li>
+              <li className="flex gap-2">
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                <span>
+                  <strong className="font-semibold text-ink">Voir d&apos;autres vols</strong> : même recherche, et vos informations seront
+                  reprises sur le vol choisi.
+                </span>
+              </li>
+            </ul>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+function PriceDelta({ fromCents, toCents }: { fromCents: number; toCents: number }) {
+  const diff = toCents - fromCents;
+  const percent = Math.round((diff / fromCents) * 100);
+  const Icon = diff > 0 ? TrendingUp : TrendingDown;
+  return (
+    <div className="grid grid-cols-3 items-center gap-3 rounded-lg bg-subtle p-4 text-center ring-1 ring-line">
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">Prix affiché</p>
+        <p className="tabular mt-1 text-lg text-ink-2 line-through decoration-ink-3">{formatMoney(fromCents)}</p>
+      </div>
+      <div className="flex flex-col items-center gap-1 text-warning">
+        <Icon className="size-5" aria-hidden />
+        <p className="tabular text-sm font-semibold">
+          {diff > 0 ? "+" : "−"}
+          {formatMoney(Math.abs(diff))} ({diff > 0 ? "+" : "−"}
+          {Math.abs(percent)} %)
+        </p>
+      </div>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">Nouveau prix</p>
+        <p className="tabular mt-1 text-xl font-semibold text-ink">{formatMoney(toCents)}</p>
+      </div>
+    </div>
+  );
+}
