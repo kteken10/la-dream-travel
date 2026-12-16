@@ -275,6 +275,6 @@ const promises = [
   {
     icon: ShieldCheck,
     title: "Paiement sécurisé",
-    text: "Le paiement est confié à Stripe et confirmé par un message signé du serveur, jamais par la seule page de retour.",
+    text: "Une réservation n'est payée qu'à réception de la notification du prestataire, vérifiée par le serveur, jamais sur la seule page de retour.",
   },
 ];
