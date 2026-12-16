@@ -1,5 +1,8 @@
 import { computeMargin, type Cents, type MarginSettings } from "@/shared/money";
-import type { PricedOffer, ProviderOffer, ProviderId } from "@/modules/flights/domain/types";
+import type { Itinerary, PricedOffer, ProviderOffer, ProviderId } from "@/modules/flights/domain/types";
+
+/** Ce dont le tri et les filtres ont besoin : vaut pour l'offre serveur comme pour celle envoyée au navigateur. */
+export type Rankable = { itinerary: Itinerary; totalCents: Cents };
 
 /** Applique la marge en vigueur (R-PRIX-1). */
 export function priceOffer(offer: ProviderOffer, margin: MarginSettings): PricedOffer {
@@ -34,11 +37,11 @@ export function mergeOffers(offers: PricedOffer[]): PricedOffer[] {
 
 export type SortKey = "price" | "duration" | "departure";
 
-export const totalDuration = (o: PricedOffer) => o.itinerary.slices.reduce((sum, s) => sum + s.durationMinutes, 0);
-export const maxStops = (o: PricedOffer) => Math.max(...o.itinerary.slices.map((s) => s.segments.length - 1));
-const departure = (o: PricedOffer) => o.itinerary.slices[0]?.departingAt ?? "";
+export const totalDuration = (o: Rankable) => o.itinerary.slices.reduce((sum, s) => sum + s.durationMinutes, 0);
+export const maxStops = (o: Rankable) => Math.max(...o.itinerary.slices.map((s) => s.segments.length - 1));
+const departure = (o: Rankable) => o.itinerary.slices[0]?.departingAt ?? "";
 
-export function sortOffers<T extends PricedOffer>(offers: T[], key: SortKey = "price"): T[] {
+export function sortOffers<T extends Rankable>(offers: T[], key: SortKey = "price"): T[] {
   const copy = [...offers];
   const byPrice = (a: T, b: T) => a.totalCents - b.totalCents;
   copy.sort((a, b) => {
@@ -68,7 +71,7 @@ export type OfferFilters = {
 
 export const emptyFilters: OfferFilters = { maxStops: null, airlines: [], departureWindows: [], maxPriceCents: null };
 
-export function filterOffers<T extends PricedOffer>(offers: T[], f: OfferFilters): T[] {
+export function filterOffers<T extends Rankable>(offers: T[], f: OfferFilters): T[] {
   return offers.filter((o) => {
     if (f.maxStops !== null && maxStops(o) > f.maxStops) return false;
     if (f.airlines.length > 0 && !f.airlines.includes(o.itinerary.owner.iata)) return false;
@@ -86,7 +89,7 @@ export function filterOffers<T extends PricedOffer>(offers: T[], f: OfferFilters
 }
 
 /** Valeurs disponibles pour construire les filtres. */
-export function facets(offers: PricedOffer[]) {
+export function facets(offers: Rankable[]) {
   const airlines = new Map<string, { iata: string; name: string; minCents: Cents }>();
   let min = Infinity;
   let max = 0;
