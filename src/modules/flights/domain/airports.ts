@@ -166,7 +166,8 @@ export function searchAirports(input: string, limit = 8): Airport[] {
       else if (code.startsWith(q)) score = 60;
       else if (normalize(a.name).includes(q)) score = 40;
       else if (normalize(a.country).startsWith(q)) score = 20;
-      return { a, score: score + (a.isCity ? 5 : 0) };
+      // Le bonus « toute la ville » ne s'applique qu'à un aéroport qui correspond déjà à la saisie.
+      return { a, score: score >= 0 && a.isCity ? score + 5 : score };
     })
     .filter((s) => s.score >= 0)
     .sort((x, y) => y.score - x.score || x.a.city.localeCompare(y.a.city, "fr"));
