@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/*
+ * Design system L.A Dream Travel : jetons.
+ * Un écran demande un rôle, jamais une valeur : `bg-surface`, `text-ink-2`, `border-line`…
+ * La palette par défaut de Tailwind est retirée pour que seules ces couleurs existent.
+ * Contrastes vérifiés par src/design/tokens.test.ts (texte ≥ 4,5:1, texte principal ≥ 7:1).
+ */
+@theme {
+  --color-*: initial;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Surfaces, du fond vers l'avant */
+  --color-canvas: #f6f5f1;       /* fond de page, sable clair */
+  --color-surface: #ffffff;      /* carte, panneau, champ */
+  --color-subtle: #f0eee8;       /* zone secondaire, en-tête de tableau */
+  --color-muted: #e8e5dd;        /* survol discret, piste de progression */
+  --color-line: #e3e0d8;         /* séparateur, contour */
+  --color-line-strong: #cbc6ba;  /* contour au survol, champ actif */
+
+  /* Texte */
+  --color-ink: #13202f;          /* principal */
+  --color-ink-2: #46505e;        /* secondaire */
+  --color-ink-3: #5f6875;        /* tertiaire, méta */
+  --color-ink-inverse: #ffffff;
+
+  /* Accent unique : bleu Pacifique. Bouton principal, lien, étape en cours, prix mis en avant. */
+  --color-accent: #0e5e6f;
+  --color-accent-hover: #0a4c5a;
+  --color-accent-soft: #e3eff1;
+  --color-accent-ink: #0b4f5d;
+
+  /* Sémantique : toujours accompagnée d'une icône et d'un mot */
+  --color-success: #157347;
+  --color-success-soft: #e5f3eb;
+  --color-warning: #a1520b;
+  --color-warning-soft: #fcf0df;
+  --color-danger: #b42318;
+  --color-danger-soft: #fcebea;
+  --color-info: #2453b8;
+  --color-info-soft: #e8eefb;
+
+  /* Voile des photographies (lisibilité du texte posé dessus) */
+  --color-scrim: rgb(10 22 33 / 0.55);
+
+  /* Typographie */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Formes */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+
+  /* Ombres : légères ; seule une surface flottante porte une ombre marquée */
+  --shadow-card: 0 1px 2px rgb(19 32 47 / 0.05), 0 1px 1px rgb(19 32 47 / 0.03);
+  --shadow-raised: 0 4px 16px -4px rgb(19 32 47 / 0.12), 0 1px 3px rgb(19 32 47 / 0.06);
+  --shadow-float: 0 18px 40px -12px rgb(19 32 47 / 0.28), 0 4px 10px rgb(19 32 47 / 0.06);
+
+  /* Mouvement */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 180ms var(--ease-out);
+  --animate-rise-in: rise-in 240ms var(--ease-out);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  /* Chiffres alignés partout où l'on compare des montants ou des horaires */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

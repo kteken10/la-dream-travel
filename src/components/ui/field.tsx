@@ -1,0 +1,73 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import { cloneElement, isValidElement, useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
+
+const controlBase =
+  "w-full rounded-md border border-line bg-surface text-[15px] text-ink shadow-card transition-colors duration-150 placeholder:text-ink-3 hover:border-line-strong focus-visible:border-accent focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent/15 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-3 aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/15";
+
+export function Input({ className, ...props }: ComponentProps<"input">) {
+  return <input className={cn(controlBase, "h-11 px-3.5", className)} {...props} />;
+}
+
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
+  return <textarea className={cn(controlBase, "min-h-24 px-3.5 py-2.5 leading-relaxed", className)} {...props} />;
+}
+
+/** Liste native : accessible, et adaptée au sélecteur du téléphone. */
+export function Select({ className, children, ...props }: ComponentProps<"select">) {
+  return (
+    <div className="relative">
+      <select className={cn(controlBase, "h-11 appearance-none pr-10 pl-3.5", className)} {...props}>
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
+    </div>
+  );
+}
+
+type FieldProps = {
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: string | null;
+  className?: string;
+  /** Le contrôle (Input, Select, Textarea…) : il reçoit id, aria-invalid et aria-describedby. */
+  children: ReactElement<Record<string, unknown>>;
+  optional?: boolean;
+};
+
+export function Field({ label, hint, error, className, children, optional }: FieldProps) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const control = isValidElement(children)
+    ? cloneElement(children, {
+        id: (children.props.id as string | undefined) ?? id,
+        "aria-invalid": error ? true : undefined,
+        "aria-describedby": describedBy,
+      })
+    : children;
+  const controlId = (isValidElement(children) && (children.props.id as string | undefined)) || id;
+
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <label htmlFor={controlId} className="text-sm font-medium text-ink">
+        {label}
+        {optional && <span className="ml-1 font-normal text-ink-3">(facultatif)</span>}
+      </label>
+      {control}
+      {hint && !error && (
+        <p id={hintId} className="text-[13px] text-ink-3">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-[13px] font-medium text-danger" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
