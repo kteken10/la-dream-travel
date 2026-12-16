@@ -139,6 +139,13 @@ export function airportLabel(iata: string): string {
   return a ? `${a.city} (${a.iata})` : iata;
 }
 
+/** Aéroport principal d'un code ville (PAR → CDG) ; un code d'aéroport est renvoyé tel quel. */
+export function primaryAirport(iata: string): string {
+  const a = findAirport(iata);
+  if (!a?.isCity) return iata.toUpperCase();
+  return airports.find((x) => !x.isCity && x.city === a.city)?.iata ?? a.iata;
+}
+
 export const cityName = (iata: string) => findAirport(iata)?.city ?? iata;
 
 function normalize(text: string) {

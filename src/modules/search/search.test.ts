@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { primaryAirport } from "@/modules/flights/domain/airports";
 import { createDemoProvider, demoTotal } from "@/modules/flights/infrastructure/demo-provider";
 import type { FlightProvider, ProviderOffer, SearchQuery } from "@/modules/flights/domain/types";
 import { searchFlights } from "./application/search-flights";
@@ -59,6 +60,23 @@ describe("fournisseur de démonstration", () => {
       const r = await demo.reprice(offer);
       expect(r).toMatchObject({ status: "available", providerAmountCents: offer.providerAmountCents });
     }
+  });
+
+  it("fait partir les vols d'un aéroport réel, jamais d'un code ville", async () => {
+    const offers = await demo.search(parisLisbon, { signal: new AbortController().signal });
+    for (const o of offers) {
+      expect(o.itinerary.slices[0]!.origin).toBe("CDG");
+      expect(o.itinerary.slices[0]!.segments[0]!.origin).toBe("CDG");
+    }
+    expect(primaryAirport("ROM")).toBe("FCO");
+    expect(primaryAirport("ory")).toBe("ORY");
+  });
+
+  it("propose des vols avec escale pour que les filtres aient un sens", async () => {
+    const offers = await demo.search(parisLisbon, { signal: new AbortController().signal });
+    const stops = offers.map((o) => o.itinerary.slices[0]!.segments.length - 1);
+    expect(stops).toContain(0);
+    expect(stops.some((n) => n > 0)).toBe(true);
   });
 
   it("génère un aller-retour avec deux trajets cohérents", async () => {

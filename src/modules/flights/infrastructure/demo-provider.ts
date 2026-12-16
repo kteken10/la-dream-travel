@@ -1,5 +1,5 @@
 import { computeMargin, providerPriceForTotal, type Cents, type MarginSettings } from "@/shared/money";
-import { distanceKm, findAirport } from "../domain/airports";
+import { distanceKm, findAirport, primaryAirport } from "../domain/airports";
 import type {
   CabinClass,
   Carrier,
@@ -78,7 +78,9 @@ function addMinutesLocal(localDate: string, hhmm: string, minutes: number): stri
 const flightMinutes = (from: string, to: string) => Math.max(50, Math.round((distanceKm(from, to) / 820) * 60 + 35));
 
 function buildSegment(carrier: Carrier, number: number, from: string, to: string, departLocal: string): Segment {
-  const duration = flightMinutes(from, to);
+  // Quelques minutes d'écart d'un vol à l'autre (appareil, couloir aérien), comme sur un vrai trajet.
+  const jitter = ((number * 7) % 5) * 5 - 10;
+  const duration = Math.max(45, flightMinutes(from, to) + jitter);
   const arrival = new Date(Date.parse(`${departLocal}Z`) + (duration + tzOffsetMinutes(to) - tzOffsetMinutes(from)) * 60_000);
   return {
     marketingCarrier: carrier,
@@ -153,10 +155,14 @@ function generate(q: SearchQuery, margin: MarginSettings): Generated[] {
   if (PARIS.has(q.origin) && ROME.has(q.destination) && !chosen.includes("12:30")) chosen.push("12:30");
   const pax = passengerCount(q.passengers);
   const longHaul = distance > 5500;
+  // Un vol part d'un aéroport, jamais d'un code ville : PAR → CDG, ROM → FCO…
+  const from = primaryAirport(q.origin);
+  const to = primaryAirport(q.destination);
 
   return chosen.sort().map((slot, index): Generated => {
     const carrier = carriers[(index + (seed % 3)) % carriers.length]!;
-    const withStop = longHaul ? random() < 0.55 : random() < 0.3;
+    // Une offre sur trois environ avec escale, pour que les filtres et le tri par durée aient un sens.
+    const withStop = longHaul ? random() < 0.55 : index % 3 === 2 || random() < 0.15;
     let number = 100 + Math.floor(random() * 800);
     const volatile = PARIS.has(q.origin) && q.destination === "LIS" && slot === "07:05";
     const soldOut = PARIS.has(q.origin) && ROME.has(q.destination) && slot === "12:30";
@@ -172,10 +178,10 @@ function generate(q: SearchQuery, margin: MarginSettings): Generated[] {
       number = 412;
       outStop = false;
     }
-    const slices = [buildSlice(q.origin, q.destination, q.departureDate, slot, outCarrier, number, outStop)];
+    const slices = [buildSlice(from, to, q.departureDate, slot, outCarrier, number, outStop)];
     if (q.returnDate) {
       const backSlot = slots[(index * 3 + 4) % slots.length]!;
-      slices.push(buildSlice(q.destination, q.origin, q.returnDate, backSlot, outCarrier, number + 1, outStop && random() < 0.7));
+      slices.push(buildSlice(to, from, q.returnDate, backSlot, outCarrier, number + 1, outStop && random() < 0.7));
     }
 
     const variation = 0.82 + random() * 0.5;
