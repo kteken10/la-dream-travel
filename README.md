@@ -48,16 +48,18 @@ Mot de passe commun : **`LaDream-Demo-2026`**. La page de connexion les propose 
 
 | | |
 |---|---|
-| ![Changement de prix](docs/captures/04-changement-de-prix.png) | ![Tableau de bord de l'agence](docs/captures/07-agence-tableau-de-bord.png) |
-| Le prix passe de 430 € à 495 € | Tableau de bord de l'agence |
-| ![Laboratoire de paiement](docs/captures/10-agence-laboratoire.png) | ![Demande au-delà du plafond](docs/captures/15-entreprise-demande.png) |
+| ![Résultats Duffel et fournisseur simulé](docs/captures/02-resultats.png) | ![Changement de prix](docs/captures/04-changement-de-prix.png) |
+| Vols Duffel (mode test) fusionnés et triés par prix | Le prix passe de 430 € à 495 € |
+| ![Page de paiement Stripe](docs/captures/06-paiement-stripe.png) | ![Tableau de bord de l'agence](docs/captures/08-agence-tableau-de-bord.png) |
+| Page de paiement Stripe (mode test), à 495 € | Tableau de bord de l'agence |
+| ![Laboratoire de paiement](docs/captures/11-agence-laboratoire.png) | ![Demande au-delà du plafond](docs/captures/16-entreprise-demande.png) |
 | Laboratoire de paiement | Demande au-delà du plafond du manager |
 
 | | | |
 |---|---|---|
-| ![Résultats sur mobile](docs/captures/17-mobile-resultats.png) | ![Changement de prix sur mobile](docs/captures/18-mobile-changement-de-prix.png) | ![Confirmation sur mobile](docs/captures/19-mobile-confirmation.png) |
+| ![Résultats sur mobile](docs/captures/18-mobile-resultats.png) | ![Changement de prix sur mobile](docs/captures/19-mobile-changement-de-prix.png) | ![Confirmation sur mobile](docs/captures/20-mobile-confirmation.png) |
 
-Les 19 captures (ordinateur 1440 px, mobile 390 px) sont dans [docs/captures](docs/captures).
+Les 20 captures (ordinateur 1440 px, mobile 390 px), prises sur la démo en ligne avec Stripe et Duffel en mode test, sont dans [docs/captures](docs/captures).
 
 ## Installation locale
 
