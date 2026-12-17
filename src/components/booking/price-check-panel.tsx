@@ -246,14 +246,15 @@ function PriceDelta({ fromCents, toCents }: { fromCents: number; toCents: number
   const percent = Math.round((diff / fromCents) * 100);
   const Icon = diff > 0 ? TrendingUp : TrendingDown;
   return (
-    <div className="grid grid-cols-3 items-center gap-3 rounded-xl bg-subtle p-5 text-center ring-1 ring-line ring-inset">
+    <div className="grid grid-cols-2 items-center gap-3 rounded-xl bg-subtle p-4 text-center ring-1 ring-line ring-inset sm:grid-cols-3 sm:p-5">
       <div>
         <p className="text-[11px] font-medium tracking-[0.16em] text-ink-3 uppercase">Prix affiché</p>
-        <p className="tabular mt-1 font-display text-[24px] leading-tight text-ink-3 line-through decoration-ink-3/60 decoration-1">
+        <p className="tabular mt-1 font-display text-[20px] leading-tight text-ink-3 line-through decoration-ink-3/60 decoration-1 sm:text-[24px]">
           {formatMoney(fromCents)}
         </p>
       </div>
-      <div className="flex flex-col items-center gap-1 text-sun-ink">
+      {/* Sur téléphone, l'écart passe sous les deux prix pour leur laisser toute la largeur. */}
+      <div className="order-last col-span-2 flex items-center justify-center gap-2 text-sun-ink sm:order-none sm:col-span-1 sm:flex-col sm:gap-1">
         <Icon className="size-5" aria-hidden />
         <p className="tabular text-sm font-semibold">
           {diff > 0 ? "+" : "−"}
@@ -263,7 +264,7 @@ function PriceDelta({ fromCents, toCents }: { fromCents: number; toCents: number
       </div>
       <div>
         <p className="text-[11px] font-medium tracking-[0.16em] text-ink-3 uppercase">Nouveau prix</p>
-        <p className="tabular mt-1 font-display text-[30px] leading-tight text-ink">{formatMoney(toCents)}</p>
+        <p className="tabular mt-1 font-display text-[26px] leading-tight text-ink sm:text-[30px]">{formatMoney(toCents)}</p>
       </div>
     </div>
   );
