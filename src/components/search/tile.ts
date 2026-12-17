@@ -1,10 +1,11 @@
 /**
- * Champ « tuile » du moteur de recherche : l'étiquette est posée dans le cadre, au-dessus de la valeur.
- * Partagé par l'aéroport, les dates et les voyageurs pour que les cinq champs soient strictement identiques.
+ * Segments de la barre de recherche : sur ordinateur, une seule barre découpée en zones (départ, arrivée, dates,
+ * voyageurs) ; sur téléphone, les mêmes zones empilées. La zone active se détache en blanc avec une ombre,
+ * qu'elle ait le focus clavier ou qu'elle ait ouvert son panneau (calendrier, voyageurs, suggestions).
  */
-export const tile =
-  "relative flex h-16 w-full flex-col justify-center rounded-xl border border-line-strong/80 bg-surface px-4 text-left transition-[border-color,box-shadow] duration-150 hover:border-ink-3/60 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/8";
-export const tileError = "border-danger hover:border-danger focus-within:border-danger focus-within:ring-danger/10";
-export const tileLabel = "text-[10.5px] font-medium tracking-[0.16em] text-ink-3 uppercase";
-export const tileValue =
-  "mt-1 w-full truncate bg-transparent text-[15.5px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-ink-3";
+export const segment =
+  "relative flex min-h-[66px] w-full flex-col justify-center rounded-[16px] px-4 text-left transition-[background-color,box-shadow] duration-200 hover:bg-subtle focus-within:bg-surface focus-within:shadow-raised focus-within:ring-1 focus-within:ring-line data-[open]:bg-surface data-[open]:shadow-raised data-[open]:ring-1 data-[open]:ring-line has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent focus-visible:ring-2 focus-visible:ring-accent";
+export const segmentError = "ring-1 ring-danger/70 hover:ring-danger focus-within:ring-danger data-[open]:ring-danger";
+export const segmentLabel = "text-[12.5px] leading-tight font-semibold text-ink";
+export const segmentValue =
+  "mt-1 block w-full truncate bg-transparent text-[15px] leading-tight text-ink-2 outline-none placeholder:text-ink-3 focus-visible:outline-none";

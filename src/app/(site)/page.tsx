@@ -113,7 +113,12 @@ function SwooshUnderline() {
 }
 
 async function HomeSearchForm() {
-  return <SearchForm today={await today()} />;
+  return (
+    <SearchForm
+      today={await today()}
+      note="Tarifs comparés entre nos fournisseurs, frais de service inclus. Aucun débit sans votre accord."
+    />
+  );
 }
 
 /* ----------------------------------------------------------------------------- Assurances */

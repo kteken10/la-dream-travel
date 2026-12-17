@@ -1,11 +1,12 @@
 "use client";
 
-import { Minus, Plus, Users } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
+import { useId } from "react";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cabinLabels, type CabinClass, type PassengerCounts } from "@/modules/flights/domain/types";
 import { cn } from "@/lib/cn";
-import { tile, tileError, tileLabel } from "./tile";
+import { segment, segmentError, segmentLabel, segmentValue } from "./tile";
 
 type Props = {
   value: PassengerCounts;
@@ -13,6 +14,7 @@ type Props = {
   onChange: (value: PassengerCounts) => void;
   onCabinChange: (cabin: CabinClass) => void;
   error?: string;
+  className?: string;
 };
 
 const rows: { key: keyof PassengerCounts; label: string; hint: string }[] = [
@@ -26,7 +28,8 @@ export function summarizePassengers(p: PassengerCounts) {
   return `${total} voyageur${total > 1 ? "s" : ""}`;
 }
 
-export function PassengersPicker({ value, cabin, onChange, onCabinChange, error }: Props) {
+export function PassengersPicker({ value, cabin, onChange, onCabinChange, error, className }: Props) {
+  const id = useId();
   const total = value.adults + value.children + value.infants;
   const bounds = (key: keyof PassengerCounts) => ({
     min: key === "adults" ? 1 : 0,
@@ -34,23 +37,26 @@ export function PassengersPicker({ value, cabin, onChange, onCabinChange, error 
   });
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={cn("flex", className)}>
       <Popover>
         <PopoverTrigger
-          aria-labelledby="voyageurs-label voyageurs-value"
-          className={cn(tile, "focus-visible:outline-none", error && tileError)}
+          aria-labelledby={`${id}-label ${id}-value`}
+          className={cn(
+            segment,
+            "focus-visible:outline-none data-[state=open]:bg-surface data-[state=open]:shadow-raised data-[state=open]:ring-1 data-[state=open]:ring-line",
+            error && segmentError,
+          )}
         >
-          <span className={tileLabel} id="voyageurs-label">
+          <span className={segmentLabel} id={`${id}-label`}>
             Voyageurs et classe
           </span>
-          <span className="mt-1 flex w-full items-center gap-2 text-[15.5px] font-medium text-ink" id="voyageurs-value">
-            <Users className="size-4 shrink-0 text-sky-ink" aria-hidden />
+          <span className={cn(segmentValue, "flex items-center gap-1.5")} id={`${id}-value`}>
             <span className="truncate">
-              {summarizePassengers(value)} <span className="font-normal text-ink-3">· {cabinLabels[cabin]}</span>
+              <span className="font-medium text-ink">{summarizePassengers(value)}</span> · {cabinLabels[cabin]}
             </span>
           </span>
         </PopoverTrigger>
-        <PopoverContent align="end" aria-label="Voyageurs et classe">
+        <PopoverContent align="end" sideOffset={10} aria-label="Voyageurs et classe" className="rounded-[20px] p-5">
           <div className="flex flex-col divide-y divide-line">
             {rows.map(({ key, label, hint }) => {
               const { min, max } = bounds(key);
@@ -63,7 +69,7 @@ export function PassengersPicker({ value, cabin, onChange, onCabinChange, error 
                   <div className="flex items-center gap-3" role="group" aria-label={label}>
                     <button
                       type="button"
-                      className="flex size-9 items-center justify-center rounded-full border border-line text-ink-2 hover:border-line-strong hover:text-ink disabled:opacity-40"
+                      className="flex size-9 items-center justify-center rounded-full border border-line-strong text-ink transition-colors hover:border-accent hover:bg-accent-soft disabled:border-line disabled:text-ink-3 disabled:opacity-50 disabled:hover:bg-transparent"
                       onClick={() => onChange({ ...value, [key]: value[key] - 1 })}
                       disabled={value[key] <= min}
                       aria-label={`Retirer un ${label.toLowerCase().slice(0, -1)}`}
@@ -75,7 +81,7 @@ export function PassengersPicker({ value, cabin, onChange, onCabinChange, error 
                     </output>
                     <button
                       type="button"
-                      className="flex size-9 items-center justify-center rounded-full border border-line text-ink-2 hover:border-line-strong hover:text-ink disabled:opacity-40"
+                      className="flex size-9 items-center justify-center rounded-full border border-line-strong text-ink transition-colors hover:border-accent hover:bg-accent-soft disabled:border-line disabled:text-ink-3 disabled:opacity-50 disabled:hover:bg-transparent"
                       onClick={() => onChange({ ...value, [key]: value[key] + 1 })}
                       disabled={value[key] >= max}
                       aria-label={`Ajouter un ${label.toLowerCase().slice(0, -1)}`}
@@ -114,12 +120,11 @@ export function PassengersPicker({ value, cabin, onChange, onCabinChange, error 
             </fieldset>
           </div>
           <p className="mt-3 text-xs text-ink-3">9 voyageurs au maximum par réservation.</p>
-          <Button asChild variant="secondary" size="sm" className="mt-3 w-full">
+          <Button asChild size="sm" className="mt-4 w-full">
             <PopoverClose>Valider</PopoverClose>
           </Button>
         </PopoverContent>
       </Popover>
-      {error && <p className="text-[13px] font-medium text-danger">{error}</p>}
     </div>
   );
 }
