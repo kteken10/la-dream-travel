@@ -68,7 +68,7 @@ async function VerificationStep({ params, searchParams }: Props) {
           previousFailure={booking.status === "payment_failed" ? lastPayment?.failureReason ?? "Paiement refusé" : null}
         />
 
-        <section className="rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
+        <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold text-ink">Voyageurs</h2>
             {booking.status === "draft" && editLink}
@@ -87,7 +87,7 @@ async function VerificationStep({ params, searchParams }: Props) {
           </ul>
         </section>
 
-        <section className="rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
+        <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold text-ink">Coordonnées</h2>
             {booking.status === "draft" && editLink}

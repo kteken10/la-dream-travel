@@ -35,7 +35,7 @@ export function ResultsFilters({ value, onChange, facets: f }: Props) {
     <div className="flex flex-col gap-6">
       <FilterGroup title="Escales">
         {stopOptions.map((opt) => {
-          const count = opt.value === null ? null : f.stops.find((s) => s.maxStops === opt.value)?.count ?? 0;
+          const count = opt.value === null ? null : (f.stops.find((s) => s.maxStops === opt.value)?.count ?? 0);
           return (
             <label key={opt.label} className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-ink">
               <input
@@ -109,7 +109,7 @@ export function ResultsFilters({ value, onChange, facets: f }: Props) {
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="flex flex-col">
-      <legend className="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">{title}</legend>
+      <legend className="mb-3 text-[11px] font-medium tracking-[0.16em] text-ink-3 uppercase">{title}</legend>
       {children}
     </fieldset>
   );

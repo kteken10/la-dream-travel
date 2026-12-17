@@ -34,7 +34,7 @@ async function FlightsContent({ searchParams }: { searchParams: PageProps<"/vols
         <Alert tone="warning" title="Certains critères manquent ou ne sont pas valides">
           {[...new Set(parsed.error.issues.map((i) => i.message))].join(" · ")}
         </Alert>
-        <div className="rounded-2xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-7">
+        <div className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
           <SearchForm today={today} />
         </div>
       </Container>
@@ -74,7 +74,7 @@ async function SearchResults({ query }: { query: SearchQuery }) {
 function FlightsPageFallback() {
   return (
     <>
-      <div className="h-[81px] border-b border-line bg-surface" aria-hidden />
+      <div className="h-[170px] border-b border-line bg-surface sm:h-[175px]" aria-hidden />
       <Container className="py-6 sm:py-8">
         <ResultsSkeleton />
       </Container>

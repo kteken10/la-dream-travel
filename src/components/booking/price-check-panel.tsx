@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CircleCheck, Lock, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, CircleCheck, Lock, RefreshCw, ShieldCheck, TrendingDown, TrendingUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { acceptPriceAction, cancelBookingAction, payAction } from "@/app/(site)/reservation/actions";
@@ -88,7 +88,13 @@ export function PriceCheckPanel({ reference, check: initial, totalCents, gateway
     </Button>
   );
   const abandon = (className?: string) => (
-    <Button variant="ghost" className={className} onClick={() => leave("home")} loading={busy === "abandon"} disabled={busy !== null && busy !== "abandon"}>
+    <Button
+      variant="ghost"
+      className={className}
+      onClick={() => leave("home")}
+      loading={busy === "abandon"}
+      disabled={busy !== null && busy !== "abandon"}
+    >
       Abandonner la réservation
     </Button>
   );
@@ -114,8 +120,8 @@ export function PriceCheckPanel({ reference, check: initial, totalCents, gateway
       )}
       {check.status === "decreased" && (
         <Alert tone="success" title="Bonne nouvelle : le prix a baissé">
-          La compagnie propose désormais ce vol à {formatMoney(check.toCents)} au lieu de {formatMoney(check.fromCents)}. Le nouveau
-          prix est appliqué.
+          La compagnie propose désormais ce vol à {formatMoney(check.toCents)} au lieu de {formatMoney(check.fromCents)}. Le nouveau prix
+          est appliqué.
         </Alert>
       )}
       {check.status === "increased" && !dialogOpen && (
@@ -166,14 +172,25 @@ export function PriceCheckPanel({ reference, check: initial, totalCents, gateway
       )}
 
       {(check.status === "unchanged" || check.status === "decreased") && (
-        <div className="flex flex-col gap-2 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
-          <Button size="lg" onClick={pay} loading={busy === "pay"} disabled={busy !== null && busy !== "pay"} className="w-full sm:w-auto sm:self-end">
+        <div className="flex flex-col gap-6 rounded-xl border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="flex flex-col gap-2">
+            <p className="text-[10.5px] font-medium tracking-[0.16em] text-ink-3 uppercase">Montant à payer</p>
+            <p className="tabular font-display text-[44px] leading-none text-ink">{formatMoney(amount)}</p>
+            <p className="flex items-start gap-1.5 text-[13px] leading-snug text-ink-3">
+              <ShieldCheck className="mt-px size-3.5 shrink-0 text-gold-ink" aria-hidden />
+              <span>{gatewayLabel}. Vous serez débité de ce montant, ni plus ni moins.</span>
+            </p>
+          </div>
+          <Button
+            size="lg"
+            onClick={pay}
+            loading={busy === "pay"}
+            disabled={busy !== null && busy !== "pay"}
+            className="w-full shrink-0 sm:w-auto sm:min-w-56"
+          >
             {busy !== "pay" && <Lock aria-hidden />}
             Payer {formatMoney(amount)}
           </Button>
-          <p className="text-[13px] text-ink-3 sm:text-right">
-            {gatewayLabel}. Vous serez débité de {formatMoney(amount)}, ni plus ni moins.
-          </p>
         </div>
       )}
 
@@ -199,14 +216,14 @@ export function PriceCheckPanel({ reference, check: initial, totalCents, gateway
             <PriceDelta fromCents={check.fromCents} toCents={check.toCents} />
             <ul className="mt-4 flex flex-col gap-2 text-sm text-ink-2">
               <li className="flex gap-2">
-                <ArrowRight className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-gold-ink" aria-hidden />
                 <span>
                   <strong className="font-semibold text-ink">Accepter</strong> : vous paierez {formatMoney(check.toCents)} ; vos voyageurs
                   sont déjà enregistrés.
                 </span>
               </li>
               <li className="flex gap-2">
-                <ArrowRight className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-gold-ink" aria-hidden />
                 <span>
                   <strong className="font-semibold text-ink">Voir d&apos;autres vols</strong> : même recherche, et vos informations seront
                   reprises sur le vol choisi.
@@ -225,10 +242,12 @@ function PriceDelta({ fromCents, toCents }: { fromCents: number; toCents: number
   const percent = Math.round((diff / fromCents) * 100);
   const Icon = diff > 0 ? TrendingUp : TrendingDown;
   return (
-    <div className="grid grid-cols-3 items-center gap-3 rounded-lg bg-subtle p-4 text-center ring-1 ring-line">
+    <div className="grid grid-cols-3 items-center gap-3 rounded-xl bg-subtle p-5 text-center ring-1 ring-line ring-inset">
       <div>
-        <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">Prix affiché</p>
-        <p className="tabular mt-1 text-lg text-ink-2 line-through decoration-ink-3">{formatMoney(fromCents)}</p>
+        <p className="text-[11px] font-medium tracking-[0.16em] text-ink-3 uppercase">Prix affiché</p>
+        <p className="tabular mt-1 font-display text-[24px] leading-tight text-ink-3 line-through decoration-ink-3/60 decoration-1">
+          {formatMoney(fromCents)}
+        </p>
       </div>
       <div className="flex flex-col items-center gap-1 text-warning">
         <Icon className="size-5" aria-hidden />
@@ -239,8 +258,8 @@ function PriceDelta({ fromCents, toCents }: { fromCents: number; toCents: number
         </p>
       </div>
       <div>
-        <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">Nouveau prix</p>
-        <p className="tabular mt-1 text-xl font-semibold text-ink">{formatMoney(toCents)}</p>
+        <p className="text-[11px] font-medium tracking-[0.16em] text-ink-3 uppercase">Nouveau prix</p>
+        <p className="tabular mt-1 font-display text-[30px] leading-tight text-ink">{formatMoney(toCents)}</p>
       </div>
     </div>
   );

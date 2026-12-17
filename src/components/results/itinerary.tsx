@@ -32,26 +32,28 @@ function ArrivalTime({ from, to, className }: { from: string; to: string; classN
 export function SliceLine({ slice, label }: { slice: Slice; label: string }) {
   const stops = slice.segments.length - 1;
   return (
-    <div className="grid grid-cols-[3.25rem_auto_1fr_auto] items-center gap-x-3 sm:grid-cols-[4rem_auto_1fr_auto] sm:gap-x-4">
-      <span className="text-[11px] font-semibold tracking-wide text-ink-3 uppercase">{label}</span>
+    <div className="grid grid-cols-[3.25rem_auto_1fr_auto] items-center gap-x-3 sm:grid-cols-[4.5rem_auto_1fr_auto] sm:gap-x-5">
+      <span className="text-[10.5px] font-medium tracking-[0.16em] text-ink-3 uppercase">{label}</span>
       <div className="text-right">
-        <p className="tabular text-[17px] leading-tight font-semibold text-ink">{formatLocalTime(slice.departingAt)}</p>
-        <p className="text-xs text-ink-3">{slice.origin}</p>
+        <p className="tabular text-[19px] leading-tight font-medium tracking-[-0.01em] text-ink">{formatLocalTime(slice.departingAt)}</p>
+        <p className="text-[12px] tracking-[0.06em] text-ink-3">{slice.origin}</p>
       </div>
-      <div className="flex min-w-0 flex-col items-center gap-1">
-        <p className="tabular text-xs text-ink-3">{formatDuration(slice.durationMinutes)}</p>
+      <div className="flex min-w-0 flex-col items-center gap-1.5">
+        <p className="tabular text-[12px] text-ink-3">{formatDuration(slice.durationMinutes)}</p>
         <div className="relative flex h-px w-full items-center justify-center bg-line-strong" aria-hidden>
+          <span className="absolute left-0 size-1.5 rounded-full bg-line-strong" />
           {slice.layovers.map((l) => (
-            <span key={l.airport} className="mx-1.5 size-1.5 rounded-full bg-surface ring-2 ring-ink-3" />
+            <span key={l.airport} className="mx-1.5 size-2 rounded-full bg-surface ring-[1.5px] ring-gold" />
           ))}
+          <Plane className="absolute -right-0.5 size-3.5 rotate-45 fill-ink-3 text-ink-3" />
         </div>
-        <p className={cn("truncate text-xs font-medium", stops === 0 ? "text-success" : "text-ink-2")}>{stopsLabel(slice)}</p>
+        <p className={cn("truncate text-[12px] font-medium", stops === 0 ? "text-success" : "text-ink-2")}>{stopsLabel(slice)}</p>
       </div>
       <div>
-        <p className="tabular text-[17px] leading-tight font-semibold text-ink">
+        <p className="tabular text-[19px] leading-tight font-medium tracking-[-0.01em] text-ink">
           <ArrivalTime from={slice.departingAt} to={slice.arrivingAt} />
         </p>
-        <p className="text-xs text-ink-3">{slice.destination}</p>
+        <p className="text-[12px] tracking-[0.06em] text-ink-3">{slice.destination}</p>
       </div>
     </div>
   );
@@ -71,7 +73,7 @@ export function SliceTimeline({ slice, label }: { slice: Slice; label: string })
             <li className="grid grid-cols-[3rem_1rem_1fr] gap-x-3">
               <span className="tabular pt-0.5 text-sm font-semibold text-ink">{formatLocalTime(seg.departingAt)}</span>
               <span className="flex flex-col items-center pt-1.5" aria-hidden>
-                <span className="size-2 rounded-full bg-accent" />
+                <span className="size-2 rounded-full bg-gold" />
                 <span className="w-px flex-1 bg-line-strong" />
               </span>
               <div className="pb-3">

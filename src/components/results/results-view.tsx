@@ -92,13 +92,17 @@ export function ResultsView({ result }: { result: SearchResult }) {
   const filterPanel = <ResultsFilters value={filters} onChange={updateFilters} facets={f} />;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[15.5rem_1fr] lg:gap-8">
+    <div className="grid gap-6 lg:grid-cols-[16rem_1fr] lg:gap-12">
       <aside className="hidden lg:block" aria-label="Filtres">
         <div className="sticky top-24 flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-ink">Filtres</h2>
+            <h2 className="text-[15px] font-semibold text-ink">Affiner</h2>
             {filterCount > 0 && (
-              <button type="button" onClick={() => updateFilters(emptyFilters)} className="text-xs font-semibold text-accent hover:text-accent-hover">
+              <button
+                type="button"
+                onClick={() => updateFilters(emptyFilters)}
+                className="text-[13px] font-medium text-ink-2 underline decoration-gold/60 underline-offset-4 hover:text-ink"
+              >
                 Tout effacer
               </button>
             )}
@@ -121,8 +125,12 @@ export function ResultsView({ result }: { result: SearchResult }) {
           </Alert>
         )}
 
-        <div role="radiogroup" aria-label="Trier les vols" className="grid grid-cols-3 overflow-hidden rounded-xl bg-surface ring-1 ring-line">
-          {sortTabs.map((tab, i) => {
+        <div
+          role="radiogroup"
+          aria-label="Trier les vols"
+          className="grid grid-cols-3 gap-1 rounded-2xl bg-subtle p-1.5 ring-1 ring-line ring-inset"
+        >
+          {sortTabs.map((tab) => {
             const offer = best[tab.key];
             const value = !offer
               ? "–"
@@ -140,14 +148,19 @@ export function ResultsView({ result }: { result: SearchResult }) {
                 aria-checked={active}
                 onClick={() => setSort(tab.key)}
                 className={cn(
-                  "relative flex flex-col items-start gap-0.5 px-3 py-3 text-left transition-colors sm:px-4",
-                  i > 0 && "border-l border-line",
-                  active ? "bg-accent-soft" : "hover:bg-subtle",
+                  "flex flex-col items-start gap-1 rounded-xl px-3 py-3 text-left transition-[background-color,box-shadow] duration-200 sm:px-5",
+                  active ? "bg-surface shadow-[0_1px_3px_rgb(12_26_43/0.1),0_0_0_1px_rgb(12_26_43/0.04)]" : "hover:bg-white/60",
                 )}
               >
-                <span className={cn("text-xs font-semibold sm:text-[13px]", active ? "text-accent-ink" : "text-ink-2")}>{tab.label}</span>
-                <span className="tabular text-sm font-semibold text-ink sm:text-base">{value}</span>
-                {active && <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" />}
+                <span
+                  className={cn(
+                    "text-[10.5px] font-medium tracking-[0.14em] uppercase sm:text-[11px]",
+                    active ? "text-gold-ink" : "text-ink-3",
+                  )}
+                >
+                  {tab.label}
+                </span>
+                <span className={cn("tabular text-[15px] font-semibold sm:text-[18px]", active ? "text-ink" : "text-ink-2")}>{value}</span>
               </button>
             );
           })}
@@ -198,14 +211,12 @@ export function ResultsView({ result }: { result: SearchResult }) {
             />
           </div>
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol className="flex flex-col gap-4">
             {sorted.slice(0, visible).map((offer) => (
               <li key={offer.id} className="animate-fade-in">
                 <OfferCard
                   offer={offer}
-                  highlight={
-                    offer.id === best.price?.id ? "Le moins cher" : offer.id === best.duration?.id ? "Le plus rapide" : undefined
-                  }
+                  highlight={offer.id === best.price?.id ? "Le moins cher" : offer.id === best.duration?.id ? "Le plus rapide" : undefined}
                 />
               </li>
             ))}

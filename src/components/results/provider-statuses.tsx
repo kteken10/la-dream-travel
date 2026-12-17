@@ -24,7 +24,9 @@ export function ProviderStatuses({ statuses }: { statuses: ProviderStatus[] }) {
             <Icon className={cn("size-3.5", d.className)} aria-hidden />
             <span className="font-medium text-ink">{s.isDemo ? "Démo" : s.label}</span>
             <span>{d.text(s)}</span>
-            {s.outcome !== "disabled" && <span className="tabular text-ink-3">· {(s.durationMs / 1000).toFixed(1).replace(".", ",")} s</span>}
+            {s.outcome !== "disabled" && (
+              <span className="tabular text-ink-3">· {(s.durationMs / 1000).toFixed(1).replace(".", ",")} s</span>
+            )}
           </li>
         );
       })}

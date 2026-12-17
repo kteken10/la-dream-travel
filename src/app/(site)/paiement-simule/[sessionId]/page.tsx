@@ -44,7 +44,7 @@ async function SimulatedPayment({ params }: Pick<PageProps<"/paiement-simule/[se
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-ink-3">Réservation {session.reference}</p>
-            <p className="tabular mt-1 text-3xl font-semibold text-ink">{formatMoney(session.amountCents)}</p>
+            <p className="tabular mt-2 font-display text-[44px] leading-none text-ink">{formatMoney(session.amountCents)}</p>
           </div>
           <span className="flex size-11 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
             <FlaskConical className="size-5" aria-hidden />

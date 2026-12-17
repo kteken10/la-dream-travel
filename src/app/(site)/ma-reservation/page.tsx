@@ -14,7 +14,7 @@ export default function LookupPage({ searchParams }: PageProps<"/ma-reservation"
         description="Saisissez la référence reçue à la fin de votre réservation et l'email utilisé. L'accès reste ouvert 24 heures sur cet appareil."
         className="mb-6"
       />
-      <div className="rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
+      <div className="rounded-xl border border-line bg-surface p-5 sm:p-6">
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
           <Form searchParams={searchParams} />
         </Suspense>

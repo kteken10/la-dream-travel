@@ -30,7 +30,16 @@ type Props = {
   reused: boolean;
 };
 
-export function TravellersForm({ reference, passengerTypes, departureDate, lastFlightDate, today, initialPassengers, initialContact, reused }: Props) {
+export function TravellersForm({
+  reference,
+  passengerTypes,
+  departureDate,
+  lastFlightDate,
+  today,
+  initialPassengers,
+  initialContact,
+  reused,
+}: Props) {
   const [pending, start] = useTransition();
   const [passengers, setPassengers] = useState<DraftPassenger[]>(() =>
     passengerTypes.map((type, i) => {
@@ -90,7 +99,7 @@ export function TravellersForm({ reference, passengerTypes, departureDate, lastF
       {passengers.map((p, i) => {
         const err = (field: string) => errors[`passengers.${i}.${field}`];
         return (
-          <fieldset key={i} className="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
+          <fieldset key={i} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
             <legend className="sr-only">
               Voyageur {i + 1}, {passengerTypeLabels[p.type]}
             </legend>
@@ -112,8 +121,10 @@ export function TravellersForm({ reference, passengerTypes, departureDate, lastF
                     aria-invalid={err("title") && t === "mr" ? true : undefined}
                     onClick={() => update(i, { title: t })}
                     className={cn(
-                      "h-10 min-w-20 rounded-md border px-4 text-sm font-medium transition-colors",
-                      p.title === t ? "border-accent bg-accent-soft text-accent-ink" : "border-line bg-surface text-ink hover:border-line-strong",
+                      "h-11 min-w-20 rounded-full border px-5 text-[14px] font-medium transition-colors",
+                      p.title === t
+                        ? "border-accent bg-accent text-ink-inverse"
+                        : "border-line-strong/80 bg-surface text-ink hover:border-ink-3/60",
                       err("title") && "border-danger",
                     )}
                   >
@@ -125,10 +136,20 @@ export function TravellersForm({ reference, passengerTypes, departureDate, lastF
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Prénom" error={err("givenName")}>
-                <Input value={p.givenName} onChange={(e) => update(i, { givenName: e.target.value })} autoComplete={i === 0 ? "given-name" : "off"} maxLength={20} />
+                <Input
+                  value={p.givenName}
+                  onChange={(e) => update(i, { givenName: e.target.value })}
+                  autoComplete={i === 0 ? "given-name" : "off"}
+                  maxLength={20}
+                />
               </Field>
               <Field label="Nom" error={err("familyName")}>
-                <Input value={p.familyName} onChange={(e) => update(i, { familyName: e.target.value })} autoComplete={i === 0 ? "family-name" : "off"} maxLength={20} />
+                <Input
+                  value={p.familyName}
+                  onChange={(e) => update(i, { familyName: e.target.value })}
+                  autoComplete={i === 0 ? "family-name" : "off"}
+                  maxLength={20}
+                />
               </Field>
             </div>
             <Field label="Date de naissance" error={err("bornOn")} className="sm:max-w-[calc(50%-0.5rem)]">
@@ -138,25 +159,38 @@ export function TravellersForm({ reference, passengerTypes, departureDate, lastF
         );
       })}
 
-      <fieldset className="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
+      <fieldset className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
         <legend className="sr-only">Coordonnées</legend>
         <h2 className="font-semibold text-ink" aria-hidden>
           Coordonnées
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Email" error={errors["contact.email"]} hint="Pour retrouver votre réservation">
-            <Input type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} autoComplete="email" inputMode="email" />
+            <Input
+              type="email"
+              value={contact.email}
+              onChange={(e) => setContact({ ...contact, email: e.target.value })}
+              autoComplete="email"
+              inputMode="email"
+            />
           </Field>
           <Field label="Téléphone" error={errors["contact.phone"]} hint="Exigé par la compagnie en cas de changement d'horaire">
-            <Input type="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} autoComplete="tel" inputMode="tel" placeholder="+33 6 12 34 56 78" />
+            <Input
+              type="tel"
+              value={contact.phone}
+              onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+              autoComplete="tel"
+              inputMode="tel"
+              placeholder="+33 6 12 34 56 78"
+            />
           </Field>
         </div>
       </fieldset>
 
       <p className="flex items-start gap-2 text-[13px] text-ink-3">
         <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-        Prénoms et noms tels qu&apos;ils figurent sur la pièce d&apos;identité utilisée pour le voyage. Vos informations sont
-        enregistrées à chaque étape : vous pouvez revenir en arrière sans les perdre.
+        Prénoms et noms tels qu&apos;ils figurent sur la pièce d&apos;identité utilisée pour le voyage. Vos informations sont enregistrées à
+        chaque étape : vous pouvez revenir en arrière sans les perdre.
       </p>
 
       <Button type="submit" size="lg" loading={pending} className="self-stretch sm:self-end">

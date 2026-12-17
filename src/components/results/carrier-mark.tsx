@@ -9,7 +9,7 @@ export function CarrierMark({ carrier, className }: { carrier: Carrier; classNam
     <span
       aria-hidden
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-subtle text-[11px] font-bold tracking-wide text-ink-2 ring-1 ring-line",
+        "flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-[11px] font-semibold tracking-[0.06em] text-accent ring-1 ring-accent-tint",
         className,
       )}
     >

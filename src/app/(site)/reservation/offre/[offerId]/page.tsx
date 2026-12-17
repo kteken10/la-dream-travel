@@ -65,13 +65,13 @@ async function OfferStep({ params }: { params: PageProps<"/reservation/offre/[of
           </Alert>
         )}
 
-        <section className="flex flex-col gap-6 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
+        <section className="flex flex-col gap-6 rounded-xl border border-line bg-surface p-5 sm:p-6">
           {itinerary.slices.map((slice, i) => (
             <SliceTimeline key={i} slice={slice} label={sliceLabel(i, itinerary.slices.length)} />
           ))}
         </section>
 
-        <section className="rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
+        <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
           <h2 className="mb-3 font-semibold text-ink">Conditions du tarif{itinerary.fareName ? ` · ${itinerary.fareName}` : ""}</h2>
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
             <div className="flex justify-between gap-3">

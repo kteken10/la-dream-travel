@@ -61,7 +61,7 @@ export function BookingSummary({ itinerary, passengerTypes, isDemo, providerAmou
     </div>
   );
   return (
-    <aside className="flex flex-col overflow-hidden rounded-xl bg-surface shadow-card ring-1 ring-line" aria-label="Récapitulatif">
+    <aside className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface" aria-label="Récapitulatif">
       <div className="flex flex-col gap-1 border-b border-line px-5 py-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-lg font-medium tracking-tight text-ink">
