@@ -84,7 +84,7 @@ Toutes les variables sont décrites dans [.env.example](.env.example). La mise e
 
 | Commande | Contenu | Résultat |
 |---|---|---|
-| `npm run test` | Unitaires : marge et arrondis, fusion et tri des offres, machines à états, permissions, schémas, équilibre du tableau de bord (environ 300 cas générés), configuration | 445 réussis |
+| `npm run test` | Unitaires : marge et arrondis, fusion et tri des offres, machines à états, permissions, schémas, équilibre du tableau de bord (environ 300 cas générés), configuration | 447 réussis |
 | `npm run test:integration` | Sur un vrai PostgreSQL recréé à chaque exécution : les 6 scénarios de paiement, concurrence, signature Stripe, numérotation des factures (20 émissions simultanées numérotées de 1 à 20), immutabilité, avoirs, isolation B2B | 65 réussis |
 | `npm run test:e2e` | Playwright, sur un build de production et une base `travel_e2e` dédiée : parcours invité 430 → 495 € (ordinateur et mobile), vol complet puis paiement refusé et réessayé, espace agence, espace entreprise | 9 réussis |
 | `npm run verify` | Types, lint, tests unitaires et d'intégration | |
