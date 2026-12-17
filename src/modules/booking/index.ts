@@ -15,7 +15,7 @@ export {
   startBooking,
   type PriceCheck,
 } from "./application/guest-booking";
-export { findOffer, type BookingRecord, type OfferSnapshot, type PassengerRecord, type StoredOffer } from "./application/repository";
+export { findBooking, findOffer, type BookingRecord, type OfferSnapshot, type PassengerRecord, type StoredOffer } from "./application/repository";
 export { fulfillBooking } from "./application/fulfill";
 export { grantGuestAccess, guestBookingIds } from "./infrastructure/guest-access";
 
