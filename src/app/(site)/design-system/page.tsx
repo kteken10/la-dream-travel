@@ -217,14 +217,14 @@ export default function DesignSystemPage() {
         title="Signature"
         aside="Le logo officiel, vectorisé pour rester net à toutes les tailles. Son avion et son arc deviennent trajectoire en pointillés entre les étapes et soulignent le titre d'accueil."
       >
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="flex min-h-48 items-center justify-center rounded-xl border border-line p-8">
             <Logo />
           </div>
           <div className="flex min-h-48 items-center justify-center rounded-xl bg-accent p-8">
             <Logo inverse />
           </div>
-          <div className="flex min-h-48 items-center justify-center gap-6 rounded-xl bg-subtle p-8">
+          <div className="flex min-h-48 flex-wrap items-center justify-center gap-6 rounded-xl bg-subtle p-8">
             <LogoBadge className="size-24" title="Badge du logo" />
             <LogoMark className="h-12" />
             <LogoMark className="h-8" />
@@ -242,9 +242,9 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section eyebrow="06" title="Formes, élévation, mouvement">
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <Specimen title="Rayons" note="Plus un élément est grand, plus il s'arrondit.">
-            <div className="flex items-end gap-3">
+            <div className="flex flex-wrap items-end gap-3">
               {radii.map(({ label, className }) => (
                 <div key={label} className="flex flex-col items-center gap-2">
                   <div className={`size-14 border border-line-strong bg-subtle ${className}`} />
@@ -254,7 +254,7 @@ export default function DesignSystemPage() {
             </div>
           </Specimen>
           <Specimen title="Élévation" note="Presque rien au repos ; une ombre longue et douce pour ce qui flotte.">
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-4">
               {elevations.map(({ label, className }) => (
                 <div key={label} className={`flex size-20 items-end rounded-lg bg-surface p-2 ${className}`}>
                   <span className="font-mono text-[11px] text-ink-3">{label}</span>
