@@ -132,6 +132,7 @@ Les alternatives écartées et les risques sont présentés dans [docs/02 §2.8]
 - **Droits.** Ils sont contrôlés côté serveur à chaque action, puis revérifiés par la base (RLS et fonctions `security definer` qui relisent `auth.uid()`).
 - **Accès invité.** Une réservation se retrouve avec sa référence et l'email du client. Le message d'erreur est le même quelle que soit la donnée fausse.
 - **Connexion.** Elle est limitée à 20 tentatives par adresse IP et 8 par compte toutes les 10 minutes.
+- **En-têtes HTTP.** HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` et `Permissions-Policy` sur toutes les pages. La démo est exclue des moteurs de recherche (`robots.txt` et `noindex`).
 
 Le détail est dans [docs/05](docs/05-securite-roles-permissions.md).
 
@@ -144,6 +145,7 @@ Le détail est dans [docs/05](docs/05-securite-roles-permissions.md).
 - **Statut des voyages de démonstration** : les voyages d'entreprise déjà payés restent « Payée » et non « Confirmée », car le script de démonstration n'émet pas de billet.
 - **Limiteur de connexions** : il est en mémoire, propre à chaque instance du serveur. En production, il faudrait un stockage partagé (Redis, par exemple).
 - **Journal des notifications** : les notifications Stripe de remboursement y apparaissent « Sans effet ». Le remboursement lui-même est bien appliqué, par sa propre fonction.
+- **Pas encore de Content-Security-Policy** : les autres en-têtes de sécurité sont posés. Une CSP avec nonce, compatible avec le rendu en streaming de Next.js, serait l'étape suivante.
 - **Calendrier sur mobile** : quand la place manque sous le champ de dates, il s'ouvre au-dessus et masque le champ.
 
 ## Documentation
