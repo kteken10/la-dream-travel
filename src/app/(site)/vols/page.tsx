@@ -9,6 +9,7 @@ import { Alert, Container, PageHeader } from "@/components/ui/surfaces";
 import type { SearchQuery } from "@/modules/flights/domain/types";
 import { runSearch } from "@/modules/search";
 import { parseSearchParams, searchQueryToParams, toSearchQuery } from "@/modules/search/domain/query";
+import { airlineParam, AIRLINE_PARAM } from "@/content/demo-scenarios";
 import { destinationImage } from "@/content/images";
 import { todayIso } from "@/shared/format";
 
@@ -43,20 +44,21 @@ async function FlightsContent({ searchParams }: { searchParams: PageProps<"/vols
   }
 
   const query = toSearchQuery(parsed.data);
+  const airline = airlineParam(params[AIRLINE_PARAM]);
   return (
     <>
       <SearchSummary query={query} today={today} image={destinationImage(query.destination)} />
       <Container className="py-6 sm:py-8">
         {/* La clé relance l'attente (squelette) à chaque nouvelle recherche. */}
         <Suspense key={searchQueryToParams(query).toString()} fallback={<ResultsSkeleton />}>
-          <SearchResults query={query} />
+          <SearchResults query={query} airline={airline} />
         </Suspense>
       </Container>
     </>
   );
 }
 
-async function SearchResults({ query }: { query: SearchQuery }) {
+async function SearchResults({ query, airline }: { query: SearchQuery; airline: string | null }) {
   const result = await runSearch(query).catch((error: unknown) => {
     const ref = crypto.randomUUID().slice(0, 8);
     console.error(`[recherche ${ref}]`, error);
@@ -69,7 +71,7 @@ async function SearchResults({ query }: { query: SearchQuery }) {
       </Alert>
     );
   }
-  return <ResultsView result={result} />;
+  return <ResultsView result={result} initialAirline={airline} />;
 }
 
 /** Un seul message par critère : « aéroport manquant » rend inutile « aéroport inconnu ». */

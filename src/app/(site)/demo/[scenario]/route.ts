@@ -9,5 +9,5 @@ export async function GET(_request: Request, { params }: RouteContext<"/demo/[sc
   const found = demoScenarios.find((s) => s.slug === scenario);
   if (!found) notFound();
   await io();
-  redirect(searchHref(roundTrip(found.destination, todayIso())));
+  redirect(searchHref(roundTrip(found.destination, todayIso()), found.airline));
 }

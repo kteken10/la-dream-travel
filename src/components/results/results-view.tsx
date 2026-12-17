@@ -31,11 +31,16 @@ const sortTabs: { key: SortKey; label: string }[] = [
   { key: "departure", label: "Le plus tôt" },
 ];
 
-export function ResultsView({ result }: { result: SearchResult }) {
+export function ResultsView({ result, initialAirline = null }: { result: SearchResult; initialAirline?: string | null }) {
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const [sort, setSort] = useState<SortKey>("price");
-  const [filters, setFilters] = useState<OfferFilters>(emptyFilters);
+  // Un lien de scénario ouvre les résultats filtrés sur sa compagnie, si elle figure parmi les offres.
+  const [filters, setFilters] = useState<OfferFilters>(() =>
+    initialAirline && result.offers.some((o) => o.itinerary.owner.iata === initialAirline)
+      ? { ...emptyFilters, airlines: [initialAirline] }
+      : emptyFilters,
+  );
   const [visible, setVisible] = useState(PAGE_SIZE);
   const expired = useOffersExpired(result.offers.map((o) => o.expiresAt));
 
