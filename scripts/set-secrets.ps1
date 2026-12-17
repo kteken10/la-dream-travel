@@ -6,11 +6,14 @@
     powershell -ExecutionPolicy Bypass -File scripts\set-secrets.ps1          # demande les clés manquantes
     powershell -ExecutionPolicy Bypass -File scripts\set-secrets.ps1 -All     # redemande toutes les clés
     powershell -ExecutionPolicy Bypass -File scripts\set-secrets.ps1 -Status  # état seulement
+    powershell -ExecutionPolicy Bypass -File scripts\set-secrets.ps1 -DbPassword -PoolerHost aws-1-eu-west-1.pooler.supabase.com
+      # demande seulement le mot de passe de la base et compose TRAVEL_SUPABASE_DB_URL (Session pooler)
+      # à partir de TRAVEL_SUPABASE_URL ; l'hôte du pooler figure dans Supabase > Connect > Session pooler
 
   La saisie est masquée : collez la valeur (clic droit ou Ctrl+V) puis Entrée.
   Une valeur vide laisse la variable inchangée. Les clés live sont refusées.
 #>
-param([switch]$All, [switch]$Status)
+param([switch]$All, [switch]$Status, [switch]$DbPassword, [string]$PoolerHost)
 
 function Get-JwtRole([string]$v) {
   try {
@@ -59,6 +62,24 @@ foreach ($name in $vars.Keys) {
   Write-Host ("  {0,-34} {1}" -f $name, $state) -ForegroundColor $color
 }
 if ($Status) { return }
+
+if ($DbPassword) {
+  $url = [Environment]::GetEnvironmentVariable('TRAVEL_SUPABASE_URL', 'User')
+  if ($url -notmatch '^https://([a-z0-9]{20})\.supabase\.co/?$') { Write-Host "  TRAVEL_SUPABASE_URL doit d'abord être renseignée." -ForegroundColor Red ; return }
+  $ref = $Matches[1]
+  if ($PoolerHost -notmatch '^aws-\d+-[a-z0-9-]+\.pooler\.supabase\.com$') { Write-Host "  -PoolerHost attendu : aws-N-<région>.pooler.supabase.com (Supabase > Connect > Session pooler)." -ForegroundColor Red ; return }
+  Write-Host ""
+  Write-Host "Mot de passe de la base Supabase ($ref)" -ForegroundColor Cyan
+  Write-Host "  Celui choisi à la création du projet. Oublié ? Supabase > Database > Settings > Reset database password."
+  $secure = Read-Host "  Mot de passe (masqué, Entrée pour annuler)" -AsSecureString
+  $plain = (New-Object System.Net.NetworkCredential('', $secure)).Password
+  if ([string]::IsNullOrEmpty($plain)) { Write-Host "  Inchangé." ; return }
+  $uri = "postgresql://postgres.${ref}:$([Uri]::EscapeDataString($plain))@${PoolerHost}:5432/postgres"
+  [Environment]::SetEnvironmentVariable('TRAVEL_SUPABASE_DB_URL', $uri, 'User')
+  $plain = $null ; $uri = $null
+  Write-Host "  TRAVEL_SUPABASE_DB_URL enregistrée." -ForegroundColor Green
+  return
+}
 
 foreach ($name in $vars.Keys) {
   $cur = [Environment]::GetEnvironmentVariable($name, 'User')
