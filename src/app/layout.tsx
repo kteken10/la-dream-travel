@@ -8,6 +8,8 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 export const metadata: Metadata = {
   title: { default: "L.A Dream Travel : vols au meilleur tarif", template: "%s · L.A Dream Travel" },
   description: "Comparez les offres de plusieurs fournisseurs et réservez votre vol en quelques étapes.",
+  // Prototype de test technique : il ne doit pas apparaître dans les moteurs de recherche.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
