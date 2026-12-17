@@ -101,7 +101,7 @@ export function ResultsView({ result }: { result: SearchResult }) {
               <button
                 type="button"
                 onClick={() => updateFilters(emptyFilters)}
-                className="text-[13px] font-medium text-ink-2 underline decoration-gold/60 underline-offset-4 hover:text-ink"
+                className="text-[13px] font-medium text-ink-2 underline decoration-sky/60 underline-offset-4 hover:text-ink"
               >
                 Tout effacer
               </button>
@@ -155,7 +155,7 @@ export function ResultsView({ result }: { result: SearchResult }) {
                 <span
                   className={cn(
                     "text-[10.5px] font-medium tracking-[0.14em] uppercase sm:text-[11px]",
-                    active ? "text-gold-ink" : "text-ink-3",
+                    active ? "text-sky-ink" : "text-ink-3",
                   )}
                 >
                   {tab.label}

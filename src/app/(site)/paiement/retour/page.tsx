@@ -78,7 +78,7 @@ async function PaymentReturnView({ searchParams }: Pick<Props, "searchParams">) 
   if (!payment) {
     return (
       <section className="flex w-full flex-col gap-3 rounded-xl bg-surface p-6 shadow-card ring-1 ring-line">
-        <h1 className="font-display text-2xl font-medium tracking-tight text-ink">Paiement</h1>
+        <h1 className="font-display text-2xl tracking-[-0.025em] text-ink">Paiement</h1>
         <p className="text-[15px] text-ink-2">
           Nous ne pouvons pas afficher l&apos;état de ce paiement depuis ce lien. Si vous avez payé, l&apos;agence reçoit la confirmation
           directement de notre prestataire de paiement : vous n&apos;avez rien d&apos;autre à faire.
@@ -95,7 +95,7 @@ async function PaymentReturnView({ searchParams }: Pick<Props, "searchParams">) 
         <Icon className={cn("size-6", view.waiting && "animate-spin [animation-duration:2s]")} aria-hidden />
       </span>
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-2xl font-medium tracking-tight text-ink">{view.title}</h1>
+        <h1 className="font-display text-2xl tracking-[-0.025em] text-ink">{view.title}</h1>
         <p className="text-[15px] text-ink-2">{view.text}</p>
       </div>
       <dl className="grid grid-cols-2 gap-3 border-t border-line pt-4 text-sm">

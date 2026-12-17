@@ -44,7 +44,7 @@ export function PassengersPicker({ value, cabin, onChange, onCabinChange, error 
             Voyageurs et classe
           </span>
           <span className="mt-1 flex w-full items-center gap-2 text-[15.5px] font-medium text-ink" id="voyageurs-value">
-            <Users className="size-4 shrink-0 text-gold-ink" aria-hidden />
+            <Users className="size-4 shrink-0 text-sky-ink" aria-hidden />
             <span className="truncate">
               {summarizePassengers(value)} <span className="font-normal text-ink-3">· {cabinLabels[cabin]}</span>
             </span>

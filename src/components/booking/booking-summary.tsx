@@ -64,7 +64,7 @@ export function BookingSummary({ itinerary, passengerTypes, isDemo, providerAmou
     <aside className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface" aria-label="Récapitulatif">
       <div className="flex flex-col gap-1 border-b border-line px-5 py-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-medium tracking-tight text-ink">
+          <h2 className="font-display text-lg tracking-[-0.015em] text-ink">
             {cityName(first.origin)} → {cityName(first.destination)}
           </h2>
           {reference && <span className="tabular text-xs font-semibold text-ink-3">{reference}</span>}

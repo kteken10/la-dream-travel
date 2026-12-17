@@ -14,7 +14,7 @@ export async function AccountCard() {
       <div className="flex items-center gap-3">
         <span
           aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-display text-[17px] text-white ring-2 ring-gold-line ring-offset-2 ring-offset-surface"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-display text-[17px] text-white ring-2 ring-sky-line ring-offset-2 ring-offset-surface"
         >
           {user.fullName
             .split(/\s+/)
@@ -25,7 +25,7 @@ export async function AccountCard() {
         </span>
         <div className="min-w-0">
           <p className="truncate text-[14px] font-semibold text-ink">{user.fullName}</p>
-          <p className="truncate text-[12px] text-gold-ink">{role ? roleLabels[role] : "Sans rôle"}</p>
+          <p className="truncate text-[12px] text-sky-ink">{role ? roleLabels[role] : "Sans rôle"}</p>
         </div>
       </div>
       <div className="-mx-1 flex flex-col border-t border-line pt-2">

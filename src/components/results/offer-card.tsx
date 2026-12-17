@@ -40,7 +40,7 @@ export function OfferCard({ offer, highlight }: Props) {
                 Démo
               </Badge>
             )}
-            {highlight && <Badge tone="gold">{highlight}</Badge>}
+            {highlight && <Badge tone="sun">{highlight}</Badge>}
           </div>
           <div className="flex flex-col gap-4">
             {slices.map((slice, i) => (
@@ -62,7 +62,7 @@ export function OfferCard({ offer, highlight }: Props) {
 
       <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3 sm:px-6">
         <p className="flex min-w-0 items-center gap-2 truncate text-[12.5px] text-ink-2">
-          <Luggage className="size-3.5 shrink-0 text-gold-ink" aria-hidden />
+          <Luggage className="size-3.5 shrink-0 text-sky-ink" aria-hidden />
           {baggageLabel(itinerary)}
         </p>
         <button
@@ -73,7 +73,7 @@ export function OfferCard({ offer, highlight }: Props) {
           className="inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[13px] font-medium text-ink hover:text-accent-hover"
         >
           {open ? "Masquer le détail" : "Détail du vol"}
-          <ChevronDown className={cn("size-3.5 text-gold-ink transition-transform duration-300", open && "rotate-180")} aria-hidden />
+          <ChevronDown className={cn("size-3.5 text-sky-ink transition-transform duration-300", open && "rotate-180")} aria-hidden />
         </button>
       </div>
 

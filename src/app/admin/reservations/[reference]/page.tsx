@@ -66,7 +66,7 @@ async function BookingDetailView({ params }: Pick<Props, "params">) {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-[28px] leading-tight font-medium tracking-tight text-ink sm:text-[32px]">{booking.reference}</h1>
+          <h1 className="font-display text-[28px] leading-tight tracking-[-0.025em] text-ink sm:text-[32px]">{booking.reference}</h1>
           <BookingStatusBadge status={booking.status} />
         </div>
         <p className="text-[15px] text-ink-2">

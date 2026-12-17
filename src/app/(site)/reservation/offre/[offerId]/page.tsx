@@ -47,7 +47,7 @@ async function OfferStep({ params }: { params: PageProps<"/reservation/offre/[of
             <ArrowLeft className="size-4" aria-hidden />
             Retour aux résultats
           </Link>
-          <h1 className="font-display text-[28px] leading-tight font-medium tracking-tight text-ink">Votre vol</h1>
+          <h1 className="font-display text-[28px] leading-tight tracking-[-0.025em] text-ink">Votre vol</h1>
           <p className="text-[15px] text-ink-2">Vérifiez les horaires et les conditions du tarif avant de saisir les voyageurs.</p>
         </div>
 

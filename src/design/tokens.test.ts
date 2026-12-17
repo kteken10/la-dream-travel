@@ -55,14 +55,25 @@ describe("contrastes du design system", () => {
     ["warning", "warning-soft"],
     ["danger", "danger-soft"],
     ["info", "info-soft"],
-    ["gold-ink", "surface"],
-    ["gold-ink", "gold-soft"],
+    ["sky-ink", "surface"],
+    ["sky-ink", "sky-soft"],
+    ["sky-ink", "subtle"],
+    ["sun-ink", "surface"],
+    ["sun-ink", "sun-soft"],
+    ["accent", "sun"],
+    ["accent", "sky-soft"],
     ["accent-ink", "accent-tint"],
     ["success", "surface"],
     ["warning", "surface"],
     ["danger", "surface"],
   ])("texte %s sur %s ≥ 4,5:1 (AA)", (fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("le ciel de la marque ne suffit pas pour du texte : il reste réservé aux repères", () => {
+    // Garde-fou documenté : le blanc sur ciel (bouton du site officiel) n'atteint pas 3:1.
+    expect(contrast("white", "sky")).toBeLessThan(3);
+    expect(contrast("sky", "surface")).toBeLessThan(4.5);
   });
 
   it("le contour renforcé reste perceptible sur la surface (≥ 1,5:1)", () => {

@@ -21,7 +21,7 @@ export function SearchSummary({ query, today }: { query: SearchQuery; today: str
             <Eyebrow className="mb-3">{query.returnDate ? "Vols aller-retour" : "Vol aller simple"}</Eyebrow>
             <h1 className="flex items-center gap-3 font-display text-[30px] leading-none text-ink sm:text-[40px]">
               <span className="truncate">{cityName(query.origin)}</span>
-              <ArrowRight className="size-5 shrink-0 text-gold" strokeWidth={1.5} aria-label="vers" />
+              <ArrowRight className="size-5 shrink-0 text-sky" strokeWidth={1.5} aria-label="vers" />
               <span className="truncate">{cityName(query.destination)}</span>
             </h1>
             <p className="mt-3 text-[14px] text-ink-2">

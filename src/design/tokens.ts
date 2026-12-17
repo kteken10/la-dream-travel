@@ -1,5 +1,5 @@
 /**
- * Palette « Horizon », telle que la page de référence du design system la présente.
+ * Palette de la charte L.A Dream Travel, telle que la page de référence du design system la présente.
  * Source d'affichage uniquement : les valeurs font foi dans app/globals.css, et tokens.test.ts
  * vérifie que les deux restent identiques.
  */
@@ -8,30 +8,35 @@ export type ColorToken = { name: string; hex: string; role: string; text?: boole
 export const colorGroups: { title: string; description: string; tokens: ColorToken[] }[] = [
   {
     title: "Marque",
-    description: "Le bleu nuit signale tout ce qui agit. Le champagne signe la marque et ne porte du texte que dans sa variante foncée.",
+    description:
+      "Les couleurs du site officiel. Le marine signale tout ce qui agit ; le ciel signe la marque mais ne porte du texte que dans sa variante foncée ; le soleil distingue.",
     tokens: [
-      { name: "accent", hex: "#12263f", role: "Bleu nuit : bouton principal, lien, sélection", text: true },
-      { name: "accent-hover", hex: "#0a182a", role: "Survol du bouton principal", text: true },
-      { name: "accent-soft", hex: "#eef2f7", role: "Fond d'un élément sélectionné" },
-      { name: "accent-tint", hex: "#dde5ef", role: "Piste de jauge, contour sélectionné" },
-      { name: "gold", hex: "#b8925a", role: "Champagne : filets, soleil, chiffres d'étapes" },
-      { name: "gold-ink", hex: "#85622d", role: "Champagne lisible : sur-titres, icônes de détail", text: true },
-      { name: "gold-soft", hex: "#f8f3eb", role: "Fond d'une distinction" },
-      { name: "gold-line", hex: "#e8dcc8", role: "Filet d'une distinction" },
+      { name: "accent", hex: "#0f2454", role: "Marine : bouton principal, lien, sélection", text: true },
+      { name: "accent-hover", hex: "#0b1b40", role: "Survol du bouton principal", text: true },
+      { name: "accent-soft", hex: "#edf1f8", role: "Fond d'un élément sélectionné" },
+      { name: "accent-tint", hex: "#dce4f1", role: "Piste de jauge, contour sélectionné" },
+      { name: "sky", hex: "#32a8dd", role: "Ciel : avion du logo, filets, repères (jamais de texte)" },
+      { name: "sky-ink", hex: "#13729f", role: "Ciel lisible : sur-titres, icônes de détail, focus", text: true },
+      { name: "sky-soft", hex: "#eaf6fc", role: "Fond d'une mise en avant" },
+      { name: "sky-line", hex: "#bfe3f4", role: "Filet d'une mise en avant" },
+      { name: "lagoon", hex: "#2095ae", role: "Lagon : dégradés de marque uniquement" },
+      { name: "sun", hex: "#f5b544", role: "Soleil : badge « meilleur prix », texte marine dessus" },
+      { name: "sun-soft", hex: "#fef4e1", role: "Fond d'une distinction discrète" },
+      { name: "sun-ink", hex: "#8a5a00", role: "Soleil lisible sur fond clair", text: true },
     ],
   },
   {
     title: "Neutres",
-    description: "Le blanc domine ; la brume sépare sans encadrer ; trois encres hiérarchisent le texte.",
+    description: "Le blanc domine ; la brume sépare sans encadrer ; trois encres, tirées du marine, hiérarchisent le texte.",
     tokens: [
       { name: "canvas", hex: "#ffffff", role: "Fond de page" },
-      { name: "subtle", hex: "#f6f7f9", role: "Brume : zone secondaire, en-tête de tableau" },
-      { name: "muted", hex: "#eceef2", role: "Survol discret, emplacement d'image" },
-      { name: "line", hex: "#e6e8ec", role: "Filet, contour de carte" },
-      { name: "line-strong", hex: "#cdd2da", role: "Contour de champ" },
-      { name: "ink", hex: "#0c1a2b", role: "Texte principal", text: true },
-      { name: "ink-2", hex: "#465264", role: "Texte secondaire", text: true },
-      { name: "ink-3", hex: "#636d7c", role: "Méta, étiquettes", text: true },
+      { name: "subtle", hex: "#f5f7fa", role: "Brume : zone secondaire, en-tête de tableau" },
+      { name: "muted", hex: "#eaeef4", role: "Survol discret, emplacement d'image" },
+      { name: "line", hex: "#e3e8ef", role: "Filet, contour de carte" },
+      { name: "line-strong", hex: "#c9d2de", role: "Contour de champ" },
+      { name: "ink", hex: "#0b1b3f", role: "Texte principal", text: true },
+      { name: "ink-2", hex: "#44506a", role: "Texte secondaire", text: true },
+      { name: "ink-3", hex: "#5f6b80", role: "Méta, étiquettes", text: true },
     ],
   },
   {

@@ -22,7 +22,7 @@ export function FilterTabs({ tabs, current, label }: { tabs: FilterTab[]; curren
               >
                 {tab.label}
                 <span
-                  className={cn("tabular rounded-full px-1.5 text-[11.5px]", active ? "bg-gold-soft text-gold-ink" : "bg-muted text-ink-3")}
+                  className={cn("tabular rounded-full px-1.5 text-[11.5px]", active ? "bg-sky-soft text-sky-ink" : "bg-muted text-ink-3")}
                 >
                   {tab.count}
                 </span>

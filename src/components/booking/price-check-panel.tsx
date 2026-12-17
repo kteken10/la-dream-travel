@@ -181,7 +181,7 @@ export function PriceCheckPanel({ reference, check: initial, totalCents, gateway
             <p className="text-[10.5px] font-medium tracking-[0.16em] text-ink-3 uppercase">Montant à payer</p>
             <p className="tabular font-display text-[44px] leading-none text-ink">{formatMoney(amount)}</p>
             <p className="flex items-start gap-1.5 text-[13px] leading-snug text-ink-3">
-              <ShieldCheck className="mt-px size-3.5 shrink-0 text-gold-ink" aria-hidden />
+              <ShieldCheck className="mt-px size-3.5 shrink-0 text-sky-ink" aria-hidden />
               <span>{gatewayLabel}. Vous serez débité de ce montant, ni plus ni moins.</span>
             </p>
           </div>
@@ -220,14 +220,14 @@ export function PriceCheckPanel({ reference, check: initial, totalCents, gateway
             <PriceDelta fromCents={check.fromCents} toCents={check.toCents} />
             <ul className="mt-4 flex flex-col gap-2 text-sm text-ink-2">
               <li className="flex gap-2">
-                <ArrowRight className="mt-0.5 size-4 shrink-0 text-gold-ink" aria-hidden />
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-sky-ink" aria-hidden />
                 <span>
                   <strong className="font-semibold text-ink">Accepter</strong> : vous paierez {formatMoney(check.toCents)} ; vos voyageurs
                   sont déjà enregistrés.
                 </span>
               </li>
               <li className="flex gap-2">
-                <ArrowRight className="mt-0.5 size-4 shrink-0 text-gold-ink" aria-hidden />
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-sky-ink" aria-hidden />
                 <span>
                   <strong className="font-semibold text-ink">Voir d&apos;autres vols</strong> : même recherche, et vos informations seront
                   reprises sur le vol choisi.

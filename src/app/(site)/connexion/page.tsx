@@ -26,7 +26,7 @@ export default function SignInPage({ searchParams }: PageProps<"/connexion">) {
             Espace agence et espace entreprise. Vous avez réservé un vol{"\u00a0"}?{" "}
             <Link
               href="/ma-reservation"
-              className="font-medium text-ink underline decoration-gold/60 underline-offset-4 hover:decoration-accent"
+              className="font-medium text-ink underline decoration-sky/60 underline-offset-4 hover:decoration-accent"
             >
               Retrouvez votre réservation
             </Link>{" "}
@@ -39,11 +39,11 @@ export default function SignInPage({ searchParams }: PageProps<"/connexion">) {
       </div>
       <figure className="relative hidden min-h-[620px] overflow-hidden rounded-[28px] bg-muted lg:block">
         <Photo image={photo} sizes="(min-width: 1280px) 620px, 50vw" preload decorative />
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(8_18_31/0.65)_100%)]" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(9_21_50/0.72)_100%)]" />
         <figcaption className="absolute inset-x-10 bottom-10 flex flex-col gap-4 text-white">
           <Eyebrow inverse>L.A Dream Travel</Eyebrow>
           <p className="font-display text-[34px] leading-[1.1]">
-            Chaque réservation suivie, <em>du premier clic au dernier euro.</em>
+            Chaque réservation suivie, <span className="text-sky">du premier clic au dernier euro.</span>
           </p>
         </figcaption>
         <PhotoCredit image={photo} className="absolute top-4 right-4 rounded-full bg-black/30 px-2.5 py-1 text-white/90 backdrop-blur-sm" />

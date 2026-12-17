@@ -43,7 +43,7 @@ export function SliceLine({ slice, label }: { slice: Slice; label: string }) {
         <div className="relative flex h-px w-full items-center justify-center bg-line-strong" aria-hidden>
           <span className="absolute left-0 size-1.5 rounded-full bg-line-strong" />
           {slice.layovers.map((l) => (
-            <span key={l.airport} className="mx-1.5 size-2 rounded-full bg-surface ring-[1.5px] ring-gold" />
+            <span key={l.airport} className="mx-1.5 size-2 rounded-full bg-surface ring-[1.5px] ring-sky" />
           ))}
           <Plane className="absolute -right-0.5 size-3.5 rotate-45 fill-ink-3 text-ink-3" />
         </div>
@@ -73,7 +73,7 @@ export function SliceTimeline({ slice, label }: { slice: Slice; label: string })
             <li className="grid grid-cols-[3rem_1rem_1fr] gap-x-3">
               <span className="tabular pt-0.5 text-sm font-semibold text-ink">{formatLocalTime(seg.departingAt)}</span>
               <span className="flex flex-col items-center pt-1.5" aria-hidden>
-                <span className="size-2 rounded-full bg-gold" />
+                <span className="size-2 rounded-full bg-sky" />
                 <span className="w-px flex-1 bg-line-strong" />
               </span>
               <div className="pb-3">

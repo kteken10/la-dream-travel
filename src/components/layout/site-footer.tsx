@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { Horizon } from "@/components/brand/signature";
+import { FlightPath } from "@/components/brand/signature";
 import { isDuffelConfigured, isStripeConfigured } from "@/shared/env";
 
 /**
@@ -17,7 +17,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto pt-20">
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
-        <Horizon />
+        <FlightPath />
         <div className="grid gap-12 py-14 md:grid-cols-12">
           <div className="flex flex-col gap-4 md:col-span-5">
             <Logo />
@@ -46,7 +46,7 @@ export function SiteFooter() {
             <dl className="flex flex-col gap-2.5 text-[13.5px]">
               {status.map((s) => (
                 <div key={s.label} className="flex items-start gap-2.5">
-                  <span aria-hidden className={`mt-[7px] size-1.5 shrink-0 rounded-full ${s.live ? "bg-success" : "bg-gold"}`} />
+                  <span aria-hidden className={`mt-[7px] size-1.5 shrink-0 rounded-full ${s.live ? "bg-success" : "bg-sky"}`} />
                   <div>
                     <dt className="font-medium text-ink">{s.label}</dt>
                     <dd className="text-ink-2">{s.value}</dd>

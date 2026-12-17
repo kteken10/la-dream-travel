@@ -73,7 +73,7 @@ export default function HomePage() {
           <ul className="mx-auto mt-10 grid max-w-4xl gap-4 text-[13.5px] text-ink-2 sm:grid-cols-3 sm:gap-6">
             {assurances.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center justify-center gap-2.5 text-center">
-                <Icon className="size-4 shrink-0 text-gold-ink" aria-hidden />
+                <Icon className="size-4 shrink-0 text-sky-ink" aria-hidden />
                 {text}
               </li>
             ))}
@@ -115,7 +115,7 @@ export default function HomePage() {
             <ol className="grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line">
               {promises.map(({ title, text }, i) => (
                 <li key={title} className="flex flex-col gap-3 md:px-10 md:first:pl-0 md:last:pr-0">
-                  <span className="font-display text-[44px] leading-none text-gold">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display text-[44px] leading-none text-sky">{String(i + 1).padStart(2, "0")}</span>
                   <h3 className="mt-2 text-[17px] font-semibold text-ink">{title}</h3>
                   <p className="text-[14.5px] leading-relaxed text-ink-2">{text}</p>
                 </li>
@@ -206,7 +206,7 @@ async function ScenarioCards() {
             <p className="text-[14.5px] leading-relaxed text-ink-2">{text}</p>
             <span className="mt-auto inline-flex items-center gap-2 pt-2 text-[14px] font-medium text-ink">
               Essayer ce parcours
-              <ArrowRight className="size-4 text-gold-ink transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+              <ArrowRight className="size-4 text-sky-ink transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
             </span>
           </Link>
         </li>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Indicateur chiffré (dataviz : « stat tile »). Libellé discret, valeur en grand dans le serif d'édition de la marque
+ * Indicateur chiffré (dataviz : « stat tile »). Libellé discret, valeur en grand dans la typographie de titre de la marque
  * (chiffres proportionnels : pas de `tabular` sur un grand nombre isolé), précision dans les encres de texte.
  */
 export function StatTile({ label, value, note, className }: { label: string; value: string; note?: ReactNode; className?: string }) {

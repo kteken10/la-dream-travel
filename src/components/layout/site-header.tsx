@@ -53,7 +53,7 @@ function HeaderNav({ pathname }: { pathname: string | null }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative py-2 text-[14px] font-medium transition-colors",
-                  "after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300",
+                  "after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-sky after:transition-transform after:duration-300",
                   active ? "text-ink after:scale-x-100" : "text-ink-2 hover:text-ink hover:after:scale-x-100",
                 )}
               >
@@ -68,7 +68,7 @@ function HeaderNav({ pathname }: { pathname: string | null }) {
           aria-current={isActive((p) => p.startsWith("/admin")) ? "page" : undefined}
           className="inline-flex h-9 items-center gap-2 rounded-full border border-line-strong/80 px-4 text-[13.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:bg-subtle"
         >
-          <LayoutDashboard className="size-3.5 text-gold-ink" aria-hidden />
+          <LayoutDashboard className="size-3.5 text-sky-ink" aria-hidden />
           Espace agence
         </Link>
       </div>
@@ -96,7 +96,7 @@ function HeaderNav({ pathname }: { pathname: string | null }) {
                 aria-current={isActive(match) ? "page" : undefined}
                 className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-[15px] font-medium text-ink hover:bg-subtle aria-[current=page]:bg-accent-soft"
               >
-                <Icon className="size-4 text-gold-ink" aria-hidden />
+                <Icon className="size-4 text-sky-ink" aria-hidden />
                 {label}
               </Link>
             ))}

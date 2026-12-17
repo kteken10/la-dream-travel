@@ -71,17 +71,17 @@ export function SignInForm({ next, demo }: Props) {
       </form>
 
       {demo && (
-        <section aria-labelledby="demo-accounts" className="rounded-2xl border border-gold-line bg-gold-soft/60 p-5">
-          <h2 id="demo-accounts" className="text-[10.5px] font-medium tracking-[0.18em] text-gold-ink uppercase">
+        <section aria-labelledby="demo-accounts" className="rounded-2xl border border-sky-line bg-sky-soft/60 p-5">
+          <h2 id="demo-accounts" className="text-[10.5px] font-medium tracking-[0.18em] text-sky-ink uppercase">
             Comptes de démonstration
           </h2>
           <p className="mt-2 text-[13px] text-ink-2">
             Mot de passe commun :{" "}
-            <code className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[12px] text-ink ring-1 ring-gold-line">
+            <code className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[12px] text-ink ring-1 ring-sky-line">
               {demo.password}
             </code>
           </p>
-          <ul className="mt-3 flex flex-col divide-y divide-gold-line">
+          <ul className="mt-3 flex flex-col divide-y divide-sky-line">
             {demo.accounts.map((account) => (
               <li key={account.email} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                 <div className="min-w-0">

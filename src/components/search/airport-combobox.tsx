@@ -130,7 +130,7 @@ export function AirportCombobox({ label, value, onChange, placeholder, error, au
                 i === active ? "bg-accent-soft" : "hover:bg-subtle",
               )}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-gold-ink">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sky-soft text-sky-ink">
                 {a.isCity ? <MapPin className="size-4" aria-hidden /> : <Plane className="size-4" aria-hidden />}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">

@@ -2,8 +2,8 @@ import { ArrowRight, Check, Search } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { BookingStatusBadge } from "@/components/admin/status-badge";
-import { Logo, LogoMark } from "@/components/brand/logo";
-import { Eyebrow, Horizon } from "@/components/brand/signature";
+import { Logo, LogoBadge, LogoMark } from "@/components/brand/logo";
+import { Eyebrow, FlightArc, FlightPath } from "@/components/brand/signature";
 import { FieldSpecimens } from "@/components/design/field-specimens";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge, Container } from "@/components/ui/surfaces";
@@ -13,7 +13,7 @@ import type { BookingStatus } from "@/modules/booking/domain/status";
 
 export const metadata: Metadata = {
   title: "Design system",
-  description: "Horizon, la direction artistique de L.A Dream Travel : principes, couleurs, typographie, composants.",
+  description: "La charte de L.A Dream Travel appliquée au produit : principes, couleurs, typographie, composants.",
 };
 
 /**
@@ -26,11 +26,12 @@ export default function DesignSystemPage() {
       <header className="flex max-w-3xl flex-col gap-5">
         <Eyebrow>Design system</Eyebrow>
         <h1 className="font-display text-[48px] leading-none text-ink sm:text-display-xl">
-          Horizon, <em className="text-ink-2">la lumière avant le départ.</em>
+          La charte L.A Dream Travel, <span className="text-sky-ink">prolongée.</span>
         </h1>
         <p className="text-[17px] leading-relaxed text-ink-2">
-          Un fond blanc, un bleu nuit pour tout ce qui agit, un champagne pour signer. La qualité vient de l&apos;espace, de la typographie
-          et de la précision des états, pas de la décoration.
+          Les couleurs et le logo du site officiel, une typographie plus fine, des contrastes vérifiés. Le marine agit, le ciel signe,
+          le soleil distingue ; la photographie apporte le reste. La qualité vient de l&apos;espace et de la précision des états, pas de
+          la décoration.
         </p>
       </header>
 
@@ -38,7 +39,7 @@ export default function DesignSystemPage() {
         <ol className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
           {principles.map(({ title, text }, i) => (
             <li key={title} className="flex flex-col gap-3 bg-surface p-7">
-              <span className="font-display text-[32px] leading-none text-gold">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-display text-[32px] leading-none text-sky-ink">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="text-[16px] font-semibold text-ink">{title}</h3>
               <p className="text-[14.5px] leading-relaxed text-ink-2">{text}</p>
             </li>
@@ -49,7 +50,7 @@ export default function DesignSystemPage() {
       <Section
         eyebrow="02"
         title="Couleurs"
-        aside="Contrastes calculés ici et vérifiés par un test automatique : texte courant ≥ 4,5:1, texte principal ≥ 7:1."
+        aside="Relevées sur la-dreamtravel.com. Contrastes calculés ici et vérifiés par un test automatique : texte courant ≥ 4,5:1, texte principal ≥ 7:1."
       >
         <div className="flex flex-col gap-12">
           {colorGroups.map((group) => (
@@ -83,7 +84,7 @@ export default function DesignSystemPage() {
       <Section
         eyebrow="03"
         title="Typographie"
-        aside="Instrument Serif pour les titres et les grands chiffres, jamais en gras. Geist pour l'interface, avec chiffres alignés dès qu'on compare."
+        aside="Plus Jakarta Sans, géométrique comme la Poppins du site officiel mais plus fine : 700–800 et approche resserrée pour les titres, 400–600 pour l'interface, chiffres tabulaires dès qu'on compare."
       >
         <div className="flex flex-col divide-y divide-line rounded-xl border border-line">
           {displayScale.map(({ token, size, className, sample }) => (
@@ -150,7 +151,7 @@ export default function DesignSystemPage() {
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
-              <Badge tone="gold">Le moins cher</Badge>
+              <Badge tone="sun">Le moins cher</Badge>
               <Badge tone="neutral">Démo</Badge>
               <Badge tone="accent">Sélection</Badge>
             </div>
@@ -175,7 +176,7 @@ export default function DesignSystemPage() {
       <Section
         eyebrow="05"
         title="Signature"
-        aside="Le soleil qui se couche sur l'horizon : il ouvre le logo, ponctue les séparateurs et précède les sur-titres."
+        aside="Le logo officiel, vectorisé pour rester net à toutes les tailles. Son avion et son arc deviennent trajectoire en pointillés entre les étapes et soulignent le titre d'accueil."
       >
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="flex min-h-48 items-center justify-center rounded-xl border border-line p-8">
@@ -185,13 +186,18 @@ export default function DesignSystemPage() {
             <Logo inverse />
           </div>
           <div className="flex min-h-48 items-center justify-center gap-6 rounded-xl bg-subtle p-8">
-            <LogoMark className="size-14" />
-            <LogoMark className="size-9" />
-            <LogoMark className="size-6" />
+            <LogoBadge className="size-24" title="Badge du logo" />
+            <LogoMark className="h-12" />
+            <LogoMark className="h-8" />
+            <LogoMark className="h-5" />
           </div>
           <div className="flex flex-col justify-center gap-8 rounded-xl border border-line p-8 lg:col-span-3">
-            <Eyebrow>Sur-titre : filet champagne et capitales espacées</Eyebrow>
-            <Horizon />
+            <div className="flex flex-wrap items-center gap-8">
+              <Eyebrow>Sur-titre : capitales espacées, ciel lisible</Eyebrow>
+              <FlightArc />
+              <Badge tone="sun">Le moins cher</Badge>
+            </div>
+            <FlightPath />
           </div>
         </div>
       </Section>
@@ -221,7 +227,7 @@ export default function DesignSystemPage() {
             <ul className="flex flex-col gap-2 text-[13.5px] text-ink-2">
               {motion.map((m) => (
                 <li key={m} className="flex items-start gap-2">
-                  <Check className="mt-0.5 size-4 shrink-0 text-gold-ink" aria-hidden />
+                  <Check className="mt-0.5 size-4 shrink-0 text-sky-ink" aria-hidden />
                   {m}
                 </li>
               ))}
@@ -238,7 +244,7 @@ function Section({ eyebrow, title, aside, children }: { eyebrow: string; title: 
     <section className="flex flex-col gap-8">
       <div className="flex flex-col gap-4 border-t border-line pt-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
         <div className="flex items-baseline gap-5">
-          <span className="font-display text-[22px] text-gold">{eyebrow}</span>
+          <span className="font-display text-[22px] text-sky-ink">{eyebrow}</span>
           <h2 className="font-display text-[38px] leading-none text-ink sm:text-display-lg">{title}</h2>
         </div>
         {aside && <p className="max-w-md text-[14px] leading-relaxed text-ink-2">{aside}</p>}
@@ -262,16 +268,16 @@ function Specimen({ title, note, children }: { title: string; note: string; chil
 
 const principles = [
   {
-    title: "Le blanc d'abord",
-    text: "L'espace porte la qualité. Peu de cadres, des filets fins, des marges généreuses : l'œil va directement à l'essentiel.",
+    title: "La photo raconte, l'interface s'efface",
+    text: "Des destinations en grand, un fond blanc, des filets fins : l'œil va à l'essentiel, le prix et l'horaire.",
   },
   {
     title: "Une seule couleur d'action",
-    text: "Le bleu nuit désigne ce qui se clique ou se choisit. Rien d'autre ne le porte, pour qu'il reste un signal.",
+    text: "Le marine de la marque désigne ce qui se clique ou se choisit. Rien d'autre ne le porte, pour qu'il reste un signal.",
   },
   {
-    title: "Le champagne signe, il ne parle pas",
-    text: "Filets, soleil du logo, numéros d'étapes, distinctions. Il ne sert au texte que dans sa variante foncée, lisible.",
+    title: "Le ciel signe, il ne parle pas",
+    text: "Avion du logo, trajectoires, repères. Blanc sur ciel n'atteint que 2,7:1 : le texte passe par sa variante foncée (5,3:1).",
   },
   {
     title: "Un état ne repose jamais sur la couleur seule",
@@ -282,16 +288,16 @@ const principles = [
 const displayScale = [
   {
     token: "display-2xl",
-    size: "76 px · accueil",
-    className: "font-display text-[52px] leading-none text-ink sm:text-display-2xl",
+    size: "72 px · accueil",
+    className: "font-display text-[48px] leading-none font-extrabold text-ink sm:text-display-2xl",
     sample: "Le monde vous attend",
   },
   { token: "display-xl", size: "56 px · grands titres", className: "font-display text-display-xl text-ink", sample: "Au juste prix" },
-  { token: "display-lg", size: "44 px · sections", className: "font-display text-display-lg text-ink", sample: "Huit envies d'ailleurs" },
-  { token: "display-md", size: "36 px · pages", className: "font-display text-display-md text-ink", sample: "Tableau de bord" },
+  { token: "display-lg", size: "42 px · sections", className: "font-display text-display-lg text-ink", sample: "Où partez-vous cette fois ?" },
+  { token: "display-md", size: "34 px · pages", className: "font-display text-display-md text-ink", sample: "Tableau de bord" },
   {
     token: "display-sm",
-    size: "28 px · fenêtres",
+    size: "26 px · fenêtres",
     className: "font-display text-display-sm text-ink",
     sample: "Le prix de ce vol a changé",
   },
@@ -308,8 +314,8 @@ const textScale = [
   { token: "méta", size: "12,5–13 px", className: "text-[13px] text-ink-3", sample: "Prestataire de paiement · 17 déc., 07:41" },
   {
     token: "sur-titre",
-    size: "10,5–11,5 px · capitales",
-    className: "text-[11px] font-medium tracking-[0.16em] text-ink-3 uppercase",
+    size: "12 px · capitales",
+    className: "text-[12px] font-semibold tracking-[0.18em] text-sky-ink uppercase",
     sample: "Montant encaissé",
   },
   { token: "chiffres", size: "tabulaires", className: "tabular text-[19px] font-medium text-ink", sample: "07:05 → 12:26 · 1 990,95 €" },

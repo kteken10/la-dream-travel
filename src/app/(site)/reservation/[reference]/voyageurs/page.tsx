@@ -37,7 +37,7 @@ async function TravellersStep({ params, searchParams }: Props) {
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-[28px] leading-tight font-medium tracking-tight text-ink">Qui voyage ?</h1>
+          <h1 className="font-display text-[28px] leading-tight tracking-[-0.025em] text-ink">Qui voyage ?</h1>
           <p className="text-[15px] text-ink-2">Le premier adulte est le titulaire de la réservation.</p>
         </div>
         <TravellersForm

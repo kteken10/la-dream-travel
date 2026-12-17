@@ -206,7 +206,7 @@ function DateField(props: {
               aria-invalid={props.error ? true : undefined}
               className="absolute inset-0 size-full cursor-pointer opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
             />
-            <CalendarDays className="pointer-events-none absolute right-4 bottom-[13px] size-4 text-gold-ink" aria-hidden />
+            <CalendarDays className="pointer-events-none absolute right-4 bottom-[13px] size-4 text-sky-ink" aria-hidden />
           </>
         )}
       </div>

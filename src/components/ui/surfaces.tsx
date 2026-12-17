@@ -35,7 +35,7 @@ export const badgeVariants = cva(
       tone: {
         neutral: "bg-subtle text-ink-2 ring-1 ring-line ring-inset",
         accent: "bg-accent-soft text-accent-ink",
-        gold: "bg-gold-soft text-gold-ink ring-1 ring-gold-line ring-inset",
+        sun: "bg-sun text-accent ring-1 ring-sun ring-inset",
         success: "bg-success-soft text-success",
         warning: "bg-warning-soft text-warning",
         danger: "bg-danger-soft text-danger",
@@ -54,7 +54,7 @@ export function Badge({ className, tone, ...props }: ComponentProps<"span"> & Va
 
 /* ----------------------------------------------------------------------------- Message */
 
-const alertIcons: Record<Exclude<Tone, "neutral" | "accent" | "gold">, LucideIcon> = {
+const alertIcons: Record<Exclude<Tone, "neutral" | "accent" | "sun">, LucideIcon> = {
   info: Info,
   success: CircleCheck,
   warning: TriangleAlert,
@@ -118,7 +118,7 @@ type EmptyStateProps = {
 export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
   return (
     <div className={cn("flex flex-col items-center gap-3 px-6 py-12 text-center", className)}>
-      <span className="flex size-12 items-center justify-center rounded-full bg-gold-soft text-gold-ink ring-1 ring-gold-line">
+      <span className="flex size-12 items-center justify-center rounded-full bg-sky-soft text-sky-ink ring-1 ring-sky-line">
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="flex max-w-sm flex-col gap-1">

@@ -36,7 +36,7 @@ function NavLinks({ pathname, onNavigate }: { pathname: string | null; onNavigat
                   : "text-ink-2 hover:bg-white/70 hover:text-ink",
               )}
             >
-              <Icon className={cn("size-4 shrink-0", active ? "text-gold-ink" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
+              <Icon className={cn("size-4 shrink-0", active ? "text-sky-ink" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
               {label}
             </Link>
           </li>
