@@ -31,18 +31,38 @@ Une agence de voyages vend de la confiance avant de vendre un vol : l'interface 
 ## Signature
 
 - **Logo** : le logo officiel, en vecteur. En-tête : l'avion et son arc suivis du nom, avec les lettres du badge ; pied de page : le badge circulaire.
-- **Trajectoire** : l'arc du logo, en pointillés ciel, relie les étapes de « Réserver en confiance » et accompagne le logo du pied de page.
+- **Trajectoire** : l'arc du logo, en pointillés ciel, accompagne le logo du pied de page et le panneau « Si le prix change » de l'accueil ; pendant une recherche, un avion le parcourt en boucle.
 - **Soulignement en arc** : sous « au juste prix. » dans le titre d'accueil.
-- **Sur-titre** : capitales espacées en `sky-ink`, comme « Choisissez votre place » sur le site officiel. À employer avec retenue.
+- **Sur-titre** : capitales espacées en `sky-ink`, comme « Choisissez votre place » sur le site officiel. Réservé à l'ouverture d'une page photo (accueil, bandeau des résultats, confirmation) : jamais au-dessus de chaque titre.
 
 ## Règles
 
 1. **Une seule couleur d'action.** Un seul bouton principal par zone ; l'action secondaire est contournée.
-2. **Un état ne repose jamais sur la couleur seule.** Chaque statut associe une icône, un mot et une couleur réservée.
+2. **Un statut se lit à sa forme** (voir ci-dessous). Pictogramme, mot et couleur : un état reste lisible sans la couleur.
 3. **Peu de cadres.** Les cartes ont un filet, pas d'ombre ; seule une surface qui flotte (fenêtre, moteur de recherche) porte une ombre, longue et douce.
 4. **Les rayons grandissent avec l'élément** : 8 px pour un détail, 12 px pour un champ, 20 à 28 px pour une carte ou une photo ; boutons en pilule.
 5. **Le mouvement est court et amorti** (180 à 300 ms ; un seul recul lent de la photo d'accueil) et disparaît avec `prefers-reduced-motion`.
 6. **Un montant affiché vient du serveur.** Le bouton « Payer » et le récapitulatif changent dans le même rendu : aucun montant n'est mis à jour localement après une requête.
+
+## Statuts, étiquettes, messages
+
+Les pastilles teintées (vert « Payée », orange « En attente », rouge, bleu) sur chaque ligne d'un tableau sont la marque la plus reconnaissable d'une interface générée. Elles disent toutes « regardez-moi » ; plus rien ne ressort. Le produit sépare trois choses :
+
+| Élément | Rôle | Forme |
+|---|---|---|
+| **Statut** (`ui/status.tsx`) | Où en est un dossier | Un pictogramme de 16 px suivi d'un mot, dans l'encre du texte. Le cycle normal remplit un cercle en marine : brouillon (pointillés), en attente (un quart, ciel), payée (trois quarts, marine), confirmée (disque plein, coche). Le **soleil** de la marque signale ce qu'un humain doit regarder (« À vérifier », notification sans réservation) ; le **rouge** est réservé à l'échec. Annulée, expirée, remboursée restent grises, avec leur propre forme (barre, aiguilles, flèche de retour). Sur une fiche, le même statut se pose sur une étiquette blanche cerclée. |
+| **Étiquette** (`Badge`) | Qualifier un élément | Coin de 6 px, quatre tons seulement : soleil (« Le moins cher »), ciel (« Le plus rapide »), marine pâle (sélection), blanc cerclé (« Démo, vol fictif »). Jamais de vert, d'orange ni de rouge : une étiquette n'est pas un état. |
+| **Message** (`Alert`) | Dire ce qui se passe et quoi faire | Surface blanche, filet ; la couleur tient dans la tuile de l'icône (marine pour une réussite, soleil pour un avertissement, rouge pour une erreur, ciel pour une information). Le titre est en encre. |
+
+Les états du parcours client (confirmation, retour de paiement) suivent la même règle : une réussite est marine, pas verte.
+
+## Composants signature
+
+- **Barre de recherche.** Sur ordinateur, une seule barre découpée en zones (départ, arrivée, dates, voyageurs, bouton) ; la zone active se détache en blanc avec une ombre. Sur téléphone, les mêmes zones s'empilent. Le champ d'arrivée s'ouvre sur les destinations phares, avec leur photo.
+- **Calendrier** (`search/date-range-picker.tsx`, calculs dans `shared/calendar.ts`). Remplace le sélecteur natif, différent sur chaque navigateur. Deux mois sur ordinateur, un sur téléphone, semaine du lundi au dimanche ; l'aller choisi, la plage se dessine au survol ; durées types (3 nuits à 2 semaines). Clavier complet (flèches, Page précédente/suivante, Début/Fin, Entrée), nom de chaque jour annoncé, jours passés et au-delà de 330 jours désactivés. Fermé avant le choix du retour, il conserve la durée de séjour précédente.
+- **Carte de vol.** Le prix en grand, centimes et symbole en petit (`ui/price.tsx`) ; un bouton contourné qui se remplit au survol de la carte, plutôt qu'un bouton marine plein répété sur chaque ligne ; une dérive d'avion stylisée, dans une teinte de la charte, pour les compagnies sans logo.
+- **Filtres.** Escales en contrôle segmenté, moments de la journée en tuiles avec pictogramme, curseur de budget et cases à cocher dessinés.
+- **Progression du parcours.** Cinq segments qui se remplissent en marine, l'étape en cours passant du marine au ciel.
 
 ## Ce qui relève de la démonstration
 
@@ -57,8 +77,8 @@ Le bandeau marine en haut de chaque page publique dit que rien n'est réellement
 
 ## Moments forts du parcours
 
-- **Accueil** : photo pleine largeur sous un en-tête transparent, titre à gauche, moteur de recherche qui chevauche la photo ; mosaïque de destinations.
-- **Résultats** : bandeau photo de la destination, prix en grand, badge soleil « Le moins cher », tri en contrôle segmenté.
+- **Accueil** : photo pleine largeur sous un en-tête transparent, titre à gauche, barre de recherche qui chevauche la photo ; mosaïque de destinations ; puis la promesse montrée par le produit lui-même : l'écran « Le prix de ce vol a changé » (430 € → 495 €), reproduit sur un panneau de marque, plutôt qu'une rangée d'icônes numérotées.
+- **Résultats** : bandeau photo de la destination, cartes qui arrivent en cascade, prix en grand, étiquette soleil « Le moins cher », tri en contrôle segmenté ; pendant la recherche, l'avion qui parcourt l'arc du logo.
 - **Changement de prix** (cas imposé) : ancien prix barré, écart chiffré, nouveau prix en grand, deux choix explicites.
 - **Paiement** : « Montant à payer » en grand, juste à côté du bouton, et la promesse « ni plus ni moins ».
 - **Confirmation** : la photo de la destination, « Bon voyage », et un talon de billet avec la référence.

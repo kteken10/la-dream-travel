@@ -1,6 +1,6 @@
 "use client";
 
-import { Field, Input } from "@/components/ui/field";
+import { Checkbox, Field, Input } from "@/components/ui/field";
 
 /**
  * États des champs pour la page du design system. Rendu côté client comme dans les vrais formulaires :
@@ -21,6 +21,20 @@ export function FieldSpecimens() {
       <Field label="Montant">
         <Input defaultValue="450,00 €" disabled />
       </Field>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:col-span-2">
+        <label className="flex items-center gap-2.5 text-sm text-ink">
+          <Checkbox defaultChecked />
+          Azur Démo
+        </label>
+        <label className="flex items-center gap-2.5 text-sm text-ink">
+          <Checkbox />
+          Brise Démo
+        </label>
+        <label className="flex items-center gap-2.5 text-sm text-ink-3">
+          <Checkbox disabled />
+          Indisponible
+        </label>
+      </div>
     </div>
   );
 }

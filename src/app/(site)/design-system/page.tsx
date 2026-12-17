@@ -1,15 +1,20 @@
 import { ArrowRight, Check, Search } from "lucide-react";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { io } from "next/cache";
+import { Suspense, type ReactNode } from "react";
 import { BookingStatusBadge } from "@/components/admin/status-badge";
 import { Logo, LogoBadge, LogoMark } from "@/components/brand/logo";
 import { Eyebrow, FlightArc, FlightPath } from "@/components/brand/signature";
 import { FieldSpecimens } from "@/components/design/field-specimens";
+import { SearchForm } from "@/components/search/search-form";
+import { SearchFormSkeleton } from "@/components/search/search-form-skeleton";
 import { Button } from "@/components/ui/button";
+import { Price } from "@/components/ui/price";
 import { Alert, Badge, Container } from "@/components/ui/surfaces";
 import { contrastRatio } from "@/design/contrast";
 import { colorGroups } from "@/design/tokens";
 import type { BookingStatus } from "@/modules/booking/domain/status";
+import { todayIso } from "@/shared/format";
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -26,7 +31,7 @@ export default function DesignSystemPage() {
       <header className="flex max-w-3xl flex-col gap-5">
         <Eyebrow>Design system</Eyebrow>
         <h1 className="font-display text-[48px] leading-none text-ink sm:text-display-xl">
-          La charte L.A Dream Travel, <span className="text-sky-ink">prolongée.</span>
+          La charte L.A Dream Travel, prolongée.
         </h1>
         <p className="text-[17px] leading-relaxed text-ink-2">
           Les couleurs et le logo du site officiel, une typographie plus fine, des contrastes vérifiés. Le marine agit, le ciel signe,
@@ -37,9 +42,8 @@ export default function DesignSystemPage() {
 
       <Section eyebrow="01" title="Principes">
         <ol className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
-          {principles.map(({ title, text }, i) => (
+          {principles.map(({ title, text }) => (
             <li key={title} className="flex flex-col gap-3 bg-surface p-7">
-              <span className="font-display text-[32px] leading-none text-sky-ink">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="text-[16px] font-semibold text-ink">{title}</h3>
               <p className="text-[14.5px] leading-relaxed text-ink-2">{text}</p>
             </li>
@@ -144,20 +148,43 @@ export default function DesignSystemPage() {
             <FieldSpecimens />
           </Specimen>
 
-          <Specimen title="Statuts" note="Icône, mot et couleur : l'état reste lisible sans la couleur, et à l'impression.">
-            <div className="flex flex-wrap gap-2">
-              {statuses.map((s) => (
-                <BookingStatusBadge key={s} status={s} />
+          <Specimen
+            title="Statuts"
+            note="Pas de pastille colorée : un pictogramme qui se remplit avec le dossier, puis un mot. La couleur n'apparaît que pour l'exception."
+          >
+            <dl className="flex flex-col gap-4">
+              {statusRows.map((row) => (
+                <div key={row.title} className="flex flex-col gap-2">
+                  <dt className="text-[12.5px] font-semibold text-ink-3">{row.title}</dt>
+                  <dd className="flex flex-wrap gap-x-5 gap-y-2">
+                    {row.statuses.map((st) => (
+                      <BookingStatusBadge key={st} status={st} />
+                    ))}
+                  </dd>
+                </div>
               ))}
-            </div>
+            </dl>
             <div className="flex flex-wrap gap-2">
-              <Badge tone="sun">Le moins cher</Badge>
-              <Badge tone="neutral">Démo</Badge>
-              <Badge tone="accent">Sélection</Badge>
+              <BookingStatusBadge status="confirmed" prominent />
+              <BookingStatusBadge status="needs_review" prominent />
             </div>
           </Specimen>
 
-          <Specimen title="Messages" note="Un ton par situation, une phrase qui dit quoi faire ensuite.">
+          <Specimen title="Étiquettes et prix" note="Une étiquette qualifie (le moins cher, vol fictif), elle ne dit jamais un état. Le prix se lit en euros, les centimes suivent.">
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="sun">Le moins cher</Badge>
+              <Badge tone="sky">Le plus rapide</Badge>
+              <Badge tone="accent">Sélection</Badge>
+              <Badge tone="neutral">Démo, vol fictif</Badge>
+            </div>
+            <div className="flex flex-wrap items-end gap-8">
+              <Price cents={68_415} className="text-[34px]" />
+              <Price cents={49_500} className="text-[34px]" />
+              <Price cents={100_230} className="text-[26px] text-ink-2" />
+            </div>
+          </Specimen>
+
+          <Specimen title="Messages" note="Une surface blanche ; la couleur tient dans la tuile de l'icône. Une phrase qui dit quoi faire ensuite.">
             <div className="flex flex-col gap-3">
               <Alert tone="success" title="Paiement reçu">
                 La réservation est confirmée par la notification signée du prestataire.
@@ -170,6 +197,18 @@ export default function DesignSystemPage() {
               </Alert>
             </div>
           </Specimen>
+          <div className="flex flex-col gap-5 rounded-xl border border-line p-6 lg:col-span-2">
+            <div className="flex flex-col gap-1">
+              <h3 className="text-[15px] font-semibold text-ink">Barre de recherche et calendrier</h3>
+              <p className="text-[13px] leading-relaxed text-ink-3">
+                Une barre découpée en zones ; la zone active se détache. Le calendrier montre deux mois, la plage au survol et des
+                durées types ; il se pilote au clavier (flèches, Page précédente/suivante, Entrée).
+              </p>
+            </div>
+            <Suspense fallback={<SearchFormSkeleton />}>
+              <LiveSearchForm />
+            </Suspense>
+          </div>
         </div>
       </Section>
 
@@ -280,8 +319,8 @@ const principles = [
     text: "Avion du logo, trajectoires, repères. Blanc sur ciel n'atteint que 2,7:1 : le texte passe par sa variante foncée (5,3:1).",
   },
   {
-    title: "Un état ne repose jamais sur la couleur seule",
-    text: "Chaque statut associe une icône et un mot. Les erreurs disent ce qui s'est passé et ce qu'il faut faire ensuite.",
+    title: "Un statut se lit à sa forme",
+    text: "Le cycle normal remplit un cercle marine ; le soleil signale ce qu'un humain doit regarder, le rouge l'échec. Forme, mot et couleur : lisible sans la couleur.",
   },
 ];
 
@@ -321,7 +360,17 @@ const textScale = [
   { token: "chiffres", size: "tabulaires", className: "tabular text-[19px] font-medium text-ink", sample: "07:05 → 12:26 · 1 990,95 €" },
 ];
 
-const statuses: BookingStatus[] = ["confirmed", "paid", "pending_payment", "payment_failed", "needs_review", "cancelled"];
+const statusRows: { title: string; statuses: BookingStatus[] }[] = [
+  { title: "Cycle normal : le cercle se remplit", statuses: ["draft", "pending_payment", "paid", "confirmed"] },
+  { title: "Exceptions : regard humain, échec", statuses: ["needs_review", "payment_failed"] },
+  { title: "Fins de parcours", statuses: ["expired", "cancelled", "refunded"] },
+];
+
+/** Date du jour à la requête (jamais figée au build), pour le calendrier de démonstration. */
+async function LiveSearchForm() {
+  await io();
+  return <SearchForm today={todayIso()} />;
+}
 
 const radii = [
   { label: "8", className: "rounded-sm" },
@@ -340,6 +389,8 @@ const elevations = [
 const motion = [
   "Apparition : 180 ms, fondu.",
   "Entrée d'un panneau : 240 ms, légère montée.",
-  "Survol : 200 à 300 ms, courbe amortie.",
+  "Survol : 200 à 300 ms, courbe amortie ; une carte de vol se soulève de 2 px.",
+  "Résultats : les cartes arrivent en cascade, 40 ms d'écart.",
+  "Attente : l'avion parcourt l'arc du logo pendant la recherche.",
   "prefers-reduced-motion : animations coupées.",
 ];
