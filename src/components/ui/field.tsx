@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { cloneElement, isValidElement, useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -24,6 +24,24 @@ export function Select({ className, children, ...props }: ComponentProps<"select
       </select>
       <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
     </div>
+  );
+}
+
+/** Case à cocher dessinée : carré cerclé, rempli de marine une fois cochée. La case native reste dessous (clavier, formulaires). */
+export function Checkbox({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
+  return (
+    <span className={cn("relative inline-flex size-[18px] shrink-0", className)}>
+      <input
+        type="checkbox"
+        className="peer size-full cursor-pointer appearance-none rounded-[5px] border border-line-strong bg-surface transition-colors checked:border-accent checked:bg-accent hover:border-ink-3 checked:hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink disabled:cursor-not-allowed disabled:opacity-50"
+        {...props}
+      />
+      <Check
+        aria-hidden
+        strokeWidth={3}
+        className="pointer-events-none absolute inset-0 m-auto size-3 text-white opacity-0 transition-opacity peer-checked:opacity-100"
+      />
+    </span>
   );
 }
 

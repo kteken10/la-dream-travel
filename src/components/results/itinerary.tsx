@@ -19,7 +19,7 @@ function ArrivalTime({ from, to, className }: { from: string; to: string; classN
     <span className={className}>
       {formatLocalTime(to)}
       {offset > 0 && (
-        <sup className="ml-0.5 text-[11px] font-semibold text-warning">
+        <sup className="ml-0.5 text-[11px] font-semibold text-sun-ink">
           +{offset}
           <span className="sr-only"> {offset === 1 ? "jour" : "jours"}</span>
         </sup>
@@ -33,9 +33,9 @@ export function SliceLine({ slice, label }: { slice: Slice; label: string }) {
   const stops = slice.segments.length - 1;
   return (
     <div className="grid grid-cols-[3.25rem_auto_1fr_auto] items-center gap-x-3 sm:grid-cols-[4.5rem_auto_1fr_auto] sm:gap-x-5">
-      <span className="text-[10.5px] font-medium tracking-[0.16em] text-ink-3 uppercase">{label}</span>
+      <span className="text-[12.5px] font-medium text-ink-3">{label}</span>
       <div className="text-right">
-        <p className="tabular text-[19px] leading-tight font-medium tracking-[-0.01em] text-ink">{formatLocalTime(slice.departingAt)}</p>
+        <p className="tabular text-[20px] leading-tight font-semibold tracking-[-0.01em] text-ink">{formatLocalTime(slice.departingAt)}</p>
         <p className="text-[12px] tracking-[0.06em] text-ink-3">{slice.origin}</p>
       </div>
       <div className="flex min-w-0 flex-col items-center gap-1.5">
@@ -47,10 +47,10 @@ export function SliceLine({ slice, label }: { slice: Slice; label: string }) {
           ))}
           <Plane className="absolute -right-0.5 size-3.5 rotate-45 fill-ink-3 text-ink-3" />
         </div>
-        <p className={cn("truncate text-[12px] font-medium", stops === 0 ? "text-success" : "text-ink-2")}>{stopsLabel(slice)}</p>
+        <p className={cn("truncate text-[12px] font-medium", stops === 0 ? "text-sky-ink" : "text-ink-2")}>{stopsLabel(slice)}</p>
       </div>
       <div>
-        <p className="tabular text-[19px] leading-tight font-medium tracking-[-0.01em] text-ink">
+        <p className="tabular text-[20px] leading-tight font-semibold tracking-[-0.01em] text-ink">
           <ArrivalTime from={slice.departingAt} to={slice.arrivingAt} />
         </p>
         <p className="text-[12px] tracking-[0.06em] text-ink-3">{slice.destination}</p>

@@ -1,6 +1,8 @@
 "use client";
 
+import { Moon, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
 import { useId } from "react";
+import { Checkbox } from "@/components/ui/field";
 import { facets, timeWindows, type OfferFilters, type TimeWindow } from "@/modules/search/domain/results";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/shared/money";
@@ -14,10 +16,13 @@ type Props = {
 };
 
 const stopOptions = [
-  { value: null, label: "Indifférent" },
-  { value: 0, label: "Direct uniquement" },
-  { value: 1, label: "1 escale maximum" },
+  { value: null, label: "Tous" },
+  { value: 0, label: "Direct" },
+  { value: 1, label: "1 escale max." },
 ] as const;
+
+/** Moments de la journée : un pictogramme et la plage horaire, plutôt qu'une liste de cases. */
+const windowIcons: Record<TimeWindow, LucideIcon> = { night: Moon, morning: Sunrise, afternoon: Sun, evening: Sunset };
 
 /** Panneau de filtres : colonne latérale sur ordinateur, feuille sur mobile (même composant). */
 export function ResultsFilters({ value, onChange, facets: f }: Props) {
@@ -30,33 +35,41 @@ export function ResultsFilters({ value, onChange, facets: f }: Props) {
   const sliderMax = range ? Math.ceil(range.max / step) * step : 0;
   const sliderMin = range ? Math.floor(range.min / step) * step : 0;
   const currentMax = value.maxPriceCents ?? sliderMax;
+  const fill = sliderMax > sliderMin ? ((currentMax - sliderMin) / (sliderMax - sliderMin)) * 100 : 100;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-7">
       <FilterGroup title="Escales">
-        {stopOptions.map((opt) => {
-          const count = opt.value === null ? null : (f.stops.find((s) => s.maxStops === opt.value)?.count ?? 0);
-          return (
-            <label key={opt.label} className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-ink">
-              <input
-                type="radio"
-                name="escales"
-                checked={value.maxStops === opt.value}
-                onChange={() => set({ maxStops: opt.value })}
-                className="size-4 accent-[var(--color-accent)]"
-              />
-              <span className="flex-1">{opt.label}</span>
-              {count !== null && <span className="tabular text-xs text-ink-3">{count}</span>}
-            </label>
-          );
-        })}
+        <div className="grid grid-cols-3 gap-1 rounded-[14px] bg-subtle p-1" role="radiogroup" aria-label="Escales">
+          {stopOptions.map((opt) => {
+            const count = opt.value === null ? null : (f.stops.find((s) => s.maxStops === opt.value)?.count ?? 0);
+            const checked = value.maxStops === opt.value;
+            return (
+              <button
+                key={opt.label}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                disabled={count === 0}
+                onClick={() => set({ maxStops: opt.value })}
+                className={cn(
+                  "flex flex-col items-center gap-0.5 rounded-[10px] px-1 py-2 text-[12.5px] leading-tight font-semibold transition-[background-color,box-shadow,color] disabled:opacity-40",
+                  checked ? "bg-surface text-ink shadow-card ring-1 ring-line" : "text-ink-2 hover:text-ink",
+                )}
+              >
+                <span className="whitespace-nowrap">{opt.label}</span>
+                {count !== null && <span className="tabular text-[11.5px] font-normal text-ink-3">{count}</span>}
+              </button>
+            );
+          })}
+        </div>
       </FilterGroup>
 
       {range && range.max > range.min && (
-        <FilterGroup title="Prix maximum">
+        <FilterGroup title="Budget">
           <label htmlFor={priceId} className="flex items-baseline justify-between text-sm">
             <span className="text-ink-2">Jusqu&apos;à</span>
-            <span className="tabular font-semibold text-ink">{formatMoney(currentMax, { compact: true })}</span>
+            <span className="tabular font-bold text-ink">{formatMoney(currentMax, { compact: true })}</span>
           </label>
           <input
             id={priceId}
@@ -69,37 +82,55 @@ export function ResultsFilters({ value, onChange, facets: f }: Props) {
               const v = Number(e.target.value);
               set({ maxPriceCents: v >= sliderMax ? null : v });
             }}
-            className="mt-2 w-full accent-[var(--color-accent)]"
+            className="range mt-3 w-full"
+            style={{ "--fill": `${fill}%` } as React.CSSProperties}
           />
-          <div className="tabular mt-1 flex justify-between text-xs text-ink-3">
+          <div className="tabular mt-1.5 flex justify-between text-xs text-ink-3">
             <span>{formatMoney(sliderMin, { compact: true })}</span>
             <span>{formatMoney(sliderMax, { compact: true })}</span>
           </div>
         </FilterGroup>
       )}
 
-      <FilterGroup title="Heure de départ (aller)">
-        {timeWindows.map((w) => (
-          <Checkbox
-            key={w.id}
-            label={w.label}
-            checked={value.departureWindows.includes(w.id)}
-            onChange={() => set({ departureWindows: toggle<TimeWindow>(value.departureWindows, w.id) })}
-          />
-        ))}
+      <FilterGroup title="Départ de l'aller">
+        <div className="grid grid-cols-2 gap-2">
+          {timeWindows.map((w) => {
+            const Icon = windowIcons[w.id];
+            const checked = value.departureWindows.includes(w.id);
+            const [name, hours] = w.label.replace(")", "").split(" (");
+            return (
+              <button
+                key={w.id}
+                type="button"
+                aria-pressed={checked}
+                onClick={() => set({ departureWindows: toggle<TimeWindow>(value.departureWindows, w.id) })}
+                className={cn(
+                  "flex flex-col items-start gap-1.5 rounded-[14px] px-3 py-2.5 text-left transition-[background-color,box-shadow]",
+                  checked ? "bg-accent-soft ring-2 ring-accent" : "bg-surface ring-1 ring-line hover:ring-line-strong",
+                )}
+              >
+                <Icon className={cn("size-4", checked ? "text-accent" : "text-sky-ink")} aria-hidden />
+                <span className="flex flex-col">
+                  <span className="text-[13px] font-semibold text-ink">{name}</span>
+                  <span className="tabular text-[11.5px] text-ink-3">{hours}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </FilterGroup>
 
       {f.airlines.length > 1 && (
         <FilterGroup title="Compagnies">
-          {f.airlines.map((a) => (
-            <Checkbox
-              key={a.iata}
-              label={a.name}
-              hint={`dès ${formatMoney(a.minCents, { compact: true })}`}
-              checked={value.airlines.includes(a.iata)}
-              onChange={() => set({ airlines: toggle(value.airlines, a.iata) })}
-            />
-          ))}
+          <div className="flex flex-col gap-0.5">
+            {f.airlines.map((a) => (
+              <label key={a.iata} className="flex cursor-pointer items-center gap-3 rounded-lg py-1.5 text-sm text-ink">
+                <Checkbox checked={value.airlines.includes(a.iata)} onChange={() => set({ airlines: toggle(value.airlines, a.iata) })} />
+                <span className="flex-1">{a.name}</span>
+                <span className="tabular text-xs text-ink-3">dès {formatMoney(a.minCents, { compact: true })}</span>
+              </label>
+            ))}
+          </div>
         </FilterGroup>
       )}
     </div>
@@ -109,19 +140,9 @@ export function ResultsFilters({ value, onChange, facets: f }: Props) {
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="flex flex-col">
-      <legend className="mb-3 text-[11px] font-medium tracking-[0.16em] text-ink-3 uppercase">{title}</legend>
+      <legend className="mb-3 text-[13.5px] font-semibold text-ink">{title}</legend>
       {children}
     </fieldset>
-  );
-}
-
-function Checkbox({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: () => void }) {
-  return (
-    <label className={cn("flex cursor-pointer items-center gap-2.5 py-1 text-sm text-ink")}>
-      <input type="checkbox" checked={checked} onChange={onChange} className="size-4 rounded-sm accent-[var(--color-accent)]" />
-      <span className="flex-1">{label}</span>
-      {hint && <span className="tabular text-xs text-ink-3">{hint}</span>}
-    </label>
   );
 }
 

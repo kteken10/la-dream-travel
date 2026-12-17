@@ -14,8 +14,32 @@ const eurRounded = new Intl.NumberFormat("fr-FR", {
 /** 49500 → « 495,00 € » ; avec `compact`, les centimes nuls sont omis : « 495 € ». */
 export function formatMoney(cents: Cents, opts: { compact?: boolean } = {}): string {
   assertCents(cents);
-  if (opts.compact && cents % 100 === 0) return eurRounded.format(cents / 100);
-  return eur.format(cents / 100);
+  const text = opts.compact && cents % 100 === 0 ? eurRounded.format(cents / 100) : eur.format(cents / 100);
+  return wideSpaces(text);
+}
+
+/**
+ * Intl sépare les milliers par une espace fine insécable (U+202F), que la police de la marque dessine
+ * presque sans largeur (« 1194 ») : on la remplace par une espace insécable ordinaire (« 1 194 »).
+ */
+function wideSpaces(text: string): string {
+  return text.replace(/\u202f/g, "\u00a0");
+}
+
+/**
+ * Montant découpé pour l'affichage : 100230 → { whole: "1 002", fraction: "30" } ; 49500 → { whole: "495", fraction: null }.
+ * Les euros en grand, les centimes en petit : le prix se lit d'un coup d'œil, sans perdre la précision.
+ */
+export function moneyParts(cents: Cents): { whole: string; fraction: string | null } {
+  assertCents(cents);
+  const parts = eur.formatToParts(cents / 100);
+  const whole = parts
+    .filter((p) => p.type === "integer" || p.type === "group" || p.type === "minusSign")
+    .map((p) => p.value)
+    .join("");
+  // Même espace que formatMoney (voir wideSpaces).
+  const fraction = parts.find((p) => p.type === "fraction")?.value ?? null;
+  return { whole: wideSpaces(whole), fraction: fraction && fraction !== "00" ? fraction : null };
 }
 
 /** Convertit un montant décimal fourni par un prestataire (« 45.00 », « 45.5 ») en centimes, sans flottant. */

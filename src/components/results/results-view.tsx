@@ -128,7 +128,7 @@ export function ResultsView({ result }: { result: SearchResult }) {
         <div
           role="radiogroup"
           aria-label="Trier les vols"
-          className="grid grid-cols-3 gap-1 rounded-2xl bg-subtle p-1.5 ring-1 ring-line ring-inset"
+          className="grid grid-cols-3 gap-1 rounded-[18px] bg-subtle p-1.5"
         >
           {sortTabs.map((tab) => {
             const offer = best[tab.key];
@@ -149,18 +149,13 @@ export function ResultsView({ result }: { result: SearchResult }) {
                 onClick={() => setSort(tab.key)}
                 className={cn(
                   "flex flex-col items-start gap-1 rounded-xl px-3 py-3 text-left transition-[background-color,box-shadow] duration-200 sm:px-5",
-                  active ? "bg-surface shadow-[0_1px_3px_rgb(12_26_43/0.1),0_0_0_1px_rgb(12_26_43/0.04)]" : "hover:bg-white/60",
+                  active ? "bg-surface shadow-card ring-1 ring-line" : "hover:bg-white/70",
                 )}
               >
-                <span
-                  className={cn(
-                    "text-[10.5px] font-medium tracking-[0.14em] uppercase sm:text-[11px]",
-                    active ? "text-sky-ink" : "text-ink-3",
-                  )}
-                >
+                <span className={cn("text-[12px] font-semibold sm:text-[13px]", active ? "text-accent" : "text-ink-3")}>
                   {tab.label}
                 </span>
-                <span className={cn("tabular text-[15px] font-semibold sm:text-[18px]", active ? "text-ink" : "text-ink-2")}>{value}</span>
+                <span className={cn("tabular text-[15px] font-bold sm:text-[19px]", active ? "text-ink" : "text-ink-2")}>{value}</span>
                 {/* Durée cumulée des trajets : sans cette précision, 23 h 50 surprend à côté d'un direct de 11 h 55. */}
                 {tab.key === "duration" && offer && offer.itinerary.slices.length > 1 && (
                   <span className="-mt-0.5 text-[11.5px] text-ink-3 sm:text-[12px]">aller + retour</span>
@@ -216,11 +211,18 @@ export function ResultsView({ result }: { result: SearchResult }) {
           </div>
         ) : (
           <ol className="flex flex-col gap-4">
-            {sorted.slice(0, visible).map((offer) => (
-              <li key={offer.id} className="animate-fade-in">
+            {sorted.slice(0, visible).map((offer, i) => (
+              // Les cartes arrivent l'une après l'autre (40 ms d'écart, plafonné) : la liste se lit de haut en bas.
+              <li key={offer.id} className="animate-rise-in [animation-fill-mode:both]" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
                 <OfferCard
                   offer={offer}
-                  highlight={offer.id === best.price?.id ? "Le moins cher" : offer.id === best.duration?.id ? "Le plus rapide" : undefined}
+                  highlight={
+                    offer.id === best.price?.id
+                      ? { label: "Le moins cher", tone: "sun" }
+                      : offer.id === best.duration?.id
+                        ? { label: "Le plus rapide", tone: "sky" }
+                        : undefined
+                  }
                 />
               </li>
             ))}

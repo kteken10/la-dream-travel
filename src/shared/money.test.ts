@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeMargin, decimalToCents, formatMoney, providerPriceForTotal } from "./money";
+import { computeMargin, decimalToCents, formatMoney, moneyParts, providerPriceForTotal } from "./money";
 
 const nbsp = (s: string) => s.replace(/[  ]/g, " ");
 
@@ -13,6 +13,14 @@ describe("formatMoney", () => {
 
   it("refuse un montant non entier", () => {
     expect(() => formatMoney(12.5)).toThrow();
+  });
+});
+
+describe("moneyParts", () => {
+  it("sépare les euros des centimes pour l'affichage", () => {
+    expect({ ...moneyParts(100_230), whole: nbsp(moneyParts(100_230).whole) }).toEqual({ whole: "1 002", fraction: "30" });
+    expect(moneyParts(49_500)).toEqual({ whole: "495", fraction: null });
+    expect(moneyParts(68_415)).toEqual({ whole: "684", fraction: "15" });
   });
 });
 
