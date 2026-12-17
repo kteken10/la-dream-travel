@@ -29,11 +29,11 @@ const wanted: { id: string; photoId: string; alt: string }[] = [
   { id: "LIS", photoId: "_tvHkvtlG9c", alt: "Toits de tuiles rouges de l'Alfama, à Lisbonne, sous un ciel rose" },
   { id: "JFK", photoId: "o0pifdpvJ_o", alt: "Manhattan et l'Empire State Building dans une brume dorée" },
   { id: "RAK", photoId: "aKuceSAAcGU", alt: "Le minaret de la Koutoubia et ses palmiers, à Marrakech" },
-  { id: "HND", photoId: "2wPZx8dTUSo", alt: "Le mont Fuji au-dessus des toits de Tokyo" },
+  { id: "HND", photoId: "yg2_LHVPwKA", alt: "La tour de Tokyo illuminée à la tombée de la nuit" },
   { id: "FCO", photoId: "p60WKVWDXf0", alt: "Les dômes de Rome au coucher du soleil" },
   { id: "YUL", photoId: "ZORLGtVqtQg", alt: "Le dôme du marché Bonsecours, dans le Vieux-Montréal, au crépuscule" },
   { id: "KEF", photoId: "zxqebZAJH1U", alt: "Route au pied du Vestrahorn, en Islande, sous un ciel rose" },
-  { id: "LAX", photoId: "oWpKOgwssTI", alt: "Palmiers de Los Angeles dans la lumière dorée du soir" },
+  { id: "LAX", photoId: "rMG_acMmyk0", alt: "L'observatoire Griffith au-dessus de Los Angeles, au coucher du soleil" },
 ];
 
 type Photo = {

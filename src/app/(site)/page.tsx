@@ -1,4 +1,4 @@
-import { ArrowUpRight, BadgeCheck, Layers, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Check, Layers, ShieldCheck, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
@@ -6,6 +6,9 @@ import { Eyebrow, FlightArc } from "@/components/brand/signature";
 import { Photo, PhotoCredit } from "@/components/media/photo";
 import { SearchForm } from "@/components/search/search-form";
 import { SearchFormSkeleton } from "@/components/search/search-form-skeleton";
+import { buttonVariants } from "@/components/ui/button";
+import { Price } from "@/components/ui/price";
+import { StatusGlyph } from "@/components/ui/status";
 import { Container } from "@/components/ui/surfaces";
 import { roundTrip, searchHref } from "@/content/demo-scenarios";
 import { curatedImage, type ImageId } from "@/content/images";
@@ -37,6 +40,8 @@ export default function HomePage() {
             aria-hidden
             className="absolute inset-0 bg-[linear-gradient(100deg,rgb(9_21_50/0.78)_0%,rgb(9_21_50/0.45)_42%,rgb(9_21_50/0.05)_75%)]"
           />
+          {/* Téléphone : le titre couvre toute la largeur, sable compris ; un voile uniforme garde le blanc lisible. */}
+          <div aria-hidden className="absolute inset-0 bg-[rgb(9_21_50/0.28)] sm:hidden" />
           <div aria-hidden className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[rgb(9_21_50/0.55)] to-transparent" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[rgb(9_21_50/0.55)] to-transparent" />
         </div>
@@ -76,14 +81,12 @@ export default function HomePage() {
       <section className="mt-24 sm:mt-28" aria-labelledby="destinations-titre">
         <Container>
           <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:mb-12">
-            <div className="flex max-w-2xl flex-col gap-3">
-              <Eyebrow>Inspirations au départ de Paris</Eyebrow>
-              <h2 id="destinations-titre" className="font-display text-[32px] text-ink sm:text-display-lg">
-                Où partez-vous <span className="text-sky-ink">cette fois</span> ?
-              </h2>
-            </div>
+            <h2 id="destinations-titre" className="max-w-xl font-display text-[32px] text-ink sm:text-display-lg">
+              Où partez-vous cette fois ?
+            </h2>
             <p className="max-w-sm text-[14.5px] leading-relaxed text-ink-2">
-              Un clic lance la recherche d&apos;un aller-retour d&apos;une semaine, dans trois semaines. Vous ajustez ensuite.
+              Au départ de Paris, un clic lance la recherche d&apos;un aller-retour d&apos;une semaine, dans trois semaines. Vous
+              ajustez ensuite.
             </p>
           </div>
           <Suspense fallback={<DestinationsSkeleton />}>
@@ -93,7 +96,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <Promises />
+      <PriceGuarantee />
     </>
   );
 }
@@ -123,24 +126,15 @@ async function HomeSearchForm() {
 
 /* ----------------------------------------------------------------------------- Assurances */
 
-const assurances = [
-  { icon: BadgeCheck, title: "Tarif reconfirmé", text: "auprès de la compagnie, juste avant le paiement" },
-  { icon: ShieldCheck, title: "Aucun débit surprise", text: "vous payez le montant accepté, ni plus ni moins" },
-  { icon: Layers, title: "Plusieurs fournisseurs", text: "comparés et classés, frais de service compris" },
-];
+const assurances = ["Tarif reconfirmé juste avant le paiement", "Aucun débit sans votre accord", "Plusieurs fournisseurs comparés"];
 
 function Assurances() {
   return (
-    <ul className="mt-6 grid gap-2.5 sm:mt-8 sm:grid-cols-3 sm:gap-6">
-      {assurances.map(({ icon: Icon, title, text }) => (
-        <li key={title} className="flex items-center gap-3 rounded-2xl px-1 sm:justify-center sm:gap-3.5 sm:px-2 sm:py-1">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sky-soft text-sky-ink">
-            <Icon className="size-[18px]" aria-hidden />
-          </span>
-          <span className="flex flex-col text-[13.5px] leading-snug">
-            <span className="font-semibold text-ink">{title}</span>
-            <span className="hidden text-ink-3 sm:inline">{text}</span>
-          </span>
+    <ul className="mt-5 flex flex-col gap-2 px-1 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-8">
+      {assurances.map((text) => (
+        <li key={text} className="flex items-center gap-2 text-[13.5px] font-medium text-ink-2">
+          <Check className="size-4 shrink-0 text-sky-ink" strokeWidth={2.5} aria-hidden />
+          {text}
         </li>
       ))}
     </ul>
@@ -213,7 +207,7 @@ async function Destinations() {
                     </span>
                   </span>
                 </div>
-                <span className="hidden size-10 shrink-0 translate-y-1 items-center justify-center rounded-full bg-white text-accent opacity-0 sm:flex shadow-raised transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                <span className="absolute top-4 right-4 hidden size-10 -translate-y-1 items-center justify-center rounded-full bg-white text-accent opacity-0 shadow-raised transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:flex">
                   <ArrowUpRight className="size-4" aria-hidden />
                 </span>
               </div>
@@ -267,56 +261,103 @@ function DestinationsSkeleton() {
   );
 }
 
-/* ----------------------------------------------------------------------------- Engagements */
+/* ----------------------------------------------------------------------------- Prix garanti */
 
-const promises = [
+const guarantees = [
   {
     icon: Layers,
-    title: "Nous comparons",
-    text: "Les offres de plusieurs fournisseurs sont réunies, dédoublonnées et classées du moins cher au plus cher, frais de service compris.",
+    title: "Comparés",
+    text: "Les offres de plusieurs fournisseurs sont réunies et classées, frais de service compris : le prix affiché est le prix payé.",
   },
   {
     icon: BadgeCheck,
-    title: "Nous reconfirmons",
-    text: "Juste avant le paiement, le tarif est vérifié auprès de la compagnie. S'il a changé, vous le voyez et vous décidez.",
+    title: "Reconfirmés",
+    text: "Juste avant le paiement, le tarif est revérifié auprès de la compagnie. S'il a bougé, vous voyez l'écart et vous décidez.",
   },
   {
     icon: ShieldCheck,
-    title: "Vous êtes protégé",
-    text: "Une réservation n'est payée qu'à réception de la confirmation signée du prestataire de paiement, jamais sur la seule page de retour.",
+    title: "Protégés",
+    text: "Votre réservation n'est payée qu'à réception de la confirmation signée du prestataire de paiement.",
   },
 ];
 
-function Promises() {
+/**
+ * La promesse de la marque montrée par le produit lui-même : l'écran qui s'affiche quand un tarif change
+ * avant le paiement (le scénario 430 € → 495 € du parcours), reproduit à l'identique, en vitrine.
+ */
+function PriceGuarantee() {
   return (
-    <section className="mt-24 sm:mt-32" aria-labelledby="methode-titre">
-      <div className="bg-[linear-gradient(180deg,var(--color-sky-soft)_0%,#ffffff_100%)] py-16 sm:py-24">
-        <Container>
-          <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
-            <Eyebrow>Réserver en confiance</Eyebrow>
-            <h2 id="methode-titre" className="font-display text-[32px] text-ink sm:text-display-lg">
-              Le bon prix, <span className="text-sky-ink">sans mauvaise surprise</span>
+    <section className="mt-28 mb-12 sm:mt-36 sm:mb-24" aria-labelledby="garantie-titre">
+      <Container>
+        <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
+          <div className="flex flex-col">
+            <h2 id="garantie-titre" className="max-w-lg font-display text-[32px] text-ink [text-wrap:balance] sm:text-display-lg">
+              Si le prix change, vous le savez avant de payer.
             </h2>
-          </div>
-          <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-            {promises.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="relative flex flex-col items-center gap-4 text-center">
-                {i < promises.length - 1 && (
-                  <FlightArc stretch className="absolute top-2 left-[calc(50%+50px)] hidden h-8 w-[calc(100%-100px+2rem)] md:block" />
-                )}
-                <span className="relative flex size-[68px] items-center justify-center rounded-full bg-white text-accent shadow-raised ring-1 ring-sky-line">
-                  <Icon className="size-6" strokeWidth={1.75} aria-hidden />
-                  <span className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-sky text-[11px] font-bold text-accent">
-                    {i + 1}
+            <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-ink-2">
+              Entre la recherche et le paiement, un tarif aérien peut bouger. Nous le reconfirmons au dernier moment et vous montrons
+              l&apos;écart : rien n&apos;est débité sans votre accord, et vos informations restent saisies.
+            </p>
+            <ul className="mt-10 flex flex-col gap-6">
+              {guarantees.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex gap-4">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-accent text-white">
+                    <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                   </span>
+                  <span className="flex flex-col gap-1">
+                    <span className="text-[16px] font-bold text-ink">{title}</span>
+                    <span className="max-w-md text-[14.5px] leading-relaxed text-ink-2">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <figure className="relative">
+            <div
+              aria-hidden
+              className="relative isolate h-[440px] overflow-hidden rounded-[32px] bg-accent sm:h-[500px]"
+            >
+              <div className="absolute inset-0 -z-10 bg-[radial-gradient(90%_70%_at_85%_10%,rgb(50_168_221/0.45),transparent_60%),radial-gradient(70%_60%_at_0%_100%,rgb(32_149_174/0.5),transparent_65%)]" />
+              <FlightArc stretch className="absolute top-16 left-10 h-40 w-[78%] opacity-70" />
+            </div>
+
+            <div aria-hidden className="absolute top-8 right-6 flex items-center gap-2.5 rounded-full bg-surface py-2 pr-4 pl-2.5 text-[13px] font-semibold text-ink shadow-raised sm:right-10">
+              <StatusGlyph kind="done" />
+              Tarif revérifié auprès de la compagnie
+            </div>
+
+            <div
+              aria-hidden
+              className="absolute inset-x-5 bottom-8 rounded-[24px] bg-surface p-5 shadow-float sm:inset-x-auto sm:right-10 sm:bottom-12 sm:left-10 sm:p-6"
+            >
+              <p className="text-[17px] font-bold text-ink">Le prix de ce vol a changé</p>
+              <p className="mt-1 text-[13px] text-ink-2">La compagnie a modifié son tarif. Rien n&apos;a été débité.</p>
+              <div className="mt-4 flex items-end justify-between gap-3 rounded-2xl bg-subtle px-4 py-3.5">
+                <div className="flex flex-col gap-1">
+                  <span className="text-[12px] font-medium text-ink-3">Prix affiché</span>
+                  <span className="tabular text-[18px] font-bold text-ink-3 line-through decoration-2">430 €</span>
+                </div>
+                <span className="mb-1 flex items-center gap-1 text-[12.5px] font-semibold text-sun-ink">
+                  <TrendingUp className="size-3.5" />
+                  +65 €
                 </span>
-                <h3 className="mt-1 text-[18px] font-bold text-ink">{title}</h3>
-                <p className="max-w-xs text-[14.5px] leading-relaxed text-ink-2">{text}</p>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </div>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="text-[12px] font-medium text-ink-3">Nouveau prix</span>
+                  <Price cents={49_500} className="text-[28px]" />
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap justify-end gap-2">
+                <span className={buttonVariants({ variant: "secondary", size: "sm" })}>Voir d&apos;autres vols</span>
+                <span className={buttonVariants({ size: "sm" })}>Accepter 495 €</span>
+              </div>
+            </div>
+            <figcaption className="sr-only">
+              Aperçu de l&apos;écran de vérification : le tarif est passé de 430 € à 495 €, le client accepte ou choisit un autre vol.
+            </figcaption>
+          </figure>
+        </div>
+      </Container>
     </section>
   );
 }
