@@ -1,4 +1,5 @@
 import { bookingStatusMeta, type BookingStatus } from "@/modules/booking/domain/status";
+import { requestStatusLabels, type TravelRequestStatus } from "@/modules/b2b/domain/requests";
 import { formatMoney } from "@/shared/money";
 
 /** Statuts d'une tentative de paiement (table payments). */
@@ -52,6 +53,22 @@ function readableReason(reason: string | null): string | null {
   if (!match) return reason;
   const label = eventTypeLabels[match[2]!];
   return `Notification ${match[1] === "Stripe" ? "Stripe" : "du simulateur"} : ${label ? label.toLowerCase() : match[2]}`;
+}
+
+const requestLabel = (s: string | null) => (s && s in requestStatusLabels ? requestStatusLabels[s as TravelRequestStatus] : s ?? "?");
+const orgRoleLabels: Record<string, string> = { org_admin: "Administrateur", manager: "Manager", collaborator: "Collaborateur" };
+
+/** « Manager, plafond 1 500,00 € » ; « Collaborateur, désactivé ». */
+function describeMembership(value: unknown): string | null {
+  if (!value || typeof value !== "object") return null;
+  const m = value as { role?: unknown; limit_cents?: unknown; active?: unknown };
+  const role = typeof m.role === "string" ? orgRoleLabels[m.role] ?? m.role : null;
+  if (!role) return null;
+  const limit = num(m.limit_cents);
+  const parts = [role];
+  if (m.role !== "collaborator") parts.push(limit !== null ? `plafond ${formatMoney(limit)}` : "sans plafond");
+  if (m.active === false) parts.push("désactivé");
+  return parts.join(", ");
 }
 
 /** Phrase lisible d'une ligne d'historique, et son éventuel motif. */
@@ -117,6 +134,15 @@ export function describeAudit(row: AuditRow): { title: string; detail: string | 
         title: row.toStatus === "succeeded" ? "Remboursement confirmé par le prestataire" : row.toStatus === "failed" ? "Remboursement refusé" : "Remboursement mis à jour",
         detail: reason,
       };
+    case "travel_request.created":
+      return { title: "Demande envoyée pour approbation", detail: null };
+    case "travel_request.status_changed":
+      return { title: `Demande : ${requestLabel(row.fromStatus).toLowerCase()} → ${requestLabel(row.toStatus).toLowerCase()}`, detail: reason };
+    case "membership.updated": {
+      const from = describeMembership(row.data.from);
+      const to = describeMembership(row.data.to);
+      return { title: "Accès d'un membre modifié", detail: from && to ? `${from} → ${to}` : reason };
+    }
     default:
       return { title: row.action, detail: reason };
   }

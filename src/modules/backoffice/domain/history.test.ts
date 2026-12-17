@@ -53,4 +53,13 @@ describe("describeAudit", () => {
     expect(d.title).toBe("Anomalie détectée dans les factures");
     expect(d.detail).toBe("F-2026 : 17 documents · AV-2026 : 2 documents (chaîne rompue)");
   });
+
+  it("décrit les opérations de l'espace entreprise sans code technique", () => {
+    expect(describeAudit({ action: "travel_request.status_changed", entityType: "travel_request", fromStatus: "pending_approval", toStatus: "price_changed", data: { reason: "Prix revérifié : 430,00 € → 495,00 €" } }))
+      .toEqual({ title: "Demande : en attente d'approbation → prix modifié", detail: "Prix revérifié : 430,00 € → 495,00 €" });
+    expect(describeAudit({
+      action: "membership.updated", entityType: "membership", fromStatus: null, toStatus: null,
+      data: { from: { role: "manager", limit_cents: 150_000, active: true }, to: { role: "collaborator", limit_cents: null, active: false } },
+    })).toEqual({ title: "Accès d'un membre modifié", detail: "Manager, plafond 1\u00a0500,00\u00a0€ → Collaborateur, désactivé" });
+  });
 });

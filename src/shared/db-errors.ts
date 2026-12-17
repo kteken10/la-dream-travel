@@ -7,6 +7,9 @@ import { AppError } from "./errors";
  */
 export function asBusinessError(error: unknown, hints: readonly string[]): never {
   const e = error as postgres.PostgresError | undefined;
+  // Droit manquant, vérifié par la base elle-même (docs/05 §5.3, niveau 3).
+  if (e?.code === "42501" && e.hint === "forbidden") throw new AppError("forbidden", e.message, { cause: error });
+  if (e?.hint === "approval_limit_exceeded") throw new AppError("approval_limit_exceeded", e.message, { cause: error });
   if (e?.hint && hints.includes(e.hint)) throw new AppError("conflict", e.message, { cause: error, details: { rule: e.hint } });
   if (e?.code === "P0002") throw new AppError("not_found", e.message, { cause: error });
   throw error;

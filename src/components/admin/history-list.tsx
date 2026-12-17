@@ -24,9 +24,14 @@ export function HistoryList({ items, showReference = false }: { items: ActivityI
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <p className="text-sm font-medium text-ink">
                 {showReference && item.reference && (
-                  <Link href={`/admin/reservations/${item.reference}`} className="mr-1.5 font-semibold text-accent hover:text-accent-hover">
-                    {item.reference}
-                  </Link>
+                  // Seules les réservations ont une fiche dans l'espace agence ; une demande ou un membre est nommé sans lien.
+                  /^RES-\d+$/.test(item.reference) ? (
+                    <Link href={`/admin/reservations/${item.reference}`} className="mr-1.5 font-semibold text-accent hover:text-accent-hover">
+                      {item.reference}
+                    </Link>
+                  ) : (
+                    <span className="mr-1.5 font-semibold text-ink">{item.reference}</span>
+                  )
                 )}
                 {title}
               </p>

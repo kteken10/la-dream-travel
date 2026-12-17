@@ -21,7 +21,7 @@ Un voyageur invité n'a pas de compte. Il accède à sa réservation avec sa ré
 | `travel_request.decide` : même entreprise, pas sa propre demande, dans la limite du plafond | – | ✓ | ✓ | – | – |
 | `org.pay`, payer une demande approuvée | – | ✓ | ✓ | – | – |
 | `org.spending.read` | – | ✓ | ✓ | – | ✓ |
-| `org.members.manage` : inviter, changer un rôle, fixer un plafond, désactiver | – | – | ✓ | – | ✓ |
+| `org.members.manage` : changer un rôle, fixer un plafond, désactiver (inviter : non réalisé, §5.5) | – | – | ✓ | – | ✓ |
 | `bookings.read_all` (toutes les réservations de l'agence) | – | – | – | ✓ | ✓ |
 | `payments.create_link` | – | – | – | ✓ | ✓ |
 | `payments.lab` (mode test uniquement) | – | – | – | ✓ | ✓ |
@@ -30,7 +30,7 @@ Un voyageur invité n'a pas de compte. Il accède à sa réservation avec sa ré
 | `bookings.resolve_review` (valider un écart) | – | – | – | ✓ | ✓ |
 | `pricing.update` (marge) | – | – | – | – | ✓ |
 | `organizations.create` | – | – | – | – | ✓ |
-| `invoices.read` | ses factures | entreprise | entreprise | toutes | toutes |
+| `invoices.read` | – | entreprise | entreprise | toutes | toutes |
 
 Cette matrice est écrite **une seule fois**, dans `src/modules/access/permissions.ts`. Le même code sert aux contrôles du serveur et à l'affichage.
 
@@ -40,7 +40,7 @@ Cette matrice est écrite **une seule fois**, dans `src/modules/access/permissio
 |---|---|---|
 | 1. Interface | Masque ce que l'utilisateur ne peut pas faire, par confort | Rien de grave : les niveaux suivants refusent l'action. |
 | 2. Serveur : actions et routes | `requireUser()`, puis `authorize(acteur, permission, ressource)` avant chaque cas d'usage, pour refuser tôt avec un message clair | Les niveaux 3 et 4 refusent quand même. |
-| 3. Fonctions SQL des écritures sensibles | Les écritures B2B passent par des fonctions SQL : `create_travel_request`, `decide_travel_request`, `invite_member`, `update_member_role`. Chacune revérifie l'appartenance, le rôle, l'auteur et le plafond à partir de `auth.uid()`. | La base refuse l'écriture, même si le code applicatif a un défaut. |
+| 3. Fonctions SQL des écritures sensibles | Les écritures B2B passent par des fonctions SQL (`supabase/migrations/20261217150000_b2b.sql`) : `create_travel_request`, `decide_travel_request`, `accept_travel_request_price`, `cancel_travel_request`, `book_travel_request`, `update_membership`. Chacune revérifie l'appartenance, le rôle, l'auteur, le statut et le plafond à partir de `auth.uid()`. | La base refuse l'écriture, même si le code applicatif a un défaut. |
 | 4. RLS (Row Level Security) | Les lectures se font avec la session de l'utilisateur. Les politiques limitent chaque table à son entreprise ou à ses propres lignes. Aucune politique d'écriture directe n'existe pour les utilisateurs. | La base ne renvoie aucune ligne d'une autre entreprise. |
 
 **Politiques RLS principales**, exprimées avec les fonctions `app.is_platform_staff()`, `app.current_org_id()` et `app.current_org_role()` :
@@ -49,42 +49,50 @@ Cette matrice est écrite **une seule fois**, dans `src/modules/access/permissio
 - `payments`, `payment_events`, `refunds`, `pricing_settings`, `flight_offers` et `domain_events` : personnel de l'agence uniquement. Le serveur y accède avec la clé de service pour les traitements système.
 - `audit_logs` : le personnel de l'agence voit tout ; un administrateur d'entreprise voit les lignes de son entreprise.
 
-**La clé de service** (qui contourne la RLS) n'est utilisée que dans quatre modules serveur, tous marqués `server-only` :
+**L'accès système** (propriétaire de la base, qui contourne la RLS, via `withSystem`) n'est utilisé que dans des modules serveur marqués `server-only` :
 
-- le traitement des notifications de paiement ;
+- le traitement des notifications de paiement et des remboursements ;
 - le parcours invité ;
-- l'émission des factures ;
+- l'émission des factures et la vérification de leur chaîne ;
+- l'espace entreprise, pour deux lectures seulement : l'offre de vol choisie (table réservée à l'agence) et la réservation créée par `book_travel_request`, **après** que la fonction SQL a vérifié les droits sous l'identité de l'utilisateur ;
 - les données de démonstration.
 
 Ils sont listés dans le README.
 
 ## 5.4 Preuve de l'isolation entre entreprises
 
-Ces tests d'intégration s'exécutent sur un vrai PostgreSQL, avec les politiques RLS actives :
+`tests/integration/b2b.test.ts` (18 tests) s'exécute sur un vrai PostgreSQL : chaque lecture passe sous le rôle `authenticated` avec la session de l'utilisateur, la RLS est donc active ; chaque écriture passe par les fonctions SQL de l'application.
 
 | Test | Attendu |
 |---|---|
 | Un manager d'*Atelier Horizon* lit les demandes de *Nordlys Conseil* | 0 ligne |
-| Un manager d'*Atelier Horizon* approuve une demande de *Nordlys Conseil* (appel direct de la fonction SQL) | Erreur `forbidden` |
+| Il approuve une demande de *Nordlys Conseil* (appel direct de la fonction SQL) | Erreur `forbidden` |
+| Il lit les réservations, factures, journal et membres de *Nordlys Conseil* | 0 ligne pour chaque table |
 | Un collaborateur approuve une demande | Erreur `forbidden` |
 | Un manager approuve sa propre demande | Erreur `forbidden` |
 | Un manager approuve une demande au-delà de son plafond | Erreur `approval_limit_exceeded` |
 | Un collaborateur lit les demandes d'un collègue | 0 ligne |
-| Un utilisateur d'entreprise modifie directement `bookings.status` | Refusé (aucune politique d'écriture) |
-| Un membre ouvre l'URL d'une demande d'une autre entreprise (test de bout en bout) | Page 404, sans aucune fuite d'information |
+| Un utilisateur d'entreprise écrit directement dans `travel_requests` ou `bookings` | Refusé (aucune politique d'écriture) |
+| Un collaborateur lit la facture de son propre voyage | 0 ligne (réservé aux managers) |
+| Un membre désactivé relit les données de son entreprise | 0 ligne |
+| Un administrateur change son propre rôle ou désactive son accès | Refusé |
+| Un membre ouvre l'adresse d'une demande ou d'une facture d'une autre entreprise | Page « introuvable », identique à celle d'une adresse inexistante (vérifié dans le navigateur) |
+
+Les autres tests du fichier suivent le cycle complet : refus motivé, prix modifié à l'approbation puis accepté par le demandeur, offre expirée, annulation, paiement par l'entreprise et facture émise à son nom.
+
+Note : la page « introuvable » d'une ressource lue après le début du rendu en streaming répond avec le code HTTP 200 (comportement de Next.js) et une balise `noindex`. Son contenu ne révèle rien : même message que pour une adresse inexistante.
 
 ## 5.5 Authentification et sessions
 
-- **Comptes** : Supabase Auth (email et mot de passe). La session est portée par des cookies `httpOnly`, rafraîchis par `proxy.ts` (Next.js 16).
-- **Espaces protégés** : `/admin` et `/entreprise` vérifient la session **et** le rôle côté serveur, dans les layouts et dans chaque action.
+- **Comptes** (agence et entreprises) : email et mot de passe. Les mots de passe restent dans `auth.users`, au format bcrypt de Supabase Auth, vérifiés par `app.verify_password` (même durée de calcul pour un email inconnu).
+- **Sessions** (écart assumé par rapport au plan initial, qui prévoyait les cookies de Supabase Auth) : jeton aléatoire de 256 bits dans un cookie `httpOnly`, `SameSite=Lax`, préfixé `__Host-` en production, valable 12 h ; la base n'en garde que l'empreinte SHA-256 (`app.sessions`). Raison : le même code fonctionne sur Supabase et sur le PostgreSQL local des tests, et la RLS reçoit l'identité par `request.jwt.claims`, exactement comme avec Supabase.
+- **Limitation des essais** : 20 connexions par adresse IP et 8 par compte sur 10 minutes. Le compteur est en mémoire du processus : suffisant pour une instance, à remplacer par un compteur partagé (table ou Redis) sur plusieurs instances.
+- **Espaces protégés** : `/admin` et `/entreprise` vérifient la session **et** le rôle côté serveur, dans chaque page et chaque action ; `proxy.ts` ne fait que rediriger vers la connexion.
 - **Voyageur invité** :
   - « Retrouver ma réservation » demande la référence et l'email ;
   - si la paire est valide, un cookie signé, `httpOnly`, est posé pour 24 h et limité à cette seule réservation ;
   - les tentatives sont limitées, et le message d'erreur est identique que la référence existe ou non.
-- **Invitations** :
-  - le lien contient un jeton aléatoire de 32 octets ;
-  - seule son empreinte SHA-256 est stockée ;
-  - il expire au bout de 7 jours et ne sert qu'une fois.
+- **Invitations : non réalisées.** Les membres de démonstration sont créés par `npm run db:seed`. Conception prévue : lien contenant un jeton aléatoire de 32 octets, seule son empreinte SHA-256 stockée dans `invitations`, valable 7 jours, à usage unique, accepté par une fonction SQL qui crée l'appartenance.
 
 ## 5.6 Secrets et configuration
 
