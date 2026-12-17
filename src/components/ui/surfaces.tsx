@@ -152,13 +152,14 @@ type PageHeaderProps = {
 
 export function PageHeader({ eyebrow, title, description, actions, className }: PageHeaderProps) {
   return (
-    <div className={cn("flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between", className)}>
+    // Les actions s'alignent sur le titre, pas sur la description : même place sur chaque onglet, quelle que soit sa longueur.
+    <div className={cn("flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between", className)}>
       <div className="flex flex-col gap-3">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <h1 className="font-display text-display-sm text-ink sm:text-display-md">{title}</h1>
         {description && <p className="max-w-2xl text-[15px] leading-relaxed text-ink-2">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 sm:min-h-[44px]">{actions}</div>}
     </div>
   );
 }
