@@ -2,7 +2,7 @@
 
 import { ArrowRight, Info } from "lucide-react";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { saveTravellersAction } from "@/app/reservation/actions";
+import { saveTravellersAction } from "@/app/(site)/reservation/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/surfaces";

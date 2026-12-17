@@ -11,7 +11,7 @@ export async function simulatePaymentAction(sessionId: string, outcome: "succeed
   try {
     const { session, result } = await simulatePayment(sessionId, outcome);
     if (shouldFulfill(result)) after(() => fulfillBooking(result.bookingId!).then(() => undefined, (e) => console.error("[émission]", e)));
-    target = session.channel === "b2c" ? `/reservation/${session.reference}/confirmation` : `/paiement/retour?ref=${session.reference}`;
+    target = session.channel === "b2c" ? `/reservation/${session.reference}/confirmation` : `/paiement/retour?ref=${session.reference}&session=${sessionId}`;
   } catch (error) {
     return toActionError(error);
   }

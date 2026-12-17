@@ -4,7 +4,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { startBookingAction } from "@/app/reservation/actions";
+import { startBookingAction } from "@/app/(site)/reservation/actions";
 import { ActionButton } from "@/components/booking/action-button";
 import { BookingSteps } from "@/components/booking/booking-steps";
 import { BookingSummary } from "@/components/booking/booking-summary";

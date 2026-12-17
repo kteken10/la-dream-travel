@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { Toaster } from "sonner";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
@@ -25,11 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Aller au contenu
         </a>
-        <SiteHeader />
-        <main id="contenu" className="flex flex-1 flex-col">
-          {children}
-        </main>
-        <SiteFooter />
+        {children}
         <Toaster position="top-center" toastOptions={{ className: "!rounded-md !border-line !font-sans" }} />
       </body>
     </html>

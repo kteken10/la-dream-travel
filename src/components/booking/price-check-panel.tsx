@@ -3,7 +3,7 @@
 import { ArrowRight, CircleCheck, Lock, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { acceptPriceAction, cancelBookingAction, payAction } from "@/app/reservation/actions";
+import { acceptPriceAction, cancelBookingAction, payAction } from "@/app/(site)/reservation/actions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Alert } from "@/components/ui/surfaces";

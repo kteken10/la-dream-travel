@@ -3,7 +3,7 @@ import { CreditCard, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { simulatePaymentAction } from "@/app/paiement-simule/actions";
+import { simulatePaymentAction } from "@/app/(site)/paiement-simule/actions";
 import { ActionButton } from "@/components/booking/action-button";
 import { BookingSteps } from "@/components/booking/booking-steps";
 import { Alert, Container, Skeleton } from "@/components/ui/surfaces";
@@ -15,7 +15,6 @@ export const metadata: Metadata = { title: "Paiement (simulateur)" };
 export default function SimulatedPaymentPage({ params }: PageProps<"/paiement-simule/[sessionId]">) {
   return (
     <Container className="max-w-xl py-8 sm:py-10">
-      <BookingSteps current={4} />
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
         <SimulatedPayment params={params} />
       </Suspense>
@@ -28,10 +27,15 @@ async function SimulatedPayment({ params }: Pick<PageProps<"/paiement-simule/[se
   const session = await findSimulatedSession(sessionId);
   if (!session) notFound();
   const open = session.status === "open" || session.status === "failed";
-  const back = session.channel === "b2c" ? `/reservation/${session.reference}/verification?paiement=annule` : "/";
+  // Parcours du site : retour à la vérification. Lien de paiement de l'agence : page de retour du lien.
+  const b2c = session.channel === "b2c";
+  const back = b2c
+    ? `/reservation/${session.reference}/verification?paiement=annule`
+    : `/paiement/retour?ref=${session.reference}&session=${sessionId}&annule=1`;
 
   return (
     <div className="flex flex-col gap-5">
+      {b2c && <BookingSteps current={4} />}
       <Alert tone="info" title="Simulateur de paiement">
         Aucune clé Stripe de test n&apos;est configurée sur cet environnement : ce simulateur remplace la page de paiement. Aucune banque
         n&apos;est contactée. Ses notifications suivent exactement le même traitement que celles de Stripe.

@@ -1,11 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { grantGuestAccess, lookupBooking } from "@/modules/booking";
 import { db } from "@/shared/db";
 import { allow } from "@/shared/rate-limit";
+import { clientIp } from "@/shared/request";
 
 export type LookupState = { error?: string; reference?: string; email?: string };
 
@@ -22,8 +22,7 @@ export async function lookupBookingAction(_prev: LookupState, form: FormData): P
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ...input, error: parsed.error.issues[0]!.message };
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (!allow(`lookup:${ip}`, 8, 10 * 60_000)) return { ...input, error: "Trop de tentatives. Réessayez dans quelques minutes." };
+  if (!allow(`lookup:${await clientIp()}`, 8, 10 * 60_000)) return { ...input, error: "Trop de tentatives. Réessayez dans quelques minutes." };
 
   const id = await lookupBooking(db(), parsed.data.reference, parsed.data.email);
   if (!id) return { ...input, error: NOT_FOUND };

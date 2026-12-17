@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useActionState } from "react";
-import { lookupBookingAction, type LookupState } from "@/app/ma-reservation/actions";
+import { lookupBookingAction, type LookupState } from "@/app/(site)/ma-reservation/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/surfaces";
