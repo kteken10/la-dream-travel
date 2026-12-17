@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Le badge de développement de Next masquait des éléments de l'interface sur les captures.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

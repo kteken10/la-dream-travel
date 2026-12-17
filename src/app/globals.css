@@ -12,54 +12,82 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
+  /*
+   * Direction artistique « Horizon » : fond blanc, bleu nuit pour l'action, champagne pour la signature.
+   * Le champagne ne porte jamais de texte courant : seule sa variante `gold-ink` est lisible (≥ 4,5:1).
+   */
+
   /* Surfaces, du fond vers l'avant */
-  --color-canvas: #f6f5f1;       /* fond de page, sable clair */
+  --color-canvas: #ffffff;       /* fond de page */
   --color-surface: #ffffff;      /* carte, panneau, champ */
-  --color-subtle: #f0eee8;       /* zone secondaire, en-tête de tableau */
-  --color-muted: #e8e5dd;        /* survol discret, piste de progression */
-  --color-line: #e3e0d8;         /* séparateur, contour */
-  --color-line-strong: #cbc6ba;  /* contour au survol, champ actif */
+  --color-subtle: #f6f7f9;       /* brume : zone secondaire, en-tête de tableau */
+  --color-muted: #eceef2;        /* survol discret, piste de progression */
+  --color-line: #e6e8ec;         /* filet, contour */
+  --color-line-strong: #cdd2da;  /* contour au survol, champ actif */
 
   /* Texte */
-  --color-ink: #13202f;          /* principal */
-  --color-ink-2: #46505e;        /* secondaire */
-  --color-ink-3: #5f6875;        /* tertiaire, méta */
+  --color-ink: #0c1a2b;          /* principal, bleu presque noir */
+  --color-ink-2: #465264;        /* secondaire */
+  --color-ink-3: #636d7c;        /* tertiaire, méta */
   --color-ink-inverse: #ffffff;
 
-  /* Accent unique : bleu Pacifique. Bouton principal, lien, étape en cours, prix mis en avant. */
-  --color-accent: #0e5e6f;
-  --color-accent-hover: #0a4c5a;
-  --color-accent-soft: #e3eff1;
-  --color-accent-ink: #0b4f5d;
+  /* Couleur principale : bleu nuit. Bouton principal, lien, étape en cours, sélection. */
+  --color-accent: #12263f;
+  --color-accent-hover: #0a182a;
+  --color-accent-soft: #eef2f7;
+  --color-accent-tint: #dde5ef;
+  --color-accent-ink: #12263f;
+
+  /* Signature : champagne. Filets, soleil du logo, chiffres d'étapes, distinctions. */
+  --color-gold: #b8925a;
+  --color-gold-ink: #85622d;
+  --color-gold-soft: #f8f3eb;
+  --color-gold-line: #e8dcc8;
 
   /* Sémantique : toujours accompagnée d'une icône et d'un mot */
   --color-success: #157347;
-  --color-success-soft: #e5f3eb;
-  --color-warning: #a1520b;
-  --color-warning-soft: #fcf0df;
+  --color-success-soft: #e8f4ee;
+  --color-warning: #9a4f0a;
+  --color-warning-soft: #fcf1e2;
   --color-danger: #b42318;
-  --color-danger-soft: #fcebea;
+  --color-danger-soft: #fdeceb;
   --color-info: #2453b8;
-  --color-info-soft: #e8eefb;
+  --color-info-soft: #ebf0fb;
 
   /* Voile des photographies (lisibilité du texte posé dessus) */
-  --color-scrim: rgb(10 22 33 / 0.55);
+  --color-scrim: rgb(8 18 31 / 0.55);
 
-  /* Typographie */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  /* Typographie : serif d'édition pour les titres, grotesque nette pour l'interface */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument), ui-serif, Georgia, serif;
+
+  --text-display-2xl: 4.75rem;
+  --text-display-2xl--line-height: 0.98;
+  --text-display-2xl--letter-spacing: -0.02em;
+  --text-display-xl: 3.5rem;
+  --text-display-xl--line-height: 1.02;
+  --text-display-xl--letter-spacing: -0.015em;
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 1.06;
+  --text-display-lg--letter-spacing: -0.01em;
+  --text-display-md: 2.25rem;
+  --text-display-md--line-height: 1.1;
+  --text-display-md--letter-spacing: -0.01em;
+  --text-display-sm: 1.75rem;
+  --text-display-sm--line-height: 1.15;
+  --text-display-sm--letter-spacing: -0.005em;
 
   /* Formes */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-2xl: 28px;
 
-  /* Ombres : légères ; seule une surface flottante porte une ombre marquée */
-  --shadow-card: 0 1px 2px rgb(19 32 47 / 0.05), 0 1px 1px rgb(19 32 47 / 0.03);
-  --shadow-raised: 0 4px 16px -4px rgb(19 32 47 / 0.12), 0 1px 3px rgb(19 32 47 / 0.06);
-  --shadow-float: 0 18px 40px -12px rgb(19 32 47 / 0.28), 0 4px 10px rgb(19 32 47 / 0.06);
+  /* Élévation : presque rien au repos, une ombre douce et longue pour ce qui flotte */
+  --shadow-card: 0 1px 2px rgb(12 26 43 / 0.04);
+  --shadow-raised: 0 10px 30px -14px rgb(12 26 43 / 0.18), 0 2px 6px -2px rgb(12 26 43 / 0.06);
+  --shadow-float: 0 40px 80px -32px rgb(12 26 43 / 0.32), 0 12px 24px -12px rgb(12 26 43 / 0.1);
 
   /* Mouvement */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -88,7 +116,10 @@
   }
   body {
     @apply bg-canvas text-ink font-sans antialiased;
-    font-feature-settings: "cv11", "ss01";
+  }
+  /* Le serif d'édition ne s'emploie qu'en grand : jamais en gras, l'élégance vient de la taille */
+  .font-display {
+    font-weight: 400;
   }
   /* Chiffres alignés partout où l'on compare des montants ou des horaires */
   .tabular {
@@ -99,7 +130,7 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: var(--color-accent-soft);
+    background: var(--color-gold-soft);
     color: var(--color-ink);
   }
 }

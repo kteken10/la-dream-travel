@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { colorGroups } from "./tokens";
 
 /**
  * Contrastes du design system (WCAG 2.2) : lus directement dans globals.css,
@@ -54,6 +55,9 @@ describe("contrastes du design system", () => {
     ["warning", "warning-soft"],
     ["danger", "danger-soft"],
     ["info", "info-soft"],
+    ["gold-ink", "surface"],
+    ["gold-ink", "gold-soft"],
+    ["accent-ink", "accent-tint"],
     ["success", "surface"],
     ["warning", "surface"],
     ["danger", "surface"],
@@ -63,5 +67,11 @@ describe("contrastes du design system", () => {
 
   it("le contour renforcé reste perceptible sur la surface (≥ 1,5:1)", () => {
     expect(contrast("line-strong", "surface")).toBeGreaterThanOrEqual(1.5);
+  });
+});
+
+describe("page de référence du design system", () => {
+  it.each(colorGroups.flatMap((g) => g.tokens).map((t) => [t.name, t.hex]))("%s affiche la valeur de globals.css", (name, hex) => {
+    expect(token(name).toLowerCase()).toBe(hex);
   });
 });

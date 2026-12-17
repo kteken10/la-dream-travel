@@ -5,24 +5,24 @@ import { cloneElement, isValidElement, useId, type ComponentProps, type ReactEle
 import { cn } from "@/lib/cn";
 
 const controlBase =
-  "w-full rounded-md border border-line bg-surface text-[15px] text-ink shadow-card transition-colors duration-150 placeholder:text-ink-3 hover:border-line-strong focus-visible:border-accent focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent/15 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-3 aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/15";
+  "w-full rounded-md border border-line-strong/80 bg-surface text-[15px] text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3/60 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/8 disabled:cursor-not-allowed disabled:border-line disabled:bg-subtle disabled:text-ink-3 aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/10";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(controlBase, "h-11 px-3.5", className)} {...props} />;
+  return <input className={cn(controlBase, "h-12 px-4", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
-  return <textarea className={cn(controlBase, "min-h-24 px-3.5 py-2.5 leading-relaxed", className)} {...props} />;
+  return <textarea className={cn(controlBase, "min-h-24 px-4 py-3 leading-relaxed", className)} {...props} />;
 }
 
 /** Liste native : accessible, et adaptée au sélecteur du téléphone. */
 export function Select({ className, children, ...props }: ComponentProps<"select">) {
   return (
     <div className="relative">
-      <select className={cn(controlBase, "h-11 appearance-none pr-10 pl-3.5", className)} {...props}>
+      <select className={cn(controlBase, "h-12 appearance-none pr-10 pl-4", className)} {...props}>
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
+      <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
     </div>
   );
 }
@@ -54,15 +54,15 @@ export function Field({ label, hint, error, className, children, optional, trail
   const controlId = (isValidElement(children) && (children.props.id as string | undefined)) || id;
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={controlId} className="text-sm font-medium text-ink">
+    <div className={cn("flex flex-col gap-2", className)}>
+      <label htmlFor={controlId} className="text-[13.5px] font-medium text-ink">
         {label}
         {optional && <span className="ml-1 font-normal text-ink-3">(facultatif)</span>}
       </label>
       {trailing ? (
         <div className="relative">
           {control}
-          <div className="absolute top-1/2 right-1.5 -translate-y-1/2">{trailing}</div>
+          <div className="absolute top-1/2 right-2 -translate-y-1/2">{trailing}</div>
         </div>
       ) : (
         control
