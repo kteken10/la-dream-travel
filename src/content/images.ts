@@ -13,10 +13,33 @@ export type CuratedImage = {
   photoUrl: string;
 };
 
-export type ImageId = "hero" | "LIS" | "JFK" | "RAK" | "HND" | "FCO" | "YUL" | "KEF" | "LAX";
+export type ImageId = "hero" | "signin" | "LIS" | "JFK" | "RAK" | "HND" | "FCO" | "YUL" | "KEF" | "LAX";
 
 const images = data as Record<string, CuratedImage>;
 
 export function curatedImage(id: ImageId): CuratedImage | undefined {
   return images[id];
+}
+
+/** Photo d'une destination (code de ville ou d'aéroport), pour les moments forts du parcours. */
+const destinationImages: Record<string, ImageId> = {
+  LIS: "LIS",
+  NYC: "JFK",
+  JFK: "JFK",
+  EWR: "JFK",
+  RAK: "RAK",
+  TYO: "HND",
+  HND: "HND",
+  NRT: "HND",
+  ROM: "FCO",
+  FCO: "FCO",
+  YUL: "YUL",
+  KEF: "KEF",
+  REK: "KEF",
+  LAX: "LAX",
+};
+
+export function destinationImage(code: string): CuratedImage | undefined {
+  const id = destinationImages[code];
+  return id ? images[id] : undefined;
 }

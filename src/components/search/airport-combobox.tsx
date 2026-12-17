@@ -4,6 +4,7 @@ import { MapPin, Plane } from "lucide-react";
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { airportLabel, findAirport, searchAirports } from "@/modules/flights/domain/airports";
 import { cn } from "@/lib/cn";
+import { tile, tileError, tileLabel, tileValue } from "./tile";
 
 type Props = {
   label: string;
@@ -60,48 +61,47 @@ export function AirportCombobox({ label, value, onChange, placeholder, error, au
   const errorId = error ? `${id}-error` : undefined;
 
   return (
-    <div className="relative flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
-        {label}
-      </label>
-      <input
-        ref={inputRef}
-        id={id}
-        role="combobox"
-        aria-expanded={open && suggestions.length > 0}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={open && suggestions[active] ? `${id}-opt-${active}` : undefined}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={errorId}
-        autoComplete="off"
-        autoFocus={autoFocus}
-        placeholder={placeholder}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setOpen(true);
-          setActive(0);
-          if (value) onChange("");
-        }}
-        onFocus={(e) => {
-          e.target.select();
-          setOpen(true);
-        }}
-        onBlur={() => {
-          // Laisse le clic sur une suggestion aboutir avant de fermer.
-          setTimeout(() => setOpen(false), 120);
-          if (!value) {
-            const exact = searchAirports(text, 1)[0];
-            if (exact && text.trim().length >= 3 && exact.iata === text.trim().toUpperCase()) select(exact.iata);
-          }
-        }}
-        onKeyDown={onKeyDown}
-        className={cn(
-          "h-12 w-full truncate rounded-md border border-line bg-surface px-3.5 text-[15px] font-medium text-ink transition-colors placeholder:font-normal placeholder:text-ink-3 hover:border-line-strong focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/15 focus-visible:outline-none",
-          error && "border-danger",
-        )}
-      />
+    <div className="relative flex flex-col gap-1.5">
+      <div className={cn(tile, error && tileError)}>
+        <label htmlFor={id} className={tileLabel}>
+          {label}
+        </label>
+        <input
+          ref={inputRef}
+          id={id}
+          role="combobox"
+          aria-expanded={open && suggestions.length > 0}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={open && suggestions[active] ? `${id}-opt-${active}` : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={errorId}
+          autoComplete="off"
+          autoFocus={autoFocus}
+          placeholder={placeholder}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setOpen(true);
+            setActive(0);
+            if (value) onChange("");
+          }}
+          onFocus={(e) => {
+            e.target.select();
+            setOpen(true);
+          }}
+          onBlur={() => {
+            // Laisse le clic sur une suggestion aboutir avant de fermer.
+            setTimeout(() => setOpen(false), 120);
+            if (!value) {
+              const exact = searchAirports(text, 1)[0];
+              if (exact && text.trim().length >= 3 && exact.iata === text.trim().toUpperCase()) select(exact.iata);
+            }
+          }}
+          onKeyDown={onKeyDown}
+          className={tileValue}
+        />
+      </div>
       {selected && !open && <span className="sr-only">{`${selected.name}, ${selected.country}`}</span>}
       {error && (
         <p id={errorId} className="text-[13px] font-medium text-danger">
@@ -114,7 +114,7 @@ export function AirportCombobox({ label, value, onChange, placeholder, error, au
           id={listId}
           role="listbox"
           aria-label={label}
-          className="absolute top-full right-0 left-0 z-30 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-float sm:right-auto sm:min-w-80"
+          className="absolute top-[68px] right-0 left-0 z-30 max-h-80 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-float sm:right-auto sm:min-w-80"
         >
           {suggestions.map((a, i) => (
             <li
@@ -126,11 +126,11 @@ export function AirportCombobox({ label, value, onChange, placeholder, error, au
               onClick={() => select(a.iata)}
               onMouseEnter={() => setActive(i)}
               className={cn(
-                "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5",
+                "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5",
                 i === active ? "bg-accent-soft" : "hover:bg-subtle",
               )}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-subtle text-ink-2">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-gold-ink">
                 {a.isCity ? <MapPin className="size-4" aria-hidden /> : <Plane className="size-4" aria-hidden />}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
@@ -140,7 +140,7 @@ export function AirportCombobox({ label, value, onChange, placeholder, error, au
                 </span>
                 <span className="truncate text-xs text-ink-3">{a.isCity ? a.country : `${a.name}, ${a.country}`}</span>
               </span>
-              <span className="tabular rounded-sm bg-subtle px-1.5 py-0.5 text-xs font-semibold text-ink-2">{a.iata}</span>
+              <span className="tabular text-xs font-medium tracking-[0.08em] text-ink-3">{a.iata}</span>
             </li>
           ))}
         </ul>

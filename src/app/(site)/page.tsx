@@ -1,7 +1,8 @@
-import { ArrowRight, BadgeCheck, CircleAlert, Layers, ShieldCheck, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, CircleAlert, Layers, ShieldCheck, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { io } from "next/cache";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
+import { Eyebrow } from "@/components/brand/signature";
 import { Photo, PhotoCredit } from "@/components/media/photo";
 import { SearchForm } from "@/components/search/search-form";
 import { SearchFormSkeleton } from "@/components/search/search-form-skeleton";
@@ -36,64 +37,111 @@ export default function HomePage() {
   const hero = curatedImage("hero");
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-ink">
-        <Photo image={hero} sizes="100vw" preload decorative className="-z-10 opacity-90" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgb(10_22_33/0.78)_0%,rgb(10_22_33/0.45)_55%,rgb(10_22_33/0.1)_100%)]" />
-        <Container className="flex min-h-[380px] flex-col justify-center pt-14 pb-36 sm:min-h-[440px] sm:pb-40">
-          <p className="text-xs font-semibold tracking-[0.14em] text-white/80 uppercase">Comparateur de vols</p>
-          <h1 className="mt-3 max-w-xl font-display text-[40px] leading-[1.05] font-medium tracking-tight text-white sm:text-[56px]">
-            Le bon vol, au prix juste.
-          </h1>
-          <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-white/85">
-            Nous comparons plusieurs fournisseurs, vérifions le tarif juste avant le paiement et ne débitons jamais un montant
-            que vous n&apos;avez pas accepté.
-          </p>
+      <section className="pt-12 sm:pt-16 lg:pt-20">
+        <Container>
+          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <Eyebrow>Agence de voyages en ligne</Eyebrow>
+            <h1 className="mt-6 font-display text-[44px] leading-[1.02] tracking-[-0.015em] text-ink sm:text-display-xl lg:text-display-2xl">
+              Le monde vous attend,
+              <br />
+              <em className="text-accent">au juste prix.</em>
+            </h1>
+            <p className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-ink-2 sm:text-[17.5px]">
+              Nous comparons les compagnies, vérifions chaque tarif juste avant le paiement et ne débitons jamais un montant que vous
+              n&apos;avez pas accepté.
+            </p>
+          </div>
+
+          <div className="relative mt-12 sm:mt-14">
+            <div className="relative h-[240px] overflow-hidden rounded-[28px] bg-muted sm:h-[380px] lg:h-[460px]">
+              <Photo image={hero} sizes="(min-width: 1280px) 1200px, 100vw" preload decorative className="object-[50%_60%]" />
+              <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgb(8_18_31/0.28)_100%)]" />
+              <PhotoCredit
+                image={hero}
+                className="absolute top-4 right-4 rounded-full bg-black/30 px-2.5 py-1 text-white/90 backdrop-blur-sm"
+              />
+            </div>
+            <div id="recherche" className="relative z-10 -mt-20 px-2 sm:-mt-28 sm:px-6 lg:px-10">
+              <div className="rounded-[24px] bg-surface p-5 shadow-float ring-1 ring-line/70 sm:p-7">
+                <Suspense fallback={<SearchFormSkeleton />}>
+                  <HomeSearchForm />
+                </Suspense>
+              </div>
+            </div>
+          </div>
+
+          <ul className="mx-auto mt-10 grid max-w-4xl gap-4 text-[13.5px] text-ink-2 sm:grid-cols-3 sm:gap-6">
+            {assurances.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center justify-center gap-2.5 text-center">
+                <Icon className="size-4 shrink-0 text-gold-ink" aria-hidden />
+                {text}
+              </li>
+            ))}
+          </ul>
         </Container>
-        <PhotoCredit image={hero} className="absolute top-3 right-4 text-white/70 sm:right-6" />
       </section>
 
-      <Container className="relative -mt-28 sm:-mt-32" id="recherche">
-        <div className="rounded-2xl bg-surface p-5 shadow-float ring-1 ring-line sm:p-7">
-          <Suspense fallback={<SearchFormSkeleton />}>
-            <HomeSearchForm />
+      <section className="mt-24 sm:mt-32" aria-labelledby="destinations-titre">
+        <Container>
+          <SectionTitle
+            id="destinations-titre"
+            eyebrow="Inspirations"
+            title={
+              <>
+                Huit envies d&apos;ailleurs, <em>au départ de Paris</em>
+              </>
+            }
+            aside="Un clic lance la recherche pour un aller-retour d'une semaine, dans trois semaines."
+          />
+          <Suspense fallback={<DestinationsSkeleton />}>
+            <Destinations />
           </Suspense>
-        </div>
-      </Container>
+          <DestinationCredits />
+        </Container>
+      </section>
 
-      <Container className="mt-16 sm:mt-20">
-        <SectionTitle
-          eyebrow="Pour essayer"
-          title="Deux situations délicates, rejouées à volonté"
-          description="Le fournisseur de démonstration reproduit des cas réels de façon déterministe. Ses compagnies et ses vols sont fictifs, et signalés comme tels dans les résultats."
-        />
-        <Suspense fallback={<ScenarioCardsSkeleton />}>
-          <ScenarioCards />
-        </Suspense>
-      </Container>
+      <section className="mt-24 sm:mt-32" aria-labelledby="methode-titre">
+        <Container>
+          <div className="rounded-[28px] bg-subtle px-6 py-14 sm:px-12 sm:py-16 lg:px-16">
+            <SectionTitle
+              id="methode-titre"
+              eyebrow="Notre méthode"
+              title={
+                <>
+                  Trois engagements, <em>tenus à chaque réservation</em>
+                </>
+              }
+            />
+            <ol className="grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line">
+              {promises.map(({ title, text }, i) => (
+                <li key={title} className="flex flex-col gap-3 md:px-10 md:first:pl-0 md:last:pr-0">
+                  <span className="font-display text-[44px] leading-none text-gold">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-2 text-[17px] font-semibold text-ink">{title}</h3>
+                  <p className="text-[14.5px] leading-relaxed text-ink-2">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Container>
+      </section>
 
-      <Container className="mt-16 sm:mt-20">
-        <SectionTitle eyebrow="Inspiration" title="Au départ de Paris" />
-        <Suspense fallback={<DestinationsSkeleton />}>
-          <Destinations />
-        </Suspense>
-        <DestinationCredits />
-      </Container>
-
-      <Container className="mt-16 mb-20 sm:mt-20">
-        <ul className="grid gap-4 md:grid-cols-3">
-          {promises.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex gap-4 rounded-xl bg-surface p-5 ring-1 ring-line">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <div>
-                <h3 className="font-semibold text-ink">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-2">{text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Container>
+      <section className="mt-24 sm:mt-32" aria-labelledby="essai-titre">
+        <Container>
+          <SectionTitle
+            id="essai-titre"
+            eyebrow="Démonstration"
+            title={
+              <>
+                Deux imprévus, <em>rejoués à volonté</em>
+              </>
+            }
+            aside="Le fournisseur de démonstration reproduit ces situations à l'identique. Ses compagnies et ses vols sont fictifs, et signalés comme tels dans les résultats."
+          />
+          <Suspense fallback={<ScenarioCardsSkeleton />}>
+            <ScenarioCards />
+          </Suspense>
+        </Container>
+      </section>
     </>
   );
 }
@@ -102,12 +150,16 @@ async function HomeSearchForm() {
   return <SearchForm today={await today()} />;
 }
 
-function SectionTitle({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
+function SectionTitle({ id, eyebrow, title, aside }: { id: string; eyebrow: string; title: ReactNode; aside?: string }) {
   return (
-    <div className="mb-6 flex max-w-2xl flex-col gap-1.5">
-      <p className="text-xs font-semibold tracking-[0.12em] text-accent-ink uppercase">{eyebrow}</p>
-      <h2 className="font-display text-[26px] leading-tight font-medium tracking-tight text-ink sm:text-[30px]">{title}</h2>
-      {description && <p className="text-[15px] leading-relaxed text-ink-2">{description}</p>}
+    <div className="mb-10 flex flex-col gap-5 lg:mb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+      <div className="flex max-w-2xl flex-col gap-4">
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h2 id={id} className="font-display text-[34px] leading-[1.08] text-ink sm:text-display-lg [&_em]:text-ink-2">
+          {title}
+        </h2>
+      </div>
+      {aside && <p className="max-w-sm text-[14.5px] leading-relaxed text-ink-2 lg:pb-2">{aside}</p>}
     </div>
   );
 }
@@ -136,25 +188,25 @@ const scenarios = [
 async function ScenarioCards() {
   const date = await today();
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
+    <ul className="grid gap-5 md:grid-cols-2">
       {scenarios.map(({ icon: Icon, tone, tag, title, text, destination }) => (
         <li key={tag}>
           <Link
             href={searchHref(roundTrip(destination, date))}
-            className="group flex h-full flex-col gap-3 rounded-xl bg-surface p-5 ring-1 ring-line transition-shadow hover:shadow-raised hover:ring-line-strong sm:p-6"
+            className="group flex h-full flex-col gap-4 rounded-[22px] border border-line bg-surface p-6 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-raised sm:p-8"
           >
             <div className="flex items-center gap-2">
               <Badge tone={tone}>
-                <Icon className="size-3.5" aria-hidden />
+                <Icon aria-hidden />
                 {tag}
               </Badge>
               <Badge tone="neutral">Démo</Badge>
             </div>
-            <h3 className="text-lg font-semibold text-ink">{title}</h3>
-            <p className="text-sm leading-relaxed text-ink-2">{text}</p>
-            <span className="mt-auto inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-accent">
-              Lancer la recherche
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            <h3 className="font-display text-[30px] leading-tight text-ink">{title}</h3>
+            <p className="text-[14.5px] leading-relaxed text-ink-2">{text}</p>
+            <span className="mt-auto inline-flex items-center gap-2 pt-2 text-[14px] font-medium text-ink">
+              Essayer ce parcours
+              <ArrowRight className="size-4 text-gold-ink transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
             </span>
           </Link>
         </li>
@@ -165,9 +217,9 @@ async function ScenarioCards() {
 
 function ScenarioCardsSkeleton() {
   return (
-    <div className="grid gap-4 md:grid-cols-2" aria-hidden>
+    <div className="grid gap-5 md:grid-cols-2" aria-hidden>
       {[0, 1].map((i) => (
-        <div key={i} className="h-52 rounded-xl bg-surface ring-1 ring-line" />
+        <div key={i} className="h-64 rounded-[22px] border border-line" />
       ))}
     </div>
   );
@@ -186,34 +238,45 @@ const destinations: { code: string; image: ImageId }[] = [
   { code: "LAX", image: "LAX" },
 ];
 
-const kmFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+/** Durée de vol estimée (croisière ~820 km/h, plus roulage), arrondie aux 5 minutes : un ordre de grandeur. */
+function approximateFlight(km: number): string {
+  const minutes = Math.round(((km / 820) * 60 + 35) / 5) * 5;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h`;
+}
 
 async function Destinations() {
   const date = await today();
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
       {destinations.map(({ code, image: imageId }) => {
         const airport = findAirport(code)!;
         const image = curatedImage(imageId);
-        const km = Math.round(distanceKm("PAR", code) / 10) * 10;
+        const km = distanceKm("PAR", code);
         return (
-          <li key={code} className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-muted sm:aspect-[3/4]">
-            <Photo
-              image={image}
-              sizes="(min-width: 1024px) 270px, 50vw"
-              className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-            />
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(10_22_33/0.78)_100%)]" />
-            <Link
-              href={searchHref(roundTrip(code, date))}
-              className="absolute inset-0 flex flex-col justify-end p-4 text-white"
-              aria-label={`Rechercher un vol Paris → ${airport.city}`}
-            >
-              <span className="text-lg leading-tight font-semibold">{airport.city}</span>
-              <span className="text-sm text-white/80">
-                {airport.country}
-                <span className="whitespace-nowrap"> · {kmFormat.format(km)} km</span>
-              </span>
+          <li key={code}>
+            <Link href={searchHref(roundTrip(code, date))} className="group flex flex-col gap-4 rounded-[22px]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-muted">
+                <Photo
+                  image={image}
+                  sizes="(min-width: 1024px) 290px, 50vw"
+                  className="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+                <span className="absolute right-3 bottom-3 flex size-10 translate-y-1 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-raised backdrop-blur transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  <ArrowUpRight className="size-4" aria-hidden />
+                </span>
+              </div>
+              <div className="flex flex-col gap-1 px-1">
+                <span className="font-display text-[26px] leading-none text-ink">{airport.city}</span>
+                <span className="flex flex-col text-[13.5px] leading-snug text-ink-3 sm:flex-row sm:flex-wrap sm:gap-x-1.5">
+                  <span>{airport.country}</span>
+                  <span aria-hidden className="hidden sm:inline">
+                    ·
+                  </span>
+                  <span>environ {approximateFlight(km)} de vol</span>
+                </span>
+              </div>
             </Link>
           </li>
         );
@@ -230,7 +293,7 @@ function DestinationCredits() {
   });
   if (credited.length === 0) return null;
   return (
-    <p className="mt-3 text-xs leading-relaxed text-ink-3">
+    <p className="mt-10 text-xs leading-relaxed text-ink-3">
       Photos :{" "}
       {credited.map((img, i) => (
         <span key={img.unsplashId}>
@@ -241,7 +304,12 @@ function DestinationCredits() {
         </span>
       ))}
       sur{" "}
-      <a href="https://unsplash.com/?utm_source=la_dream_travel&utm_medium=referral" target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline">
+      <a
+        href="https://unsplash.com/?utm_source=la_dream_travel&utm_medium=referral"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:text-ink hover:underline"
+      >
         Unsplash
       </a>
       .
@@ -251,9 +319,12 @@ function DestinationCredits() {
 
 function DestinationsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-hidden>
+    <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4" aria-hidden>
       {destinations.map((d) => (
-        <div key={d.code} className="aspect-[4/5] rounded-xl bg-muted sm:aspect-[3/4]" />
+        <div key={d.code} className="flex flex-col gap-4">
+          <div className="aspect-[4/5] rounded-[22px] bg-muted" />
+          <div className="h-12" />
+        </div>
       ))}
     </div>
   );
@@ -263,18 +334,21 @@ function DestinationsSkeleton() {
 
 const promises = [
   {
-    icon: Layers,
-    title: "Plusieurs fournisseurs comparés",
-    text: "Les offres sont réunies, dédoublonnées et classées du moins cher au plus cher, frais de service compris.",
+    title: "Nous comparons",
+    text: "Les offres de plusieurs fournisseurs sont réunies, dédoublonnées et classées du moins cher au plus cher, frais de service compris.",
   },
   {
-    icon: BadgeCheck,
-    title: "Prix vérifié avant paiement",
-    text: "Le tarif est reconfirmé auprès du fournisseur. S'il change, vous décidez : rien n'est débité sans votre accord.",
+    title: "Nous vérifions",
+    text: "Juste avant le paiement, le tarif est reconfirmé auprès de la compagnie. S'il a changé, vous le voyez et vous décidez.",
   },
   {
-    icon: ShieldCheck,
-    title: "Paiement sécurisé",
-    text: "Une réservation n'est payée qu'à réception de la notification du prestataire, vérifiée par le serveur, jamais sur la seule page de retour.",
+    title: "Vous êtes protégé",
+    text: "Une réservation n'est payée qu'à réception de la confirmation signée du prestataire de paiement, jamais sur la seule page de retour.",
   },
+];
+
+const assurances = [
+  { icon: BadgeCheck, text: "Tarif reconfirmé avant le paiement" },
+  { icon: ShieldCheck, text: "Aucun débit sans votre accord" },
+  { icon: Layers, text: "Plusieurs fournisseurs comparés" },
 ];

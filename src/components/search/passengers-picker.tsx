@@ -5,6 +5,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/compone
 import { Button } from "@/components/ui/button";
 import { cabinLabels, type CabinClass, type PassengerCounts } from "@/modules/flights/domain/types";
 import { cn } from "@/lib/cn";
+import { tile, tileError, tileLabel } from "./tile";
 
 type Props = {
   value: PassengerCounts;
@@ -33,21 +34,20 @@ export function PassengersPicker({ value, cabin, onChange, onCabinChange, error 
   });
 
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-xs font-semibold tracking-wide text-ink-3 uppercase" id="voyageurs-label">
-        Voyageurs et classe
-      </span>
+    <div className="flex flex-col gap-1.5">
       <Popover>
         <PopoverTrigger
-          aria-labelledby="voyageurs-label"
-          className={cn(
-            "flex h-12 w-full items-center gap-2.5 rounded-md border border-line bg-surface px-3.5 text-left text-[15px] font-medium text-ink transition-colors hover:border-line-strong focus-visible:border-accent focus-visible:outline-none",
-            error && "border-danger",
-          )}
+          aria-labelledby="voyageurs-label voyageurs-value"
+          className={cn(tile, "focus-visible:outline-none", error && tileError)}
         >
-          <Users className="size-4 shrink-0 text-ink-3" aria-hidden />
-          <span className="truncate">
-            {summarizePassengers(value)} <span className="font-normal text-ink-3">· {cabinLabels[cabin]}</span>
+          <span className={tileLabel} id="voyageurs-label">
+            Voyageurs et classe
+          </span>
+          <span className="mt-1 flex w-full items-center gap-2 text-[15.5px] font-medium text-ink" id="voyageurs-value">
+            <Users className="size-4 shrink-0 text-gold-ink" aria-hidden />
+            <span className="truncate">
+              {summarizePassengers(value)} <span className="font-normal text-ink-3">· {cabinLabels[cabin]}</span>
+            </span>
           </span>
         </PopoverTrigger>
         <PopoverContent align="end" aria-label="Voyageurs et classe">
@@ -93,11 +93,20 @@ export function PassengersPicker({ value, cabin, onChange, onCabinChange, error 
                   <label
                     key={c}
                     className={cn(
-                      "flex cursor-pointer items-center justify-center rounded-md border px-2 py-2 text-center text-[13px] font-medium transition-colors",
-                      cabin === c ? "border-ink bg-ink text-ink-inverse" : "border-line text-ink-2 hover:border-line-strong",
+                      "flex cursor-pointer items-center justify-center rounded-full border px-2 py-2 text-center text-[13px] font-medium transition-colors has-focus-visible:ring-4 has-focus-visible:ring-accent/10",
+                      cabin === c
+                        ? "border-accent bg-accent text-ink-inverse"
+                        : "border-line-strong/80 text-ink-2 hover:border-ink-3/60 hover:text-ink",
                     )}
                   >
-                    <input type="radio" name="cabin" value={c} checked={cabin === c} onChange={() => onCabinChange(c)} className="sr-only" />
+                    <input
+                      type="radio"
+                      name="cabin"
+                      value={c}
+                      checked={cabin === c}
+                      onChange={() => onCabinChange(c)}
+                      className="sr-only"
+                    />
                     {cabinLabels[c]}
                   </label>
                 ))}
@@ -114,4 +123,3 @@ export function PassengersPicker({ value, cabin, onChange, onCabinChange, error 
     </div>
   );
 }
-

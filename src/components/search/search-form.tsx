@@ -1,15 +1,16 @@
 "use client";
 
-import { ArrowLeftRight, Search } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { searchQuerySchema, searchQueryToParams, toSearchQuery } from "@/modules/search/domain/query";
 import type { CabinClass, PassengerCounts, SearchQuery } from "@/modules/flights/domain/types";
 import { cn } from "@/lib/cn";
-import { addDays } from "@/shared/format";
+import { addDays, formatDay } from "@/shared/format";
 import { AirportCombobox } from "./airport-combobox";
 import { PassengersPicker } from "./passengers-picker";
+import { tile, tileError, tileLabel, tileValue } from "./tile";
 
 type Props = {
   /** Date du jour (AAAA-MM-JJ), fournie par le serveur pour éviter tout écart d'affichage. */
@@ -67,8 +68,12 @@ export function SearchForm({ today, initial, onSubmitted }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4" aria-label="Rechercher un vol">
-      <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Type de voyage">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5" aria-label="Rechercher un vol">
+      <div
+        className="flex w-fit items-center gap-1 rounded-full bg-subtle p-1 ring-1 ring-line ring-inset"
+        role="radiogroup"
+        aria-label="Type de voyage"
+      >
         {[
           { id: true, label: "Aller-retour" },
           { id: false, label: "Aller simple" },
@@ -80,8 +85,8 @@ export function SearchForm({ today, initial, onSubmitted }: Props) {
             aria-checked={roundTrip === t.id}
             onClick={() => setRoundTrip(t.id)}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
-              roundTrip === t.id ? "bg-ink text-ink-inverse" : "text-ink-2 ring-1 ring-line hover:bg-subtle hover:text-ink",
+              "rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-[background-color,color,box-shadow] duration-200",
+              roundTrip === t.id ? "bg-surface text-ink shadow-[0_1px_3px_rgb(12_26_43/0.12)]" : "text-ink-3 hover:text-ink",
             )}
           >
             {t.label}
@@ -92,12 +97,18 @@ export function SearchForm({ today, initial, onSubmitted }: Props) {
       <div className="grid gap-3 lg:grid-cols-12">
         <div className="relative grid gap-3 sm:grid-cols-2 lg:col-span-5">
           <AirportCombobox label="Départ" value={origin} onChange={setOrigin} placeholder="Ville ou aéroport" error={errors.origin} />
-          <AirportCombobox label="Arrivée" value={destination} onChange={setDestination} placeholder="Où allez-vous ?" error={errors.destination} />
+          <AirportCombobox
+            label="Arrivée"
+            value={destination}
+            onChange={setDestination}
+            placeholder="Où allez-vous ?"
+            error={errors.destination}
+          />
           <button
             type="button"
             onClick={swap}
             aria-label="Inverser le départ et l'arrivée"
-            className="absolute top-[26px] left-1/2 z-10 hidden size-8 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-surface text-ink-2 shadow-card hover:border-line-strong hover:text-ink sm:flex"
+            className="absolute top-8 left-1/2 z-10 hidden size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong/80 bg-surface text-ink-2 shadow-[0_2px_8px_rgb(12_26_43/0.08)] transition-[color,transform] duration-300 hover:rotate-180 hover:text-ink sm:flex"
           >
             <ArrowLeftRight className="size-3.5" />
           </button>
@@ -137,7 +148,9 @@ export function SearchForm({ today, initial, onSubmitted }: Props) {
       </div>
 
       <div className="flex flex-col-reverse items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-[13px] text-ink-3">Tarifs comparés entre nos fournisseurs, frais de service inclus.</p>
+        <p className="text-[13px] text-ink-3">
+          Tarifs comparés entre nos fournisseurs, frais de service inclus. Aucun débit sans votre accord.
+        </p>
         <Button type="submit" size="lg" loading={pending} className="sm:min-w-48">
           {!pending && <Search aria-hidden />}
           Rechercher
@@ -145,6 +158,15 @@ export function SearchForm({ today, initial, onSubmitted }: Props) {
       </div>
     </form>
   );
+}
+
+/** Le calendrier natif s'ouvre au clic sur tout le champ (son icône est remplacée par la nôtre). */
+function openPicker(input: HTMLInputElement) {
+  try {
+    input.showPicker();
+  } catch {
+    // Navigateur sans showPicker, ou appel refusé : la saisie au clavier reste possible.
+  }
 }
 
 function DateField(props: {
@@ -158,26 +180,36 @@ function DateField(props: {
 }) {
   const id = `date-${props.label}`;
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
-        {props.label}
-      </label>
-      {props.disabled ? (
-        <div className="flex h-12 items-center rounded-md border border-dashed border-line px-3.5 text-[15px] text-ink-3">{props.placeholder}</div>
-      ) : (
-        <input
-          id={id}
-          type="date"
-          value={props.value}
-          min={props.min}
-          onChange={(e) => props.onChange(e.target.value)}
-          aria-invalid={props.error ? true : undefined}
-          className={cn(
-            "tabular h-12 w-full rounded-md border border-line bg-surface px-3 text-[15px] font-medium text-ink hover:border-line-strong focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/15 focus-visible:outline-none",
-            props.error && "border-danger",
-          )}
-        />
-      )}
+    <div className="flex flex-col gap-1.5">
+      <div className={cn(tile, props.disabled && "border-dashed bg-subtle/60 hover:border-line-strong/80", props.error && tileError)}>
+        {props.disabled ? (
+          <>
+            <span className={tileLabel}>{props.label}</span>
+            <span className="mt-1 text-[15.5px] text-ink-3">{props.placeholder}</span>
+          </>
+        ) : (
+          <>
+            <label htmlFor={id} className={tileLabel}>
+              {props.label}
+            </label>
+            {/* Date lisible en clair ; le champ natif, invisible, la recouvre et ouvre le calendrier du système. */}
+            <span aria-hidden className={cn(tileValue, "pr-6", !props.value && "font-normal text-ink-3")}>
+              {props.value ? formatDay(props.value) : "Choisir"}
+            </span>
+            <input
+              id={id}
+              type="date"
+              value={props.value}
+              min={props.min}
+              onChange={(e) => props.onChange(e.target.value)}
+              onClick={(e) => openPicker(e.currentTarget)}
+              aria-invalid={props.error ? true : undefined}
+              className="absolute inset-0 size-full cursor-pointer opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+            />
+            <CalendarDays className="pointer-events-none absolute right-4 bottom-[13px] size-4 text-gold-ink" aria-hidden />
+          </>
+        )}
+      </div>
       {props.error && <p className="text-[13px] font-medium text-danger">{props.error}</p>}
     </div>
   );
