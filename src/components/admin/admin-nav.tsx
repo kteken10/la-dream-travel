@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, FlaskConical, LayoutDashboard, Menu, Settings, Ticket, type LucideIcon } from "lucide-react";
+import { Bell, FlaskConical, LayoutDashboard, Menu, ReceiptText, Settings, Ticket, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
@@ -13,6 +13,7 @@ type Item = { href: string; label: string; icon: LucideIcon; exact?: boolean };
 const items: Item[] = [
   { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
   { href: "/admin/reservations", label: "Réservations", icon: Ticket },
+  { href: "/admin/factures", label: "Factures et avoirs", icon: ReceiptText },
   { href: "/admin/notifications", label: "Notifications de paiement", icon: Bell },
   { href: "/admin/laboratoire", label: "Laboratoire de paiement", icon: FlaskConical },
   { href: "/admin/reglages", label: "Réglages", icon: Settings },
@@ -65,7 +66,7 @@ export function AdminSidebarNav() {
 export function AdminMobileBar({ account }: { account: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-white/85 px-5 backdrop-blur-xl lg:hidden">
+    <div className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-white/85 px-5 backdrop-blur-xl lg:hidden print:hidden">
       <Link href="/admin" aria-label="Tableau de bord">
         <Logo />
       </Link>

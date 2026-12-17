@@ -6,6 +6,9 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AccessDenied } from "@/components/admin/access-denied";
 import { HistoryList } from "@/components/admin/history-list";
+import { AcceptReviewDialog, RefundDialog, RetryRefundButton } from "@/components/billing/billing-dialogs";
+import { DocumentKindTag } from "@/components/billing/document-kind-tag";
+import { StatusGlyph } from "@/components/ui/status";
 import { PaymentLinkPanel } from "@/components/admin/payment-link-panel";
 import { BookingStatusBadge, DeliveryCountBadge, EventOutcomeBadge, PaymentStatusBadge } from "@/components/admin/status-badge";
 import { Alert, Skeleton } from "@/components/ui/surfaces";
@@ -17,6 +20,8 @@ import { channelLabels, eventTypeLabels, providerLabels } from "@/modules/backof
 import { isPast, type OfferSnapshot } from "@/modules/booking";
 import { passengerTypeLabels, titles } from "@/modules/booking/domain/travellers";
 import { cityName } from "@/modules/flights/domain/airports";
+import { loadBookingInvoicing, type BookingInvoicing } from "@/modules/invoicing";
+import { documentCauseLabels } from "@/modules/invoicing/domain/documents";
 import { isStripeConfigured, serverEnv } from "@/shared/env";
 import { formatDayFull, formatTimestamp } from "@/shared/format";
 import { formatMoney } from "@/shared/money";
@@ -48,6 +53,14 @@ async function BookingDetailView({ params }: Pick<Props, "params">) {
   if (!/^RES-\d{3,}$/.test(reference)) notFound();
   const booking = await loadBookingDetail(user, reference);
   if (!booking) notFound();
+  const billing = await loadBookingInvoicing(user, booking.id, booking.status);
+  const canRefund = can(user, "payments.refund");
+  // Valider n'a de sens que si l'encaissé net couvre exactement la réservation et que rien n'est encore facturé.
+  const canAccept =
+    booking.status === "needs_review" &&
+    can(user, "bookings.resolve_review") &&
+    billing.reconciliation.netCollectedCents === booking.amountCents &&
+    billing.reconciliation.netInvoicedCents === 0;
   await io(); // l'expiration des sessions dépend de l'heure courante
 
   const received = booking.payments
@@ -75,8 +88,13 @@ async function BookingDetailView({ params }: Pick<Props, "params">) {
       </header>
 
       {booking.status === "needs_review" && (
-        <Alert tone="danger" title="Réservation à vérifier">
-          {booking.reviewReason ?? "Une anomalie a été détectée sur le paiement ou l'émission du billet."}
+        <Alert tone="danger" title="Réservation à vérifier" action={canAccept ? <AcceptReviewDialog bookingId={booking.id} amountCents={booking.amountCents} /> : undefined}>
+          {booking.reviewReason ?? "Une anomalie a été détectée sur le paiement ou l'émission du billet."}{" "}
+          {canAccept
+            ? "L'encaissé correspond au montant attendu : vous pouvez valider l'encaissement, ou rembourser."
+            : canRefund
+              ? "Remboursez l'écart ou le paiement concerné depuis « Tentatives de paiement » : l'avoir éventuel est émis automatiquement."
+              : "Un administrateur doit rembourser l'écart ; l'avoir éventuel sera émis automatiquement."}
         </Alert>
       )}
 
@@ -117,6 +135,8 @@ async function BookingDetailView({ params }: Pick<Props, "params">) {
               )}
             </dl>
           </Card>
+
+          <BillingCard billing={billing} />
 
           {snapshot ? (
             <Card title="Voyage">
@@ -200,6 +220,12 @@ async function BookingDetailView({ params }: Pick<Props, "params">) {
                     {(p.paymentIntentId || p.checkoutSessionId) && (
                       <p className="truncate font-mono text-[11px] text-ink-3">{p.paymentIntentId ?? p.checkoutSessionId}</p>
                     )}
+                    <PaymentRefunds
+                      payment={p}
+                      refunds={billing.refunds.filter((r) => r.paymentId === p.id)}
+                      canRefund={canRefund}
+                      invoiced={billing.current !== null}
+                    />
                   </li>
                 ))}
               </ul>
@@ -262,5 +288,122 @@ function EventsList({ events }: { events: BookingDetail["events"] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function BillingCard({ billing }: { billing: BookingInvoicing }) {
+  const { reconciliation: r } = billing;
+  const state =
+    r.state === "balanced"
+      ? { kind: "done" as const, text: "Rapproché : l'encaissé net est entièrement facturé" }
+      : r.state === "awaiting_decision"
+        ? { kind: "waiting" as const, text: "Écart en attente de la décision de l'agence" }
+        : r.state === "to_check"
+          ? { kind: "attention" as const, text: `Écart de ${formatMoney(Math.abs(r.gapCents))} : à vérifier` }
+          : null;
+  return (
+    <Card title="Facturation" count={billing.documents.length}>
+      {billing.documents.length === 0 ? (
+        <p className="text-sm text-ink-2">
+          {billing.ledger.collectedCents > 0
+            ? "Aucun document : cet encaissement n'a pas été facturé."
+            : "Aucun document. La facture est émise automatiquement à la confirmation du paiement."}
+        </p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line">
+          {billing.documents.map((d) => (
+            <li key={d.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 first:pt-0">
+              <span className="flex min-w-0 items-center gap-2.5">
+                <Link href={`/admin/factures/${d.displayNumber}`} className="tabular font-semibold text-accent hover:text-accent-hover">
+                  {d.displayNumber}
+                </Link>
+                <DocumentKindTag kind={d.kind} />
+                <span className="truncate text-[13px] text-ink-3">
+                  {documentCauseLabels[d.cause]}
+                  {d.replacedBy ? ` · remplacée par ${d.replacedBy}` : ""}
+                </span>
+              </span>
+              <span className="tabular text-sm font-medium text-ink">
+                {d.kind === "credit_note" ? `−${formatMoney(d.totalCents)}` : formatMoney(d.totalCents)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {state && (
+        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
+          <dl className="tabular grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm">
+            <dt className="text-ink-2">Encaissé net (paiements − remboursements)</dt>
+            <dd className="text-right text-ink">{formatMoney(r.netCollectedCents)}</dd>
+            <dt className="text-ink-2">Facturé net (factures − avoirs)</dt>
+            <dd className="text-right text-ink">{formatMoney(r.netInvoicedCents)}</dd>
+          </dl>
+          <p className="flex items-center gap-2 text-[13px] font-medium text-ink">
+            <StatusGlyph kind={state.kind} />
+            {state.text}
+          </p>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+const refundStatusText = { pending: "en cours", succeeded: "confirmé", failed: "refusé" } as const;
+
+function PaymentRefunds({
+  payment,
+  refunds,
+  canRefund,
+  invoiced,
+}: {
+  payment: BookingDetail["payments"][number];
+  refunds: BookingInvoicing["refunds"];
+  canRefund: boolean;
+  invoiced: boolean;
+}) {
+  const pending = refunds.filter((r) => r.status === "pending").reduce((s, r) => s + r.amountCents, 0);
+  const refundable = ["succeeded", "partially_refunded"].includes(payment.status) && payment.amountReceivedCents !== null
+    ? payment.amountReceivedCents - payment.refundedCents - pending
+    : 0;
+  if (refunds.length === 0 && !(canRefund && refundable > 0 && payment.paymentIntentId)) return null;
+  return (
+    <div className="mt-1 flex flex-col gap-2">
+      {refunds.length > 0 && (
+        <ul className="flex flex-col gap-1.5 rounded-lg bg-subtle/70 px-3 py-2.5">
+          {refunds.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-[13px]">
+              <span className="flex min-w-0 flex-1 items-start gap-2">
+                <StatusGlyph kind={r.status === "succeeded" ? "returned" : r.status === "failed" ? "failed" : "progress"} className="mt-0.5" />
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-ink">
+                    Remboursement de <span className="tabular font-medium">{formatMoney(r.amountCents)}</span> {refundStatusText[r.status]}
+                  </span>
+                  <span className="text-ink-3">{r.failureReason ?? r.reason}</span>
+                </span>
+              </span>
+              <span className="flex items-center gap-3">
+                {r.creditNote && (
+                  <Link href={`/admin/factures/${r.creditNote}`} className="tabular font-medium text-accent hover:text-accent-hover">
+                    {r.creditNote}
+                  </Link>
+                )}
+                {r.status === "pending" && canRefund && <RetryRefundButton refundId={r.id} />}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {canRefund && refundable > 0 && payment.paymentIntentId && (
+        <div>
+          <RefundDialog
+            paymentId={payment.id}
+            refundableCents={refundable}
+            invoiced={invoiced}
+            providerLabel={providerLabels[payment.provider] ?? payment.provider}
+            triggerLabel={payment.refundedCents > 0 ? "Rembourser encore" : "Rembourser"}
+          />
+        </div>
+      )}
+    </div>
   );
 }

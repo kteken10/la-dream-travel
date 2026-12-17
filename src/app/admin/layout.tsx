@@ -24,7 +24,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex flex-1">
       {/* La colonne porte le fond sur toute la hauteur de la page ; le panneau, lui, reste visible au défilement. */}
-      <div className="hidden w-[272px] shrink-0 border-r border-line bg-subtle lg:block">
+      <div className="hidden w-[272px] shrink-0 border-r border-line bg-subtle lg:block print:hidden">
         <aside className="sticky top-0 flex h-dvh flex-col">
           <div className="flex h-[72px] items-center px-6">
             <Link href="/admin" aria-label="Tableau de bord" className="rounded-md">
@@ -40,7 +40,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminMobileBar account={account} />
-        <main id="contenu" className="flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
+        <main id="contenu" className="flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-12 print:p-0">
           <div className="mx-auto flex max-w-6xl flex-col gap-8">{children}</div>
         </main>
       </div>
