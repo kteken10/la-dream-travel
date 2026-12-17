@@ -45,7 +45,27 @@ Aucune valeur n'est versionnée. En local, `scripts/set-secrets.ps1` les range d
 | 6 | Avec Stripe : Stripe (mode test) > *Developers* > *Webhooks* > endpoint `https://travel.dissangkevin.work/api/webhooks/stripe`, évènements `checkout.session.completed`, `checkout.session.expired`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.processing`, `refund.updated`, `refund.failed`. Copier le secret `whsec_…` dans Vercel, puis redéployer. | Propriétaire ou développeur |
 | 7 | Recette en ligne : parcours invité avec le prix qui passe de 430 € à 495 €, les 6 scénarios du laboratoire de paiement, l'approbation B2B, une facture puis un avoir. | Développeur |
 
-## 9.4 Après la mise en ligne
+## 9.4 État de la démo (17 décembre 2026)
+
+| Élément | État |
+|---|---|
+| Adresse | **https://travel.dissangkevin.work**, certificat HTTPS émis par Vercel |
+| Application | Vercel, région `dub1`, déployée à chaque push sur `main` |
+| Base | Supabase `eu-west-1`, 11 migrations appliquées, données de démonstration chargées. RLS active sur les 18 tables publiques ; aucune n'est lisible sans connexion. |
+| DNS | Cloudflare : `CNAME travel` vers la cible Vercel, proxy désactivé (DNS only) |
+| Paiement et vols | **Simulateur et fournisseur de démonstration** : les clés Stripe et Duffel de test ne sont pas encore configurées. La route `/api/webhooks/stripe` répond 503 tant que Stripe ne l'est pas. |
+
+Recette faite en ligne, dans un navigateur :
+- parcours invité 430 → 495 € jusqu'à la confirmation, puis réservation retrouvée par référence et email, sur ordinateur et sur mobile ;
+- résultats triés par prix ;
+- indicateurs de l'agence équilibrés ;
+- approbation bloquée au-delà du plafond ;
+- isolation entre entreprises ;
+- back-office redirigé vers la connexion sans session.
+
+Durcissement possible : l'application n'utilise pas l'API de données de Supabase (PostgREST). Elle peut être désactivée dans Supabase, ce qui retire un point d'entrée inutile. Aujourd'hui, elle ne donne de toute façon accès qu'à ce que la RLS autorise.
+
+## 9.5 Après la mise en ligne
 
 - **Remettre la démo à zéro** : le script `npm run db:seed` est idempotent ; il recrée ce qui manque sans dupliquer. Pour repartir de zéro, recréer la base puis relancer les étapes 3 et 4.
 - **Limitation des connexions** : le compteur est en mémoire de chaque instance Vercel. Il protège contre les essais en rafale sur une instance, pas contre une attaque répartie ; en production, il passerait dans une table PostgreSQL ou dans Redis (voir [05-securite-roles-permissions.md](05-securite-roles-permissions.md), §5.5).
