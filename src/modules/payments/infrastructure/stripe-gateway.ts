@@ -13,6 +13,24 @@ export function stripeClient(): Stripe {
   return client;
 }
 
+/** Couleur principale de la charte (bouton de paiement). */
+const BRAND_BUTTON = "#0f2454";
+
+/**
+ * Marque L.A Dream Travel sur la page de paiement Stripe, quels que soient les réglages du compte Stripe utilisé.
+ * Le logo n'est envoyé que si l'application est servie en HTTPS : Stripe doit pouvoir le télécharger.
+ */
+export function checkoutBranding(appUrl: string): Stripe.Checkout.SessionCreateParams.BrandingSettings {
+  return {
+    display_name: "L.A Dream Travel",
+    background_color: "#ffffff",
+    button_color: BRAND_BUTTON,
+    border_style: "rounded",
+    font_family: "be_vietnam_pro",
+    ...(appUrl.startsWith("https://") ? { logo: { type: "url" as const, url: new URL("/brand/stripe-logo.png", appUrl).toString() } } : {}),
+  };
+}
+
 export function createStripeGateway(stripe: Stripe = stripeClient()): PaymentGateway {
   return {
     id: "stripe",
@@ -23,6 +41,7 @@ export function createStripeGateway(stripe: Stripe = stripeClient()): PaymentGat
         {
           mode: "payment",
           locale: "fr",
+          branding_settings: checkoutBranding(serverEnv().APP_URL),
           customer_email: r.customerEmail ?? undefined,
           client_reference_id: r.bookingId,
           line_items: [
