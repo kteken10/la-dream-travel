@@ -57,7 +57,7 @@ async function main() {
     (urlIndex >= 0 ? args[urlIndex + 1] : undefined) ??
     (local ? process.env.LOCAL_DATABASE_URL ?? "postgres://postgres@127.0.0.1:54329/travel_dev" : process.env.DATABASE_URL);
   if (!url) {
-    console.error("DATABASE_URL manquante (lancez `npm run env:local`, ou utilisez --local).");
+    console.error("DATABASE_URL manquante (renseignez .env.local, ou utilisez --local).");
     process.exit(1);
   }
   await migrate(url, { local });

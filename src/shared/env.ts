@@ -1,15 +1,9 @@
 import "server-only";
 import { z } from "zod";
 
-/**
- * Configuration serveur, validée au premier accès. Refuse toute clé de production :
- * ce projet ne fonctionne qu'en mode test (docs/05 §5.6).
- */
+/** Configuration serveur, validée au premier accès. Les clés live Stripe et Duffel sont refusées. */
 const schema = z.object({
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "DATABASE_URL doit être une URL postgres://"),
-  NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20).optional(),
-  SUPABASE_SECRET_KEY: z.string().min(20).optional(),
   STRIPE_SECRET_KEY: z
     .string()
     .refine((v) => !/^(sk|rk)_live_/.test(v), "Clé Stripe live refusée : utilisez une clé de test")
@@ -24,12 +18,8 @@ const schema = z.object({
   APP_URL: z.url().default("http://localhost:3000"),
   GUEST_ACCESS_SECRET: z.string().min(32, "GUEST_ACCESS_SECRET : 32 caractères au moins"),
   PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(8000),
-  /** Affiche les comptes de démonstration sur la page de connexion (instance de démonstration). */
   SHOW_DEMO_ACCOUNTS: z.stringbool().default(true),
-  /**
-   * Ignore les clés Stripe et Duffel éventuellement présentes : simulateur de paiement et fournisseur simulé sur tous les trajets.
-   * Rend les tests de bout en bout reproductibles, sans service externe.
-   */
+  // Ignore les clés Stripe et Duffel : les tests de bout en bout tournent sans service externe.
   FORCE_DEMO_PROVIDERS: z.stringbool().default(false),
 }).transform((env) =>
   env.FORCE_DEMO_PROVIDERS
@@ -57,6 +47,5 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
   return parsed.data;
 }
 
-/** Vrai si Stripe est configuré (sinon le paiement affiche un message clair au lieu d'échouer). */
 export const isStripeConfigured = () => Boolean(serverEnv().STRIPE_SECRET_KEY && serverEnv().STRIPE_WEBHOOK_SECRET);
 export const isDuffelConfigured = () => Boolean(serverEnv().DUFFEL_ACCESS_TOKEN);

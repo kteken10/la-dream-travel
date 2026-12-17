@@ -12,8 +12,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  // Le badge de développement de Next masquait des éléments de l'interface sur les captures.
   devIndicators: false,
+  // Pas de fichier AGENTS.md généré par `next dev`.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: {
     rules: {
       "*.css": {
