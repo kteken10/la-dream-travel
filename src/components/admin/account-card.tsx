@@ -12,7 +12,10 @@ export async function AccountCard() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-ink">
+        <span
+          aria-hidden
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-display text-[17px] text-white ring-2 ring-gold-line ring-offset-2 ring-offset-surface"
+        >
           {user.fullName
             .split(/\s+/)
             .map((part) => part[0])
@@ -21,17 +24,23 @@ export async function AccountCard() {
             .toUpperCase()}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink">{user.fullName}</p>
-          <p className="truncate text-xs text-ink-3">{role ? roleLabels[role] : "Sans rôle"}</p>
+          <p className="truncate text-[14px] font-semibold text-ink">{user.fullName}</p>
+          <p className="truncate text-[12px] text-gold-ink">{role ? roleLabels[role] : "Sans rôle"}</p>
         </div>
       </div>
-      <div className="flex flex-col items-start">
-        <Link href="/" className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-ink-2 hover:bg-muted hover:text-ink">
+      <div className="-mx-1 flex flex-col border-t border-line pt-2">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[12.5px] font-medium text-ink-2 hover:bg-subtle hover:text-ink"
+        >
           <ExternalLink className="size-3.5" aria-hidden />
           Voir le site
         </Link>
         <form action={signOutAction}>
-          <button type="submit" className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-ink-2 hover:bg-muted hover:text-ink">
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[12.5px] font-medium text-ink-2 hover:bg-subtle hover:text-ink"
+          >
             <LogOut className="size-3.5" aria-hidden />
             Se déconnecter
           </button>

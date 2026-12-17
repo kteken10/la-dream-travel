@@ -30,11 +30,13 @@ function NavLinks({ pathname, onNavigate }: { pathname: string | null; onNavigat
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                active ? "bg-accent-soft text-accent-ink" : "text-ink-2 hover:bg-muted hover:text-ink",
+                "group flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition-[background-color,color,box-shadow] duration-200",
+                active
+                  ? "bg-surface text-ink shadow-[0_1px_3px_rgb(12_26_43/0.08),0_0_0_1px_rgb(12_26_43/0.04)]"
+                  : "text-ink-2 hover:bg-white/70 hover:text-ink",
               )}
             >
-              <Icon className="size-4 shrink-0" aria-hidden />
+              <Icon className={cn("size-4 shrink-0", active ? "text-gold-ink" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
               {label}
             </Link>
           </li>
@@ -51,7 +53,7 @@ function CurrentNavLinks(props: { onNavigate?: () => void }) {
 /** Navigation latérale (ordinateur). Le lien actif dépend de l'URL : rendu dans un Suspense. */
 export function AdminSidebarNav() {
   return (
-    <nav aria-label="Back-office" className="px-3 py-4">
+    <nav aria-label="Back-office" className="px-4 py-3">
       <Suspense fallback={<NavLinks pathname={null} />}>
         <CurrentNavLinks />
       </Suspense>
@@ -63,14 +65,14 @@ export function AdminSidebarNav() {
 export function AdminMobileBar({ account }: { account: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-canvas/90 px-4 backdrop-blur-md lg:hidden">
+    <div className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-white/85 px-5 backdrop-blur-xl lg:hidden">
       <Link href="/admin" aria-label="Tableau de bord">
         <Logo />
       </Link>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="grid size-10 place-items-center rounded-md text-ink-2 hover:bg-muted hover:text-ink"
+        className="grid size-10 place-items-center rounded-full text-ink-2 hover:bg-subtle hover:text-ink"
         aria-label="Ouvrir le menu du back-office"
       >
         <Menu className="size-5" aria-hidden />

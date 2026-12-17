@@ -230,7 +230,7 @@ function absolute(url: string): string {
 
 function Card({ title, count, className, children }: { title: string; count?: number; className?: string; children: ReactNode }) {
   return (
-    <section className={`rounded-xl bg-surface p-5 shadow-card ring-1 ring-line ${className ?? ""}`}>
+    <section className={`rounded-xl border border-line bg-surface p-5 ${className ?? ""}`}>
       <h2 className="mb-3 flex items-center gap-2 font-semibold text-ink">
         {title}
         {count !== undefined && count > 0 && <span className="tabular rounded-full bg-muted px-1.5 text-xs font-medium text-ink-3">{count}</span>}

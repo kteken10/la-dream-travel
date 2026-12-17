@@ -55,12 +55,12 @@ async function Notifications({ searchParams }: Pick<Props, "searchParams">) {
         tabs={(Object.keys(eventFilters) as EventFilter[]).map((key) => ({ key, label: eventFilters[key].label, count: counts[key], href: hrefFor(key) }))}
       />
       {items.length === 0 ? (
-        <div className="rounded-xl bg-surface shadow-card ring-1 ring-line">
+        <div className="rounded-xl border border-line bg-surface">
           <EmptyState icon={Bell} title="Aucune notification" description="Les notifications apparaissent ici dès qu'un paiement est traité." />
         </div>
       ) : (
         <>
-          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl bg-surface shadow-card ring-1 ring-line">
+          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
             {items.map((e) => (
               <li key={e.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                 <div className="flex min-w-0 flex-col gap-1">

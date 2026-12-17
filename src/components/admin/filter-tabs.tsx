@@ -7,7 +7,7 @@ export type FilterTab = { key: string; label: string; count: number; href: strin
 export function FilterTabs({ tabs, current, label }: { tabs: FilterTab[]; current: string; label: string }) {
   return (
     <nav aria-label={label} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex w-max gap-1 rounded-lg bg-subtle p-1 ring-1 ring-line">
+      <ul className="flex w-max gap-1 rounded-full bg-subtle p-1 ring-1 ring-line ring-inset">
         {tabs.map((tab) => {
           const active = tab.key === current;
           return (
@@ -16,12 +16,14 @@ export function FilterTabs({ tabs, current, label }: { tabs: FilterTab[]; curren
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
-                  active ? "bg-surface text-ink shadow-card ring-1 ring-line" : "text-ink-2 hover:text-ink",
+                  "flex items-center gap-2 rounded-full px-4 py-1.5 text-[13.5px] font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200",
+                  active ? "bg-surface text-ink shadow-[0_1px_3px_rgb(12_26_43/0.1)]" : "text-ink-2 hover:text-ink",
                 )}
               >
                 {tab.label}
-                <span className={cn("tabular rounded-full px-1.5 text-xs", active ? "bg-accent-soft text-accent-ink" : "bg-muted text-ink-3")}>
+                <span
+                  className={cn("tabular rounded-full px-1.5 text-[11.5px]", active ? "bg-gold-soft text-gold-ink" : "bg-muted text-ink-3")}
+                >
                   {tab.count}
                 </span>
               </Link>

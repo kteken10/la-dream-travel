@@ -67,7 +67,7 @@ async function Dashboard() {
             note={c.awaitingCount > 0 ? `${pluralize(c.awaitingCount, "réservation")} en attente d'argent` : "Rien en attente"}
           />
         </div>
-        <div className="rounded-xl bg-surface p-5 shadow-card ring-1 ring-line">
+        <div className="rounded-xl border border-line bg-surface p-5">
           <Meter
             label="Part encaissée"
             value={c.collectedShare}
@@ -79,7 +79,7 @@ async function Dashboard() {
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {review.length > 0 && (
-            <section className="rounded-xl bg-surface shadow-card ring-1 ring-danger/30">
+            <section className="rounded-xl border border-danger/30 bg-surface">
               <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
                 <h2 className="font-semibold text-ink">À vérifier</h2>
                 <Link href="/admin/reservations?filtre=review" className="text-sm font-medium text-accent hover:text-accent-hover">
@@ -104,20 +104,21 @@ async function Dashboard() {
             </section>
           )}
 
-          <section className="rounded-xl bg-surface shadow-card ring-1 ring-line">
+          <section className="rounded-xl border border-line bg-surface">
             <h2 className="border-b border-line px-5 py-4 font-semibold text-ink">Réservations par statut</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="sr-only">Nombre et montant des réservations par statut, hors brouillons</caption>
                 <thead>
-                  <tr className="text-left text-xs text-ink-3">
-                    <th scope="col" className="px-5 py-2 font-medium">
+                  <tr className="bg-subtle/70 text-left text-[10.5px] tracking-[0.14em] text-ink-3 uppercase">
+                    <th scope="col" className="py-2.5 pr-2 pl-4 font-medium sm:px-5">
                       Statut
                     </th>
-                    <th scope="col" className="px-5 py-2 text-right font-medium">
-                      Réservations
+                    <th scope="col" className="px-2 py-2.5 text-right font-medium sm:px-5">
+                      <span className="sm:hidden">Nb</span>
+                      <span className="hidden sm:inline">Réservations</span>
                     </th>
-                    <th scope="col" className="px-5 py-2 text-right font-medium">
+                    <th scope="col" className="py-2.5 pr-4 pl-2 text-right font-medium sm:px-5">
                       Montant
                     </th>
                   </tr>
@@ -125,13 +126,13 @@ async function Dashboard() {
                 <tbody className="divide-y divide-line">
                   {byStatus.map((row) => (
                     <tr key={row.status} className="hover:bg-subtle/60">
-                      <td className="px-5 py-2.5">
+                      <td className="py-3 pr-2 pl-4 sm:px-5">
                         <Link href={`/admin/reservations?filtre=${filterOf(row.status)}`} className="rounded-full">
                           <BookingStatusBadge status={row.status} />
                         </Link>
                       </td>
-                      <td className="tabular px-5 py-2.5 text-right text-ink">{row.count}</td>
-                      <td className="tabular px-5 py-2.5 text-right text-ink">{formatMoney(row.amountCents)}</td>
+                      <td className="tabular px-2 py-3 text-right text-ink sm:px-5">{row.count}</td>
+                      <td className="tabular py-3 pr-4 pl-2 text-right whitespace-nowrap text-ink sm:px-5">{formatMoney(row.amountCents)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -139,11 +140,11 @@ async function Dashboard() {
             </div>
           </section>
 
-          <section className="flex flex-col gap-3 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line">
+          <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-semibold text-ink">Notifications de paiement</h2>
               <Link href="/admin/notifications" className="text-sm font-medium text-accent hover:text-accent-hover">
-                Journal complet
+                Journal
               </Link>
             </div>
             {events.orphan + events.mismatch === 0 ? (
@@ -168,7 +169,7 @@ async function Dashboard() {
           </section>
         </div>
 
-        <section className="min-w-0 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line">
+        <section className="min-w-0 rounded-xl border border-line bg-surface p-5">
           <h2 className="mb-4 font-semibold text-ink">Activité récente</h2>
           {activity.length ? (
             <HistoryList items={activity} showReference />

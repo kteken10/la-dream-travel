@@ -39,14 +39,14 @@ export function PaymentLinkPanel({ reference, amountCents, existingUrl, canCreat
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line">
+    <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
       <div className="flex items-center gap-2">
         <Link2 className="size-4 text-accent" aria-hidden />
         <h2 className="font-semibold text-ink">Lien de paiement</h2>
       </div>
       <p className="text-sm text-ink-2">
-        À envoyer au client. Le montant est figé à <strong className="font-semibold text-ink">{formatMoney(amountCents)}</strong> ; la réservation
-        passe « Payée » à la réception de la notification de paiement, pas au retour du client.
+        À envoyer au client. Le montant est figé à <strong className="font-semibold text-ink">{formatMoney(amountCents)}</strong> ; la
+        réservation passe « Payée » à la réception de la notification de paiement, pas au retour du client.
         {simulator && " Stripe n'étant pas configuré, le lien ouvre le simulateur de paiement."}
       </p>
       {error && <Alert tone="danger">{error}</Alert>}
@@ -67,7 +67,12 @@ export function PaymentLinkPanel({ reference, amountCents, existingUrl, canCreat
               {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
               {copied ? "Copié" : "Copier"}
             </Button>
-            <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-accent hover:bg-accent-soft">
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-accent hover:bg-accent-soft"
+            >
               <ExternalLink className="size-4" aria-hidden />
               Ouvrir
             </a>

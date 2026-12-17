@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/surfaces";
 
 export function AccessDenied({ what = "Cette page est réservée au personnel de l'agence." }: { what?: string }) {
   return (
-    <div className="rounded-xl bg-surface shadow-card ring-1 ring-line">
+    <div className="rounded-xl border border-line bg-surface">
       <EmptyState
         icon={ShieldX}
         title="Accès refusé"

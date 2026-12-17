@@ -48,11 +48,11 @@ export function LabScenarioCard({ scenario, stripe }: Props) {
       </div>
       <dl className="flex flex-col gap-2 text-sm">
         <div>
-          <dt className="text-xs font-semibold tracking-wide text-ink-3 uppercase">Ce que fait le laboratoire</dt>
+          <dt className="text-[11px] font-medium tracking-[0.16em] text-ink-3 uppercase">Ce que fait le laboratoire</dt>
           <dd className="text-ink-2">{scenario.does}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold tracking-wide text-ink-3 uppercase">Résultat attendu</dt>
+          <dt className="text-[11px] font-medium tracking-[0.16em] text-ink-3 uppercase">Résultat attendu</dt>
           <dd className="text-ink-2">{scenario.expected}</dd>
         </div>
       </dl>
@@ -65,7 +65,11 @@ export function LabScenarioCard({ scenario, stripe }: Props) {
       {run && !pending && (
         <div className="flex flex-col gap-3 border-t border-line pt-4" aria-live="polite">
           <p className={cn("flex items-start gap-2 text-sm font-semibold", run.passed ? "text-success" : "text-danger")}>
-            {run.passed ? <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> : <CircleX className="mt-0.5 size-4 shrink-0" aria-hidden />}
+            {run.passed ? (
+              <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+            ) : (
+              <CircleX className="mt-0.5 size-4 shrink-0" aria-hidden />
+            )}
             {run.verdict}
           </p>
           <ol className="flex list-decimal flex-col gap-1 pl-5 text-[13px] text-ink-2 marker:text-ink-3">
@@ -76,12 +80,18 @@ export function LabScenarioCard({ scenario, stripe }: Props) {
             ))}
           </ol>
           {run.reference && (
-            <Link href={`/admin/reservations/${run.reference}`} className="self-start text-sm font-medium text-accent hover:text-accent-hover">
+            <Link
+              href={`/admin/reservations/${run.reference}`}
+              className="self-start text-sm font-medium text-accent hover:text-accent-hover"
+            >
               Voir {run.reference} et son historique
             </Link>
           )}
           {run.key === "orphan" && (
-            <Link href="/admin/notifications?filtre=attention" className="self-start text-sm font-medium text-accent hover:text-accent-hover">
+            <Link
+              href="/admin/notifications?filtre=attention"
+              className="self-start text-sm font-medium text-accent hover:text-accent-hover"
+            >
               Voir la notification sans réservation
             </Link>
           )}

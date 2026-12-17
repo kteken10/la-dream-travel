@@ -18,7 +18,10 @@ export function HistoryList({ items, showReference = false }: { items: ActivityI
             {i < items.length - 1 && <span aria-hidden className="absolute top-6 bottom-0 left-[9px] w-px bg-line" />}
             <Icon
               aria-hidden
-              className={cn("mt-0.5 size-[19px] shrink-0 rounded-full bg-surface", item.severity === "info" ? "text-ink-3" : item.severity === "warning" ? "text-warning" : "text-danger")}
+              className={cn(
+                "mt-0.5 size-[19px] shrink-0 rounded-full bg-surface",
+                item.severity === "info" ? "text-ink-3" : item.severity === "warning" ? "text-warning" : "text-danger",
+              )}
             />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <p className="text-sm font-medium text-ink">

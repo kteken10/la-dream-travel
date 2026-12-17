@@ -26,11 +26,19 @@ export function SignInForm({ next, demo }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <form action={action} className="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6" noValidate>
+      <form action={action} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6" noValidate>
         {state.error && <Alert tone="danger">{state.error}</Alert>}
         <input type="hidden" name="suite" value={next ?? ""} />
         <Field label="Email">
-          <Input name="email" type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input
+            name="email"
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </Field>
         <Field
           label="Mot de passe"
@@ -40,7 +48,7 @@ export function SignInForm({ next, demo }: Props) {
               onClick={() => setVisible((v) => !v)}
               aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
               aria-pressed={visible}
-              className="grid size-8 place-items-center rounded-md text-ink-3 hover:bg-muted hover:text-ink"
+              className="grid size-9 place-items-center rounded-full text-ink-3 hover:bg-subtle hover:text-ink"
             >
               {visible ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
             </button>
@@ -63,14 +71,17 @@ export function SignInForm({ next, demo }: Props) {
       </form>
 
       {demo && (
-        <section aria-labelledby="demo-accounts" className="rounded-xl bg-subtle p-5 ring-1 ring-line">
-          <h2 id="demo-accounts" className="text-sm font-semibold text-ink">
+        <section aria-labelledby="demo-accounts" className="rounded-2xl border border-gold-line bg-gold-soft/60 p-5">
+          <h2 id="demo-accounts" className="text-[10.5px] font-medium tracking-[0.18em] text-gold-ink uppercase">
             Comptes de démonstration
           </h2>
-          <p className="mt-1 text-[13px] text-ink-2">
-            Mot de passe commun : <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[12px] text-ink ring-1 ring-line">{demo.password}</code>
+          <p className="mt-2 text-[13px] text-ink-2">
+            Mot de passe commun :{" "}
+            <code className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[12px] text-ink ring-1 ring-gold-line">
+              {demo.password}
+            </code>
           </p>
-          <ul className="mt-3 flex flex-col divide-y divide-line">
+          <ul className="mt-3 flex flex-col divide-y divide-gold-line">
             {demo.accounts.map((account) => (
               <li key={account.email} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                 <div className="min-w-0">

@@ -23,19 +23,25 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   );
   return (
     <div className="flex flex-1">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-surface lg:flex">
-        <div className="flex h-16 items-center border-b border-line px-5">
-          <Link href="/admin" aria-label="Tableau de bord" className="rounded-md">
-            <Logo />
-          </Link>
-        </div>
-        <AdminSidebarNav />
-        <div className="mt-auto border-t border-line p-4">{account}</div>
-      </aside>
+      {/* La colonne porte le fond sur toute la hauteur de la page ; le panneau, lui, reste visible au défilement. */}
+      <div className="hidden w-[272px] shrink-0 border-r border-line bg-subtle lg:block">
+        <aside className="sticky top-0 flex h-dvh flex-col">
+          <div className="flex h-[72px] items-center px-6">
+            <Link href="/admin" aria-label="Tableau de bord" className="rounded-md">
+              <Logo />
+            </Link>
+          </div>
+          <p className="mt-4 px-6 text-[10.5px] font-medium tracking-[0.2em] text-ink-3 uppercase">Espace agence</p>
+          <AdminSidebarNav />
+          <div className="mt-auto p-4">
+            <div className="rounded-2xl border border-line bg-surface p-4">{account}</div>
+          </div>
+        </aside>
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminMobileBar account={account} />
-        <main id="contenu" className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6">{children}</div>
+        <main id="contenu" className="flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
+          <div className="mx-auto flex max-w-6xl flex-col gap-8">{children}</div>
         </main>
       </div>
     </div>

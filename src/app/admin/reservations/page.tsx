@@ -81,7 +81,7 @@ async function Bookings({ searchParams }: Pick<Props, "searchParams">) {
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl bg-surface shadow-card ring-1 ring-line">
+        <div className="rounded-xl border border-line bg-surface">
           <EmptyState
             icon={Ticket}
             title="Aucune réservation"
@@ -91,10 +91,10 @@ async function Bookings({ searchParams }: Pick<Props, "searchParams">) {
       ) : (
         <>
           {/* Ordinateur : tableau */}
-          <div className="hidden overflow-hidden rounded-xl bg-surface shadow-card ring-1 ring-line md:block">
+          <div className="hidden overflow-hidden rounded-xl border border-line bg-surface md:block">
             <table className="w-full text-sm">
               <caption className="sr-only">Réservations, de la plus récente à la plus ancienne</caption>
-              <thead className="bg-subtle text-left text-xs text-ink-3">
+              <thead className="bg-subtle/70 text-left text-[10.5px] tracking-[0.14em] text-ink-3 uppercase">
                 <tr>
                   <th scope="col" className="px-4 py-2.5 font-medium">Référence</th>
                   <th scope="col" className="px-4 py-2.5 font-medium">Client</th>

@@ -26,7 +26,7 @@ async function Settings() {
   if (!user) return <AccessDenied />;
   const pricing = await loadPricing(user);
   return (
-    <section className="flex max-w-2xl flex-col gap-4 rounded-xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
+    <section className="flex max-w-2xl flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-col gap-1">
         <h2 className="font-semibold text-ink">Marge commerciale</h2>
         <p className="text-sm text-ink-2">
