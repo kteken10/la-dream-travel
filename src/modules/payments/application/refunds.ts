@@ -8,7 +8,7 @@ import { createSimulatorGateway } from "../infrastructure/simulator-gateway";
 import { createStripeGateway } from "../infrastructure/stripe-gateway";
 
 /**
- * Remboursements (docs/06 §6.6) :
+ * Remboursements (docs/04-facturation.md) :
  *  1. `begin_refund` ouvre la demande dans une transaction qui verrouille le paiement : le montant ne
  *     dépasse jamais ce qui reste remboursable, demandes en cours comprises ;
  *  2. le prestataire est appelé HORS transaction, avec une clé d'idempotence propre à la demande ;
@@ -36,7 +36,7 @@ type PendingRefund = {
 
 const RULES = ["not_refundable", "reason_required", "over_refund", "over_credit"] as const;
 
-export function gatewayForProvider(provider: string): PaymentGateway {
+function gatewayForProvider(provider: string): PaymentGateway {
   if (provider === "simulator") return createSimulatorGateway();
   if (provider === "stripe") {
     if (!isStripeConfigured()) {

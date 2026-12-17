@@ -1,16 +1,7 @@
 import { cn } from "@/lib/cn";
 import { logoPaths } from "./logo-paths";
 
-/**
- * Logo officiel de L.A Dream Travel, redessiné en vecteur à partir de la version publiée
- * sur la-dreamtravel.com : même dessin, couleurs de la charte appliquées à plat pour rester net
- * de 16 px (favicon) à 200 px (page de connexion).
- *
- * - LogoMark : l'avion et son arc, seuls (en-tête compact, avatar, favicon) ;
- * - LogoBadge : le badge circulaire complet, tel que la marque l'emploie ;
- * - Wordmark : le nom, avec les lettres du badge ;
- * - Logo : le symbole suivi du nom, composition de l'en-tête et du pied de page.
- */
+/** Logo de L.A Dream Travel vectorisé d'après la-dreamtravel.com, net de 16 à 200 px. */
 
 type Tone = { inverse?: boolean };
 
@@ -51,11 +42,8 @@ export function LogoBadge({ className, inverse, title }: { className?: string; t
   );
 }
 
-/**
- * Nom de la marque avec ses propres lettres (celles du badge) : « L.A.Dream » au-dessus de « Travel »,
- * centrés comme sur le logo d'origine.
- */
-export function Wordmark({ className, inverse }: { className?: string } & Tone) {
+/** « L.A.Dream » au-dessus de « Travel », avec les lettres du badge. */
+function Wordmark({ className, inverse }: { className?: string } & Tone) {
   return (
     <svg viewBox="100 470 510 164" className={cn("h-8 w-auto", className)} aria-hidden>
       <path fillRule="evenodd" className={inverse ? "fill-white" : "fill-accent"} d={logoPaths.dream} />

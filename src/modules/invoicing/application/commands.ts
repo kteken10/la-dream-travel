@@ -5,7 +5,7 @@ import { verifyChains, type ChainStatus } from "./queries";
 
 /**
  * Corrige la facturation sans réécrire : avoir total de la facture, puis facture de remplacement
- * aux bonnes coordonnées, dans une seule transaction (docs/06 §6.6).
+ * aux bonnes coordonnées, dans une seule transaction (docs/04-facturation.md).
  */
 export async function correctInvoice(
   input: { invoiceId: string; billToName: string; billToEmail: string | null; reason: string; actor: Extract<Actor, { type: "user" }> },

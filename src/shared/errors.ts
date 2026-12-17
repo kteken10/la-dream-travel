@@ -47,7 +47,7 @@ export class AppError extends Error {
   }
 }
 
-export const isAppError = (e: unknown): e is AppError => e instanceof AppError;
+const isAppError = (e: unknown): e is AppError => e instanceof AppError;
 
 /** Résultat d'une action serveur : jamais d'exception vers le navigateur. */
 export type ActionResult<T = void> =

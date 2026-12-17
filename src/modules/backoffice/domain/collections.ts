@@ -40,7 +40,7 @@ const OUT_OF_SCOPE: ReadonlySet<BookingStatus> = new Set(["draft", "cancelled", 
 const AWAITING_MONEY: ReadonlySet<BookingStatus> = new Set(["pending_payment", "payment_failed", "needs_review"]);
 
 /** Ce que la réservation doit rapporter, selon les définitions ci-dessus. */
-export function dueOf(row: CollectionRow): number {
+function dueOf(row: CollectionRow): number {
   const owed = row.amountCents - row.refundedCents;
   if (AWAITING_MONEY.has(row.status)) return owed;
   return Math.max(0, Math.min(row.receivedCents - row.refundedCents, owed));

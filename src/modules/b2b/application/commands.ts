@@ -14,7 +14,7 @@ import { validateRequestInput, type RequestInput } from "../domain/requests";
 
 /**
  * Écritures de l'espace entreprise. Chacune appelle une fonction SQL sous la session de l'utilisateur :
- * la base revérifie appartenance, rôle, auteur et plafond (docs/05 §5.3). Le serveur n'ajoute que ce que
+ * la base revérifie appartenance, rôle, auteur et plafond (docs/02-donnees-et-securite.md). Le serveur n'ajoute que ce que
  * la base ne peut pas faire seule : interroger le fournisseur sur le prix du moment.
  */
 const sessionOf = (user: CurrentUser) => ({ id: user.id, email: user.email });

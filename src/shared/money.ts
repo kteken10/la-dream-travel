@@ -51,7 +51,7 @@ export function decimalToCents(value: string): Cents {
   return sign ? -cents : cents;
 }
 
-export function assertCents(value: number): asserts value is Cents {
+function assertCents(value: number): asserts value is Cents {
   if (!Number.isSafeInteger(value)) throw new Error(`Montant non entier : ${value}`);
 }
 

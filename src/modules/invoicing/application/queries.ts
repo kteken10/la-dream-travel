@@ -182,7 +182,7 @@ export async function loadBookingInvoicing(user: CurrentUser, bookingId: string,
   });
 }
 
-/** Réservations dont l'encaissé net diffère du facturé net, hors décisions en attente (docs/06 §6.7). */
+/** Réservations dont l'encaissé net diffère du facturé net, hors décisions en attente (docs/04-facturation.md). */
 export async function listReconciliationGaps(user: CurrentUser) {
   return withUser(sessionOf(user), (tx) => tx<{ reference: string; status: string; netCollectedCents: number; netInvoicedCents: number }[]>`
     select b.reference, b.status, l.collected - l.refunded as "netCollectedCents", l.invoiced - l.credited as "netInvoicedCents"

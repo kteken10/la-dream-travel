@@ -1,18 +1,16 @@
-export const bookingStatuses = [
-  "draft",
-  "pending_payment",
-  "payment_failed",
-  "paid",
-  "confirmed",
-  "needs_review",
-  "expired",
-  "cancelled",
-  "partially_refunded",
-  "refunded",
-] as const;
-export type BookingStatus = (typeof bookingStatuses)[number];
+export type BookingStatus =
+  | "draft"
+  | "pending_payment"
+  | "payment_failed"
+  | "paid"
+  | "confirmed"
+  | "needs_review"
+  | "expired"
+  | "cancelled"
+  | "partially_refunded"
+  | "refunded";
 
-/** Libellé de chaque statut (docs/04 §4.1). Son pictogramme est choisi par l'interface (components/ui/status.tsx). */
+/** Libellé de chaque statut (docs/03-reservations-et-paiements.md). Son pictogramme est choisi par l'interface (components/ui/status.tsx). */
 export const bookingStatusMeta: Record<BookingStatus, { label: string }> = {
   draft: { label: "Brouillon" },
   pending_payment: { label: "En attente de paiement" },

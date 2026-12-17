@@ -93,7 +93,7 @@ export async function startPayment(input: StartPaymentInput, gateway: PaymentGat
   }
 }
 
-/** Applique une notification dans UNE transaction SQL (docs/04 §4.5). */
+/** Applique une notification dans UNE transaction SQL (docs/03-reservations-et-paiements.md). */
 export async function applyPaymentEvent(event: PaymentEvent, sql: Sql = db()): Promise<PaymentEventResult> {
   const [row] = await sql<
     { outcome: PaymentEventResult["outcome"]; detail: string; booking_id: string | null; booking_reference: string | null; booking_status: string | null; duplicate: boolean }[]

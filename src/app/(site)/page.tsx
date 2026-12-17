@@ -143,10 +143,7 @@ function Assurances() {
 
 /* ----------------------------------------------------------------------------- Destinations */
 
-/**
- * Mosaïque : les destinations phares de L.A Dream Travel (Afrique du Sud, Tanzanie, Mozambique) en tête,
- * puis de grands classiques ; Los Angeles en large pour clore, clin d'œil au nom de la marque.
- */
+/** Destinations phares de l'agence en tête, puis de grands classiques. */
 const destinations: { code: string; image: ImageId; span?: "feature" | "wide" }[] = [
   { code: "CPT", image: "CPT", span: "feature" },
   { code: "ZNZ", image: "ZNZ" },
@@ -281,10 +278,7 @@ const guarantees = [
   },
 ];
 
-/**
- * La promesse de la marque montrée par le produit lui-même : l'écran qui s'affiche quand un tarif change
- * avant le paiement (le scénario 430 € → 495 € du parcours), reproduit à l'identique, en vitrine.
- */
+/** Reproduit l'écran « Le tarif a changé » du parcours (430 € → 495 €). */
 function PriceGuarantee() {
   return (
     <section className="mt-28 mb-12 sm:mt-36 sm:mb-24" aria-labelledby="garantie-titre">

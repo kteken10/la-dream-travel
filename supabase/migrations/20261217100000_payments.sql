@@ -1,4 +1,4 @@
--- Paiements : tentatives et application des notifications du prestataire (exercice 2, docs/04 §4.5 et §4.6).
+-- Paiements : tentatives et application des notifications du prestataire (exercice 2, docs/03-reservations-et-paiements.md).
 -- Toute la logique qui touche à l'argent est ici, dans des transactions : un traitement interrompu
 -- n'applique rien à moitié, et deux traitements concurrents sont sérialisés par le verrou de la réservation.
 

@@ -1,5 +1,5 @@
--- Espace entreprise (exercice 3, docs/05) : demandes de voyage, approbation, paiement par l'entreprise, membres.
--- Niveau 3 des contrôles (docs/05 §5.3) : chaque écriture passe par une fonction qui revérifie, à partir de
+-- Espace entreprise (exercice 3, docs/02-donnees-et-securite.md) : demandes de voyage, approbation, paiement par l'entreprise, membres.
+-- Niveau 3 des contrôles (docs/02-donnees-et-securite.md) : chaque écriture passe par une fonction qui revérifie, à partir de
 -- auth.uid(), l'appartenance, le rôle, l'auteur et le plafond. Le code applicatif peut se tromper : la base refuse.
 -- Conventions d'erreur : errcode 42501 + hint « forbidden » pour un droit manquant, P0002 pour un objet introuvable,
 -- P0001 + hint métier pour une règle (plafond, statut, motif).
@@ -175,7 +175,7 @@ begin
   return 'approved';
 end $$;
 
--- L'auteur accepte le nouveau prix : la demande repart en approbation (docs/04 §4.3).
+-- L'auteur accepte le nouveau prix : la demande repart en approbation (docs/03-reservations-et-paiements.md).
 create function app.accept_travel_request_price(p_request_id uuid) returns text
 language plpgsql security definer set search_path = '' as $$
 declare

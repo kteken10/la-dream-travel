@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { applyEvent, sql } from "../support/test-db";
 
 /**
- * Preuve de l'isolation entre entreprises et des droits (docs/05 §5.4), rejouée contre la vraie base :
+ * Preuve de l'isolation entre entreprises et des droits (docs/02-donnees-et-securite.md), rejouée contre la vraie base :
  * les lectures passent sous le rôle `authenticated` avec la session de l'utilisateur (RLS active),
  * les écritures par les fonctions SQL qui revérifient tout à partir de auth.uid().
  */
@@ -159,7 +159,7 @@ describe("droits dans une même entreprise (R-B2B-2)", () => {
   });
 });
 
-describe("cycle d'une demande (docs/04 §4.3, R-B2B-3, R-B2B-4)", () => {
+describe("cycle d'une demande (docs/03-reservations-et-paiements.md, R-B2B-3, R-B2B-4)", () => {
   it("refus : motif obligatoire, décideur et date enregistrés, historique lisible par l'auteur", async () => {
     const r = await createRequest(hCollab);
     await expect(decide(hManager, r.id, false, null, "")).rejects.toMatchObject({ hint: "reason_required" });

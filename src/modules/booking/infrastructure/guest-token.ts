@@ -1,12 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
- * Jeton d'accès invité (docs/05 §5.5) : la liste des réservations que ce navigateur peut ouvrir,
+ * Jeton d'accès invité (docs/02-donnees-et-securite.md) : la liste des réservations que ce navigateur peut ouvrir,
  * avec une échéance, signée par HMAC-SHA256. Stocké dans un cookie httpOnly ; rien n'y est secret,
  * mais rien ne peut y être ajouté sans la clé du serveur.
  */
 export const GUEST_TOKEN_TTL_MS = 24 * 3600_000;
-export const GUEST_TOKEN_MAX_BOOKINGS = 5;
+const GUEST_TOKEN_MAX_BOOKINGS = 5;
 
 type Payload = { b: string[]; exp: number };
 

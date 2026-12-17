@@ -51,7 +51,7 @@ type DuffelOffer = {
   };
 };
 
-export class DuffelError extends Error {
+class DuffelError extends Error {
   constructor(
     message: string,
     readonly status: number,
@@ -111,7 +111,7 @@ function passengerType(p: DuffelOffer["passengers"][number]): PassengerType {
   return p.type === "child" || (p.age ?? 99) < 12 ? "child" : "adult";
 }
 
-export function mapDuffelOffer(o: DuffelOffer, cabin: SearchQuery["cabin"]): ProviderOffer | null {
+function mapDuffelOffer(o: DuffelOffer, cabin: SearchQuery["cabin"]): ProviderOffer | null {
   const amount = toEurCents(o.total_amount, o.total_currency);
   if (!amount || amount <= 0 || o.slices.length === 0) return null;
   const firstPassengerBaggage = o.slices[0]?.segments[0]?.passengers?.[0]?.baggages ?? null;

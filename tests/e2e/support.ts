@@ -7,7 +7,7 @@ import { E2E_DATABASE_URL } from "./env";
 export const db = postgres(E2E_DATABASE_URL, { max: 2, onnotice: () => {} });
 
 /** Date au format AAAA-MM-JJ, à `days` jours d'aujourd'hui : les tests restent valables quel que soit le jour. */
-export function isoInDays(days: number): string {
+function isoInDays(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

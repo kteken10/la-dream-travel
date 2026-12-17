@@ -14,7 +14,7 @@ import { AppError } from "@/shared/errors";
 const SESSION_HOURS = 12;
 const isProd = process.env.NODE_ENV === "production";
 // Préfixe __Host- en production : cookie lié à l'origine exacte, en HTTPS, sur tout le site.
-export const SESSION_COOKIE = isProd ? "__Host-ldt_session" : "ldt_session";
+const SESSION_COOKIE = isProd ? "__Host-ldt_session" : "ldt_session";
 
 export type CurrentUser = {
   id: string;

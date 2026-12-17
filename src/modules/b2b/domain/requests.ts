@@ -3,8 +3,8 @@ import type { OrgRole } from "@/modules/access/permissions";
 import { ageError, NAME_PATTERN } from "@/modules/booking/domain/travellers";
 
 /**
- * Demandes de voyage en entreprise (docs/04 §4.3) : statuts, saisie, et ce que chacun peut faire.
- * Ces règles servent l'affichage ; la base les revérifie toutes (docs/05 §5.3).
+ * Demandes de voyage en entreprise (docs/03-reservations-et-paiements.md) : statuts, saisie, et ce que chacun peut faire.
+ * Ces règles servent l'affichage ; la base les revérifie toutes (docs/02-donnees-et-securite.md).
  */
 export type TravelRequestStatus = "pending_approval" | "price_changed" | "approved" | "booked" | "rejected" | "cancelled" | "expired";
 
@@ -21,7 +21,7 @@ export const requestStatusLabels: Record<TravelRequestStatus, string> = {
 const name = (label: string) =>
   z.string().trim().min(1, `${label} requis`).max(20, "20 caractères au maximum").regex(NAME_PATTERN, "Lettres, espaces, apostrophes et tirets uniquement");
 
-export const requestInputSchema = z.object({
+const requestInputSchema = z.object({
   title: z.enum(["mr", "ms"], { error: "Civilité requise" }),
   givenName: name("Prénom"),
   familyName: name("Nom"),

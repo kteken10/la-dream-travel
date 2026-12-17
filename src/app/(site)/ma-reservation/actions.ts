@@ -14,7 +14,7 @@ const schema = z.object({
   email: z.email("Adresse email invalide"),
 });
 
-/** Même réponse que la référence existe ou non : impossible d'énumérer les réservations (docs/05 §5.5). */
+/** Même réponse que la référence existe ou non : impossible d'énumérer les réservations (docs/02-donnees-et-securite.md). */
 const NOT_FOUND = "Aucune réservation ne correspond à cette référence et à cet email.";
 
 export async function lookupBookingAction(_prev: LookupState, form: FormData): Promise<LookupState> {

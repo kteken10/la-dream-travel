@@ -1,6 +1,6 @@
 -- Schéma de base de L.A Dream Travel.
 -- Montants en centimes entiers (EUR). Les règles d'intégrité sont portées par la base :
--- contraintes, index uniques et déclencheurs (voir docs/03-modele-de-donnees.md).
+-- contraintes, index uniques et déclencheurs (voir docs/02-donnees-et-securite.md).
 
 create extension if not exists pgcrypto with schema extensions;
 create schema if not exists app;

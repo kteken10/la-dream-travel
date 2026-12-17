@@ -1,4 +1,4 @@
--- Facturation (docs/06-facturation.md) : numérotation sans trou, documents immuables,
+-- Facturation (docs/04-facturation.md) : numérotation sans trou, documents immuables,
 -- corrections par avoir, remboursements et rapprochement.
 -- Tout ce qui crée un document comptable vit ici, dans des fonctions transactionnelles :
 -- une émission interrompue n'attribue aucun numéro, et deux émissions concurrentes passent l'une après l'autre.
@@ -164,7 +164,7 @@ begin
             'corrects', (select i.display_number from public.invoices i where i.id = v_doc.corrects_invoice_id),
             'replaces', (select i.display_number from public.invoices i where i.id = v_doc.replaces_invoice_id))));
 
-  -- Évènement sortant, pour la comptabilité : ce qu'il faut pour passer l'écriture (docs/06 §6.7).
+  -- Évènement sortant, pour la comptabilité : ce qu'il faut pour passer l'écriture (docs/04-facturation.md).
   insert into public.domain_events (type, aggregate_type, aggregate_id, payload)
   values (case v_doc.kind when 'invoice' then 'invoice.issued' else 'credit_note.issued' end, 'invoice', v_doc.id,
           jsonb_strip_nulls(jsonb_build_object(
@@ -181,7 +181,7 @@ end $$;
 -- Facture
 -- ---------------------------------------------------------------------------
 
--- Lignes d'une réservation : billet et frais de service séparés quand la décomposition est connue (docs/06 §6.9).
+-- Lignes d'une réservation : billet et frais de service séparés quand la décomposition est connue (docs/04-facturation.md).
 create function app.booking_invoice_lines(b public.bookings) returns jsonb
 language plpgsql stable set search_path = '' as $$
 declare
@@ -319,7 +319,7 @@ begin
 end $$;
 
 -- Erreur de facturation sans remboursement (une adresse, un nom) : avoir total, puis facture correcte.
--- Les deux documents restent liés et visibles ; rien n'est réécrit (docs/06 §6.6).
+-- Les deux documents restent liés et visibles ; rien n'est réécrit (docs/04-facturation.md).
 create function app.correct_invoice(p_invoice_id uuid, p_bill_to_name text, p_bill_to_email text, p_reason text)
 returns public.invoices
 language plpgsql security definer set search_path = '' as $$
@@ -587,7 +587,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- Émission automatique au paiement (docs/06 §6.8)
+-- Émission automatique au paiement (docs/04-facturation.md)
 -- ---------------------------------------------------------------------------
 
 -- Remplace le point d'extension de la migration des paiements : la facture est émise dans la

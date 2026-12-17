@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/**
- * Indicateur chiffré (dataviz : « stat tile »). Libellé discret, valeur en grand dans la typographie de titre de la marque
- * (chiffres proportionnels : pas de `tabular` sur un grand nombre isolé), précision dans les encres de texte.
- */
+/** Indicateur chiffré : libellé, valeur en grand, précision éventuelle. */
 export function StatTile({ label, value, note, className }: { label: string; value: string; note?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-3 rounded-xl border border-line bg-surface p-6", className)}>
@@ -15,10 +12,7 @@ export function StatTile({ label, value, note, className }: { label: string; val
   );
 }
 
-/**
- * Jauge d'un ratio unique (dataviz : « meter ») : remplissage dans la teinte d'accent,
- * piste dans un ton plus clair de la même teinte ; la valeur est aussi écrite en toutes lettres.
- */
+/** Jauge d'un ratio (0 à 1). La valeur est aussi écrite en toutes lettres. */
 export function Meter({ label, value, caption }: { label: string; value: number; caption: string }) {
   const percent = Math.round(Math.min(Math.max(value, 0), 1) * 100);
   return (

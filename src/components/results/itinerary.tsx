@@ -7,7 +7,7 @@ import { dayOffset, formatDay, formatDuration, formatLocalTime, pluralize } from
 
 export const sliceLabel = (index: number, count: number) => (count === 1 ? "Aller" : index === 0 ? "Aller" : "Retour");
 
-export function stopsLabel(slice: Slice): string {
+function stopsLabel(slice: Slice): string {
   const stops = slice.segments.length - 1;
   if (stops === 0) return "Direct";
   return `${pluralize(stops, "escale")} (${slice.layovers.map((l) => l.airport).join(", ")})`;

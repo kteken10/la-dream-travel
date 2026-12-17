@@ -4,28 +4,6 @@ import type { ComponentProps, ReactNode } from "react";
 import { Eyebrow } from "@/components/brand/signature";
 import { cn } from "@/lib/cn";
 
-/* ----------------------------------------------------------------------------- Carte */
-
-export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-xl border border-line bg-surface", className)} {...props} />;
-}
-
-export function CardHeader({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-1 border-b border-line px-6 py-5", className)} {...props} />;
-}
-
-export function CardTitle({ className, ...props }: ComponentProps<"h2">) {
-  return <h2 className={cn("text-[15.5px] font-semibold tracking-[-0.005em] text-ink", className)} {...props} />;
-}
-
-export function CardDescription({ className, ...props }: ComponentProps<"p">) {
-  return <p className={cn("text-sm text-ink-2", className)} {...props} />;
-}
-
-export function CardContent({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("px-6 py-5", className)} {...props} />;
-}
-
 /* ----------------------------------------------------------------------------- Étiquette */
 
 /**
@@ -46,8 +24,6 @@ export const badgeVariants = cva(
     defaultVariants: { tone: "neutral" },
   },
 );
-
-export type Tone = NonNullable<VariantProps<typeof badgeVariants>["tone"]>;
 
 export function Badge({ className, tone, ...props }: ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
   return <span className={cn(badgeVariants({ tone }), className)} {...props} />;

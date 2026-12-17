@@ -11,7 +11,7 @@ export function priceOffer(offer: ProviderOffer, margin: MarginSettings): Priced
 }
 
 /** Clé d'un itinéraire : mêmes vols aux mêmes horaires = même offre, quel que soit le fournisseur. */
-export function itineraryKey(offer: ProviderOffer): string {
+function itineraryKey(offer: ProviderOffer): string {
   return offer.itinerary.slices
     .map((s) => s.segments.map((seg) => `${seg.flightNumber.replace(/\s/g, "")}@${seg.departingAt.slice(0, 16)}`).join(">"))
     .join("|") + `#${offer.itinerary.cabin}`;
@@ -38,7 +38,7 @@ export function mergeOffers(offers: PricedOffer[]): PricedOffer[] {
 export type SortKey = "price" | "duration" | "departure";
 
 export const totalDuration = (o: Rankable) => o.itinerary.slices.reduce((sum, s) => sum + s.durationMinutes, 0);
-export const maxStops = (o: Rankable) => Math.max(...o.itinerary.slices.map((s) => s.segments.length - 1));
+const maxStops = (o: Rankable) => Math.max(...o.itinerary.slices.map((s) => s.segments.length - 1));
 const departure = (o: Rankable) => o.itinerary.slices[0]?.departingAt ?? "";
 
 export function sortOffers<T extends Rankable>(offers: T[], key: SortKey = "price"): T[] {

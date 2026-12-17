@@ -1,5 +1,5 @@
 -- Sécurité : fonctions de rôle, politiques RLS et privilèges.
--- Principe (docs/05-securite-roles-permissions.md) :
+-- Principe (docs/02-donnees-et-securite.md) :
 --   * les utilisateurs lisent avec leur session (rôle authenticated) et la RLS filtre chaque ligne ;
 --   * aucune écriture directe : les écritures passent par le serveur ou par des fonctions SQL contrôlées ;
 --   * le rôle anon (clé publique) n'a accès à rien.

@@ -21,7 +21,7 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date de naissance requi
 export const titles = { mr: "M.", ms: "Mme", mrs: "Mme" } as const;
 export type Title = keyof typeof titles;
 
-export const passengerSchema = z.object({
+const passengerSchema = z.object({
   type: z.enum(["adult", "child", "infant"]),
   title: z.enum(["mr", "ms"], { error: "Civilité requise" }),
   givenName: name("Prénom"),
@@ -62,7 +62,7 @@ export function normalizePhone(raw: string): string {
   return s;
 }
 
-export const contactSchema = z.object({
+const contactSchema = z.object({
   email: z.email("Adresse email invalide").max(254).transform((v) => v.toLowerCase()),
   phone: z
     .string()

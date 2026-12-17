@@ -2,11 +2,7 @@ import { Plane } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/**
- * Éléments de signature de la marque, à employer avec retenue :
- * - Eyebrow : un sur-titre en capitales espacées, ciel lisible (comme « Choisissez votre place » sur le site officiel) ;
- * - FlightPath : une trajectoire en pointillés qui se termine par l'avion du logo, pour séparer deux temps d'une page.
- */
+/** Eyebrow : sur-titre en capitales. FlightPath : trajectoire en pointillés terminée par l'avion du logo. */
 export function Eyebrow({ children, className, inverse }: { children: ReactNode; className?: string; inverse?: boolean }) {
   return (
     <p
@@ -21,10 +17,7 @@ export function Eyebrow({ children, className, inverse }: { children: ReactNode;
   );
 }
 
-/**
- * Arc en pointillés : le geste du logo, repris comme trajectoire.
- * `stretch` l'étire sur la largeur disponible (trait et pointillés gardent leur épaisseur).
- */
+/** `stretch` étire l'arc sur la largeur disponible sans épaissir le trait. */
 export function FlightArc({ className, stretch }: { className?: string; stretch?: boolean }) {
   return (
     <svg

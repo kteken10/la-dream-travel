@@ -1,8 +1,7 @@
 /**
- * Matrice des permissions (docs/05-securite-roles-permissions.md, §5.2), écrite une seule fois.
- * Le serveur s'en sert pour refuser une action, l'interface pour masquer ce qui serait refusé.
- * Les règles qui dépendent de la ressource (même entreprise, pas sa propre demande, plafond)
- * sont vérifiées en plus, au plus près des données, par les fonctions SQL.
+ * Permissions par rôle (docs/02-donnees-et-securite.md). Le serveur s'en sert pour refuser une action,
+ * l'interface pour masquer ce qui serait refusé. Les règles liées à la ressource (même entreprise,
+ * pas sa propre demande, plafond) sont revérifiées par les fonctions SQL.
  */
 export type PlatformRole = "agent" | "platform_admin";
 export type OrgRole = "org_admin" | "manager" | "collaborator";
@@ -14,10 +13,8 @@ const ORG_ALL = ["collaborator", "manager", "org_admin"] as const;
 const ORG_SUPERVISORS = ["manager", "org_admin"] as const;
 const AGENCY = ["agent", "platform_admin"] as const;
 
-export const permissionMatrix = {
+const permissionMatrix = {
   "travel_request.create": ORG_ALL,
-  "travel_request.read_own": ORG_ALL,
-  "travel_request.read_org": [...ORG_SUPERVISORS, "platform_admin"],
   "travel_request.cancel_own": ORG_ALL,
   "travel_request.decide": ORG_SUPERVISORS,
   "org.pay": ORG_SUPERVISORS,
@@ -26,14 +23,12 @@ export const permissionMatrix = {
   "bookings.read_all": AGENCY,
   "payments.create_link": AGENCY,
   "payments.lab": AGENCY,
-  "payments.reconcile": AGENCY,
   "payments.refund": ["platform_admin"],
   "bookings.resolve_review": AGENCY,
   "invoices.read": AGENCY,
   "invoices.verify": AGENCY,
   "invoices.correct": ["platform_admin"],
   "pricing.update": ["platform_admin"],
-  "organizations.create": ["platform_admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof permissionMatrix;
@@ -45,8 +40,6 @@ export function can(principal: Principal, permission: Permission): boolean {
     (principal.orgRole !== null && allowed.includes(principal.orgRole))
   );
 }
-
-export const isAgencyStaff = (p: Principal) => p.platformRole !== null;
 
 export const roleLabels: Record<Role, string> = {
   platform_admin: "Administrateur plateforme",

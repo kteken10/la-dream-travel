@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { E2E_BASE_URL } from "./tests/e2e/env";
 
 /**
- * Tests de bout en bout (docs/07 §7.2) : application construite et lancée sur une base dédiée,
+ * Tests de bout en bout (docs/05-tests.md) : application construite et lancée sur une base dédiée,
  * simulateur de paiement et vols de démonstration. Ordinateur (1440 px) et mobile (390 px).
  *   npm run test:e2e
  */

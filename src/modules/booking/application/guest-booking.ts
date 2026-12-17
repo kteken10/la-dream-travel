@@ -15,10 +15,10 @@ import {
 } from "./repository";
 
 /** Un brouillon abandonné expire au bout de 2 heures (R-RES-1). */
-export const DRAFT_TTL_HOURS = 2;
+const DRAFT_TTL_HOURS = 2;
 
 /** Statuts où le client peut encore payer, donc où le prix peut encore être revérifié et accepté. */
-export const PAYABLE_STATUSES = ["draft", "pending_payment", "payment_failed"] as const;
+const PAYABLE_STATUSES = ["draft", "pending_payment", "payment_failed"] as const;
 export const isPayable = (status: string) => (PAYABLE_STATUSES as readonly string[]).includes(status);
 
 const guest = (reason?: string) => ({ type: "guest" as const, reason });

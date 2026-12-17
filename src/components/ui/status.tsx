@@ -2,11 +2,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Statuts : un pictogramme qui dit où en est le dossier, suivi d'un mot. Pas de pastille colorée.
- *
- * Le cycle normal parle la langue de la marque : un cercle qui se remplit en marine, du brouillon à la confirmation.
- * Seules les exceptions prennent une couleur : le soleil de la marque pour ce qui demande un regard humain,
- * le rouge pour l'échec. Forme + couleur + mot : un statut reste lisible sans la couleur (daltonisme, impression).
+ * Statut = pictogramme + mot. Le cycle normal est un disque qui se remplit en marine ;
+ * seules les exceptions sont colorées (jaune : à vérifier, rouge : échec). Lisible sans la couleur.
  */
 export type StatusKind =
   | "draft" // brouillon, en préparation : cercle pointillé

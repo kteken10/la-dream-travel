@@ -1,5 +1,5 @@
 /**
- * Documents comptables (docs/06) : libellés et rapprochement, sans accès aux données.
+ * Documents comptables (docs/04-facturation.md) : libellés et rapprochement, sans accès aux données.
  * Un montant d'avoir est stocké positif ; c'est son type qui le rend négatif à la lecture.
  */
 export type DocumentKind = "invoice" | "credit_note";

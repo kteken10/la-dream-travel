@@ -1,6 +1,6 @@
 -- Connexion des comptes (agence, entreprises) : sessions serveur.
 --
--- Choix (docs/05-securite-roles-permissions.md, §5.5) : les mots de passe restent dans auth.users, au format
+-- Choix (docs/02-donnees-et-securite.md) : les mots de passe restent dans auth.users, au format
 -- bcrypt de Supabase Auth ; la session est un jeton aléatoire de 256 bits dont seule l'empreinte SHA-256
 -- est stockée. Le même code fonctionne sur Supabase et sur le PostgreSQL local des tests.
 

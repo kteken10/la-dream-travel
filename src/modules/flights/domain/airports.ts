@@ -121,7 +121,7 @@ const rows: Row[] = [
   ["PUJ", "Punta Cana", "Punta Cana", "République dominicaine", 18.57, -68.36],
 ];
 
-export const airports: Airport[] = rows.map(([iata, name, city, country, lat, lon, isCity]) => ({
+const airports: Airport[] = rows.map(([iata, name, city, country, lat, lon, isCity]) => ({
   iata,
   name,
   city,

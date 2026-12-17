@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export const bookingSteps = ["Offre", "Voyageurs", "Vérification", "Paiement", "Confirmation"] as const;
+const bookingSteps = ["Offre", "Voyageurs", "Vérification", "Paiement", "Confirmation"] as const;
 
 /**
  * Progression du parcours en 5 étapes (R-RES-1) : cinq segments qui se remplissent en marine,

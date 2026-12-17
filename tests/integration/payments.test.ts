@@ -3,7 +3,7 @@ import { applyEvent, bookingStatus, createBooking, openCheckout, sql } from "../
 
 /**
  * Scénarios imposés par l'exercice 2, rejoués contre la vraie fonction SQL `app.apply_payment_event`
- * (docs/04 §4.6). Chaque test crée sa propre réservation.
+ * (docs/03-reservations-et-paiements.md). Chaque test crée sa propre réservation.
  */
 afterAll(() => sql.end());
 

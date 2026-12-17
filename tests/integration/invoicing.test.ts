@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { applyEvent, bookingStatus, createBooking, openCheckout, sql } from "../support/test-db";
 
 /**
- * Facturation (docs/06) rejouée contre les vraies fonctions SQL : numérotation sans trou sous concurrence,
+ * Facturation (docs/04-facturation.md) rejouée contre les vraies fonctions SQL : numérotation sans trou sous concurrence,
  * immutabilité, avoirs, remboursements et rapprochement. Chaque test crée ses propres réservations ;
  * les numéros sont partagés avec les autres fichiers, donc aucun test ne suppose un numéro absolu.
  */

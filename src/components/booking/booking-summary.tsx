@@ -21,7 +21,7 @@ type Props = {
   collapsible?: boolean;
 };
 
-export function passengerSummary(types: PassengerType[]): string {
+function passengerSummary(types: PassengerType[]): string {
   const count = (t: PassengerType) => types.filter((x) => x === t).length;
   return [
     count("adult") && pluralize(count("adult"), "adulte"),

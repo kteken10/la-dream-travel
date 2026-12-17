@@ -42,7 +42,7 @@ const lea = { title: "ms", givenName: "Léa", familyName: "Fontaine", bornOn: "1
 const malik = { title: "mr", givenName: "Malik", familyName: "Diallo", bornOn: "1987-11-02" } as const;
 const mathis = { title: "mr", givenName: "Mathis", familyName: "Garnier", bornOn: "1994-06-21" } as const;
 
-/** Une demande par état utile à la démonstration (docs/04 §4.3). */
+/** Une demande par état utile à la démonstration (docs/03-reservations-et-paiements.md). */
 const scenarios = (): Scenario[] => [
   {
     // À l'approbation, le prix passe de 430 € à 495 € : la demande revient à Léa (cas imposé, version entreprise).
