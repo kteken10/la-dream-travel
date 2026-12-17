@@ -4,8 +4,9 @@ import { Check, ChevronDown } from "lucide-react";
 import { cloneElement, isValidElement, useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
+// 16 px sur téléphone : en dessous, Safari sur iPhone zoome au toucher du champ et la page reste zoomée (elle glisse alors de côté).
 const controlBase =
-  "w-full rounded-md border border-line-strong/80 bg-surface text-[15px] text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3/60 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/8 disabled:cursor-not-allowed disabled:border-line disabled:bg-subtle disabled:text-ink-3 aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/10";
+  "w-full rounded-md border border-line-strong/80 bg-surface text-[16px] text-ink sm:text-[15px] transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3/60 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/8 disabled:cursor-not-allowed disabled:border-line disabled:bg-subtle disabled:text-ink-3 aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/10";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(controlBase, "h-12 px-4", className)} {...props} />;

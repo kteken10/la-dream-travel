@@ -60,7 +60,7 @@ export function PaymentLinkPanel({ reference, amountCents, existingUrl, canCreat
             readOnly
             value={url}
             onFocus={(e) => e.currentTarget.select()}
-            className="h-10 min-w-0 flex-1 truncate rounded-md border border-line bg-subtle px-3 font-mono text-[13px] text-ink-2"
+            className="h-10 min-w-0 flex-1 truncate rounded-md border border-line bg-subtle px-3 font-mono text-[16px] text-ink-2 sm:text-[13px]"
           />
           <div className="flex gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={copy} className="h-10">
