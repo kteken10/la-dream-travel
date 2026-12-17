@@ -161,6 +161,10 @@ export function ResultsView({ result }: { result: SearchResult }) {
                   {tab.label}
                 </span>
                 <span className={cn("tabular text-[15px] font-semibold sm:text-[18px]", active ? "text-ink" : "text-ink-2")}>{value}</span>
+                {/* Durée cumulée des trajets : sans cette précision, 23 h 50 surprend à côté d'un direct de 11 h 55. */}
+                {tab.key === "duration" && offer && offer.itinerary.slices.length > 1 && (
+                  <span className="-mt-0.5 text-[11.5px] text-ink-3 sm:text-[12px]">aller + retour</span>
+                )}
               </button>
             );
           })}
