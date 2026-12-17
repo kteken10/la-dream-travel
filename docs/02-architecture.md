@@ -7,7 +7,7 @@
 | Application web | **Next.js 16 (App Router), React 19, TypeScript strict** | Rendu serveur pour la recherche. Routes API pour les webhooks. Actions serveur pour les formulaires. Un seul déploiement. |
 | Interface | **Tailwind CSS 4 + composants Radix (shadcn/ui) + Lucide** | Composants accessibles (clavier, focus, ARIA), sur lesquels on pose nos propres tokens de design |
 | Validation | **Zod** | Un schéma par entrée (formulaire, paramètres d'URL, métadonnées de webhook), réutilisé côté client et côté serveur |
-| Données | **Supabase : PostgreSQL 17, Auth, RLS, Realtime** | Isolation entre entreprises garantie par la base. Transactions et contraintes SQL pour l'argent et les factures. Authentification prête à l'emploi. |
+| Données | **Supabase : PostgreSQL 17 et RLS** ; sessions gérées par l'application | Isolation entre entreprises garantie par la base. Transactions et contraintes SQL pour l'argent et les factures. Les comptes vivent dans `auth.users` (mot de passe bcrypt), mais la session est un jeton opaque de l'application, révocable en base : écart à Supabase Auth expliqué en [05 §5.5](05-securite-roles-permissions.md). |
 | Paiement | **Stripe Checkout + webhooks signés**, en mode test uniquement | Page de paiement hébergée, donc aucune donnée de carte ne passe chez nous. Notifications signées qui servent de preuve de paiement. |
 | Vols | **Duffel** (API réelle, mode test) + **fournisseur de démonstration** | Le test demande au moins une API externe. Le fournisseur de démonstration rend les scénarios reproductibles, dont le passage de 430 € à 495 €. |
 | Images | **Unsplash**, sélectionnées une fois par un script | Aucune clé ni requête à l'exécution. Crédit du photographe affiché. |
@@ -49,9 +49,7 @@ flowchart TB
   end
 
   subgraph DB[Supabase]
-    PG[(PostgreSQL<br/>RLS · contraintes · fonctions transactionnelles)]
-    AU[Auth]
-    RT[Realtime]
+    PG[(PostgreSQL<br/>RLS · contraintes · fonctions transactionnelles<br/>comptes et sessions)]
   end
 
   V & AG & EN --> UI --> SA --> Modules
@@ -59,8 +57,7 @@ flowchart TB
   M3 -->|port PaymentProvider| ST
   ST -->|webhook signé| SA
   Modules --> PG
-  SA --> AU
-  RT -->|actualisation| UI
+  SA -->|session · auth.uid() pour la RLS| PG
 ```
 
 ## 2.3 Organisation du code
