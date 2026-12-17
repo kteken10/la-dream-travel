@@ -67,7 +67,7 @@ async function BookingDetailView({ params }: Pick<Props, "params">) {
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-[28px] leading-tight tracking-[-0.025em] text-ink sm:text-[32px]">{booking.reference}</h1>
-          <BookingStatusBadge status={booking.status} />
+          <BookingStatusBadge status={booking.status} prominent />
         </div>
         <p className="text-[15px] text-ink-2">
           {booking.customerName ?? "Client non renseigné"} · {channelLabels[booking.channel]} · créée le {formatTimestamp(booking.createdAt)}

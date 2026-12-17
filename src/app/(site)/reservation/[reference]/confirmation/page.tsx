@@ -114,10 +114,10 @@ function Ticket({ label, value }: { label: string; value: string }) {
 }
 
 const toneClasses: Record<View["tone"], string> = {
-  success: "bg-success-soft text-success ring-1 ring-success/15",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
+  success: "bg-accent text-white",
+  warning: "bg-sun text-accent",
+  danger: "bg-danger text-white",
+  info: "bg-sky-soft text-sky-ink",
   neutral: "bg-subtle text-ink-2",
 };
 

@@ -31,18 +31,18 @@ function viewFor(p: PaymentReturn, cancelled: boolean): View {
   switch (p.bookingStatus) {
     case "paid":
     case "confirmed":
-      return { icon: CircleCheck, tone: "bg-success-soft text-success", title: "Paiement reçu", text: `Merci : votre paiement de ${amount} est confirmé.` };
+      return { icon: CircleCheck, tone: "bg-accent text-white", title: "Paiement reçu", text: `Merci : votre paiement de ${amount} est confirmé.` };
     case "needs_review":
       return {
         icon: CircleAlert,
-        tone: "bg-warning-soft text-warning",
+        tone: "bg-sun text-accent",
         title: "Paiement reçu, vérification en cours",
         text: "Notre agence vérifie ce paiement et revient vers vous. Aucun complément ne vous sera prélevé sans votre accord.",
       };
     case "payment_failed":
       return {
         icon: CircleX,
-        tone: "bg-danger-soft text-danger",
+        tone: "bg-danger text-white",
         title: "Le paiement a été refusé",
         text: `${p.failureReason ?? "Paiement refusé"}. Aucun montant n'a été débité.`,
         resume: p.resumeUrl ?? undefined,
@@ -62,7 +62,7 @@ function viewFor(p: PaymentReturn, cancelled: boolean): View {
       }
       return {
         icon: LoaderCircle,
-        tone: "bg-info-soft text-info",
+        tone: "bg-sky-soft text-sky-ink",
         title: "Nous attendons la confirmation de votre paiement",
         text: "La confirmation vient directement de notre prestataire de paiement. Vous pouvez fermer cette page : le paiement sera pris en compte même si vous ne revenez pas.",
         waiting: true,

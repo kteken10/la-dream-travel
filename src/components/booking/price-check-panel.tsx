@@ -253,7 +253,7 @@ function PriceDelta({ fromCents, toCents }: { fromCents: number; toCents: number
           {formatMoney(fromCents)}
         </p>
       </div>
-      <div className="flex flex-col items-center gap-1 text-warning">
+      <div className="flex flex-col items-center gap-1 text-sun-ink">
         <Icon className="size-5" aria-hidden />
         <p className="tabular text-sm font-semibold">
           {diff > 0 ? "+" : "−"}

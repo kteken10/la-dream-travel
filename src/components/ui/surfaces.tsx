@@ -26,20 +26,21 @@ export function CardContent({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("px-6 py-5", className)} {...props} />;
 }
 
-/* ----------------------------------------------------------------------------- Badge */
+/* ----------------------------------------------------------------------------- Étiquette */
 
+/**
+ * Étiquette : une information courte posée à côté d'un nom (« Le moins cher », « Vol fictif »).
+ * Ce n'est pas un statut (voir ui/status.tsx) : jamais de vert, d'orange ni de rouge ici.
+ */
 export const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] leading-none font-medium whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex items-center gap-1.5 rounded-[6px] px-2 py-[5px] text-[12px] leading-none font-semibold whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       tone: {
-        neutral: "bg-subtle text-ink-2 ring-1 ring-line ring-inset",
-        accent: "bg-accent-soft text-accent-ink",
-        sun: "bg-sun text-accent ring-1 ring-sun ring-inset",
-        success: "bg-success-soft text-success",
-        warning: "bg-warning-soft text-warning",
-        danger: "bg-danger-soft text-danger",
-        info: "bg-info-soft text-info",
+        neutral: "bg-surface text-ink-2 ring-1 ring-line ring-inset",
+        accent: "bg-accent-soft text-accent",
+        sky: "bg-sky-soft text-sky-ink",
+        sun: "bg-sun text-accent",
       },
     },
     defaultVariants: { tone: "neutral" },
@@ -54,19 +55,16 @@ export function Badge({ className, tone, ...props }: ComponentProps<"span"> & Va
 
 /* ----------------------------------------------------------------------------- Message */
 
-const alertIcons: Record<Exclude<Tone, "neutral" | "accent" | "sun">, LucideIcon> = {
-  info: Info,
-  success: CircleCheck,
-  warning: TriangleAlert,
-  danger: CircleAlert,
-};
-
+/**
+ * Message : une surface blanche, la couleur ne tient que dans la tuile de l'icône.
+ * Le ton dit la nature du message ; le titre, en encre, dit ce qu'il se passe.
+ */
 const alertTones = {
-  info: "border-info/15 bg-info-soft text-info",
-  success: "border-success/15 bg-success-soft text-success",
-  warning: "border-warning/20 bg-warning-soft text-warning",
-  danger: "border-danger/15 bg-danger-soft text-danger",
-};
+  info: { icon: Info, tile: "bg-sky-soft text-sky-ink", frame: "ring-line" },
+  success: { icon: CircleCheck, tile: "bg-accent text-white", frame: "ring-line" },
+  warning: { icon: TriangleAlert, tile: "bg-sun text-accent", frame: "ring-sun/60" },
+  danger: { icon: CircleAlert, tile: "bg-danger text-white", frame: "ring-danger/30" },
+} satisfies Record<string, { icon: LucideIcon; tile: string; frame: string }>;
 
 type AlertProps = Omit<ComponentProps<"div">, "title"> & {
   tone?: keyof typeof alertTones;
@@ -75,19 +73,27 @@ type AlertProps = Omit<ComponentProps<"div">, "title"> & {
 };
 
 export function Alert({ tone = "info", title, action, className, children, ...props }: AlertProps) {
-  const Icon = alertIcons[tone];
+  const { icon: Icon, tile, frame } = alertTones[tone];
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
-      className={cn("flex gap-3 rounded-lg border px-4 py-3.5 text-sm leading-relaxed", alertTones[tone], className)}
+      className={cn(
+        "flex flex-col gap-3 rounded-xl bg-surface p-3.5 pr-4 text-sm leading-relaxed shadow-card ring-1 sm:flex-row sm:items-center",
+        frame,
+        className,
+      )}
       {...props}
     >
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {title && <p className="font-semibold">{title}</p>}
-        {children && <div className="text-ink-2 [&_a]:font-medium [&_a]:text-ink [&_a]:underline">{children}</div>}
+      <div className="flex min-w-0 flex-1 gap-3">
+        <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", tile)}>
+          <Icon className="size-4" aria-hidden />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 self-center">
+          {title && <p className="font-semibold text-ink">{title}</p>}
+          {children && <div className="text-ink-2 [&_a]:font-medium [&_a]:text-ink [&_a]:underline">{children}</div>}
+        </div>
       </div>
-      {action && <div className="shrink-0 self-center">{action}</div>}
+      {action && <div className="shrink-0 pl-11 sm:pl-0">{action}</div>}
     </div>
   );
 }

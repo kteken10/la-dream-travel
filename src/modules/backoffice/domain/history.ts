@@ -1,27 +1,27 @@
-import { bookingStatusMeta, type BookingStatus, type StatusTone } from "@/modules/booking/domain/status";
+import { bookingStatusMeta, type BookingStatus } from "@/modules/booking/domain/status";
 import { formatMoney } from "@/shared/money";
 
 /** Statuts d'une tentative de paiement (table payments). */
-export const paymentStatusMeta: Record<string, { label: string; tone: StatusTone }> = {
-  creating: { label: "En préparation", tone: "neutral" },
-  open: { label: "Page de paiement ouverte", tone: "info" },
-  failed: { label: "Refusé", tone: "danger" },
-  processing: { label: "En cours de traitement", tone: "info" },
-  succeeded: { label: "Réussi", tone: "success" },
-  expired: { label: "Expiré", tone: "neutral" },
-  canceled: { label: "Annulé", tone: "neutral" },
-  partially_refunded: { label: "Remboursé en partie", tone: "info" },
-  refunded: { label: "Remboursé", tone: "info" },
+export const paymentStatusMeta: Record<string, { label: string }> = {
+  creating: { label: "En préparation" },
+  open: { label: "Page de paiement ouverte" },
+  failed: { label: "Refusé" },
+  processing: { label: "En cours de traitement" },
+  succeeded: { label: "Réussi" },
+  expired: { label: "Expiré" },
+  canceled: { label: "Annulé" },
+  partially_refunded: { label: "Remboursé en partie" },
+  refunded: { label: "Remboursé" },
 };
 
 /** Résultat du traitement d'une notification de paiement (table payment_events). */
-export const eventOutcomeMeta: Record<string, { label: string; tone: StatusTone; help: string }> = {
-  processed: { label: "Traitée", tone: "success", help: "La réservation a été mise à jour." },
-  orphan: { label: "Sans réservation", tone: "danger", help: "Aucune réservation ne correspond : conservée pour vérification." },
-  mismatch: { label: "Montant différent", tone: "danger", help: "Le montant ou la devise ne correspond pas : réservation à vérifier." },
-  stale: { label: "Arrivée trop tard", tone: "warning", help: "La réservation avait déjà avancé : la notification n'a rien changé." },
-  ignored: { label: "Sans effet", tone: "neutral", help: "Type de notification enregistré sans action." },
-  failed: { label: "Paiement refusé", tone: "warning", help: "Le refus de la banque a été enregistré sur la réservation." },
+export const eventOutcomeMeta: Record<string, { label: string; help: string }> = {
+  processed: { label: "Traitée", help: "La réservation a été mise à jour." },
+  orphan: { label: "Sans réservation", help: "Aucune réservation ne correspond : conservée pour vérification." },
+  mismatch: { label: "Montant différent", help: "Le montant ou la devise ne correspond pas : réservation à vérifier." },
+  stale: { label: "Arrivée trop tard", help: "La réservation avait déjà avancé : la notification n'a rien changé." },
+  ignored: { label: "Sans effet", help: "Type de notification enregistré sans action." },
+  failed: { label: "Paiement refusé", help: "Le refus de la banque a été enregistré sur la réservation." },
 };
 
 export const channelLabels: Record<"b2c" | "b2b" | "agency", string> = { b2c: "Site", b2b: "Entreprise", agency: "Agence" };

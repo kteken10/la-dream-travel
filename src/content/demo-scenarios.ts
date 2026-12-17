@@ -10,7 +10,7 @@ import { addDays } from "@/shared/format";
 export const demoScenarios = [
   {
     slug: "prix-modifie",
-    tone: "warning" as const,
+    tone: "sun" as const,
     tag: "Changement de prix",
     route: "Paris → Lisbonne",
     text: "Le vol X1 430 de 07 h 05 est affiché à 430 €. À la vérification, la compagnie le propose à 495 € : vous décidez, sans ressaisir vos informations.",
@@ -18,7 +18,7 @@ export const demoScenarios = [
   },
   {
     slug: "vol-complet",
-    tone: "danger" as const,
+    tone: "neutral" as const,
     tag: "Vol complet",
     route: "Paris → Rome",
     text: "Le vol X2 412 de 12 h 30 n'a plus de place au moment de la vérification. Le parcours le signale et propose les autres vols du trajet.",

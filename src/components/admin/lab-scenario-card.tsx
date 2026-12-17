@@ -1,10 +1,11 @@
 "use client";
 
-import { CircleCheck, CircleX, Play, RotateCcw } from "lucide-react";
+import { Play, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { runLabScenarioAction } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
+import { StatusGlyph } from "@/components/ui/status";
 import { Alert, Badge } from "@/components/ui/surfaces";
 import { cn } from "@/lib/cn";
 import type { LabRun } from "@/modules/payments";
@@ -64,12 +65,8 @@ export function LabScenarioCard({ scenario, stripe }: Props) {
       {error && <Alert tone="danger">{error}</Alert>}
       {run && !pending && (
         <div className="flex flex-col gap-3 border-t border-line pt-4" aria-live="polite">
-          <p className={cn("flex items-start gap-2 text-sm font-semibold", run.passed ? "text-success" : "text-danger")}>
-            {run.passed ? (
-              <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-            ) : (
-              <CircleX className="mt-0.5 size-4 shrink-0" aria-hidden />
-            )}
+          <p className="flex items-start gap-2 text-sm font-semibold text-ink">
+            <StatusGlyph kind={run.passed ? "done" : "failed"} className="mt-0.5" />
             {run.verdict}
           </p>
           <ol className="flex list-decimal flex-col gap-1 pl-5 text-[13px] text-ink-2 marker:text-ink-3">

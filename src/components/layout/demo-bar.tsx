@@ -84,7 +84,7 @@ export function DemoBar({ status }: { status: InstanceStatus }) {
               <dl className="grid gap-2.5 sm:grid-cols-2">
                 {status.map((s) => (
                   <div key={s.label} className="flex items-start gap-2.5 rounded-xl bg-subtle px-4 py-3">
-                    <span aria-hidden className={`mt-[7px] size-1.5 shrink-0 rounded-full ${s.live ? "bg-success" : "bg-sun"}`} />
+                    <span aria-hidden className={`mt-[7px] size-1.5 shrink-0 rounded-full ${s.live ? "bg-sky" : "bg-sun"}`} />
                     <div className="text-[13.5px]">
                       <dt className="font-semibold text-ink">{s.label}</dt>
                       <dd className="text-ink-2">{s.value}</dd>

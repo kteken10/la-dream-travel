@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Bell, CircleCheck } from "lucide-react";
+import { ArrowRight, Bell } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccessDenied } from "@/components/admin/access-denied";
@@ -7,6 +7,7 @@ import { HistoryList } from "@/components/admin/history-list";
 import { Meter, StatTile } from "@/components/admin/stat-tile";
 import { BookingStatusBadge } from "@/components/admin/status-badge";
 import { buttonVariants } from "@/components/ui/button";
+import { StatusGlyph } from "@/components/ui/status";
 import { PageHeader, Skeleton } from "@/components/ui/surfaces";
 import { requirePermission } from "@/modules/auth";
 import { bookingFilters, loadDashboard, type BookingFilter } from "@/modules/backoffice/application/queries";
@@ -149,7 +150,7 @@ async function Dashboard() {
             </div>
             {events.orphan + events.mismatch === 0 ? (
               <p className="flex items-center gap-2 text-sm text-ink-2">
-                <CircleCheck className="size-4 text-success" aria-hidden />
+                <StatusGlyph kind="done" />
                 Aucune notification en anomalie.
               </p>
             ) : (

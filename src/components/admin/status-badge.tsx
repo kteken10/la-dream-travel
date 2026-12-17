@@ -1,85 +1,73 @@
-import {
-  Ban,
-  BadgeCheck,
-  CircleAlert,
-  CircleCheck,
-  CircleDashed,
-  CircleX,
-  Clock,
-  Copy,
-  Info,
-  PencilLine,
-  TimerOff,
-  TriangleAlert,
-  Undo2,
-  type LucideIcon,
-} from "lucide-react";
-import { Badge } from "@/components/ui/surfaces";
+import { Copy } from "lucide-react";
+import { Status, StatusTag, type StatusKind } from "@/components/ui/status";
 import { eventOutcomeMeta, paymentStatusMeta } from "@/modules/backoffice/domain/history";
-import { bookingStatusMeta, type BookingStatus, type StatusTone } from "@/modules/booking/domain/status";
+import { bookingStatusMeta, type BookingStatus } from "@/modules/booking/domain/status";
 
-/** Un statut n'est jamais porté par la couleur seule : icône + libellé, toujours. */
-const bookingIcons: Record<BookingStatus, LucideIcon> = {
-  draft: PencilLine,
-  pending_payment: Clock,
-  payment_failed: CircleX,
-  paid: CircleCheck,
-  confirmed: BadgeCheck,
-  needs_review: TriangleAlert,
-  expired: TimerOff,
-  cancelled: Ban,
-  partially_refunded: Undo2,
-  refunded: Undo2,
+/**
+ * Où en est chaque objet, en pictogramme (voir ui/status.tsx) : le cycle normal se remplit en marine,
+ * le soleil signale ce qu'un humain doit regarder, le rouge l'échec.
+ */
+const bookingKinds: Record<BookingStatus, StatusKind> = {
+  draft: "draft",
+  pending_payment: "waiting",
+  payment_failed: "failed",
+  paid: "secured",
+  confirmed: "done",
+  needs_review: "attention",
+  expired: "expired",
+  cancelled: "closed",
+  partially_refunded: "returned",
+  refunded: "returned",
 };
 
-const toneIcons: Record<StatusTone, LucideIcon> = {
-  neutral: CircleDashed,
-  accent: Info,
-  success: CircleCheck,
-  warning: Clock,
-  danger: CircleAlert,
-  info: Info,
+const paymentKinds: Record<string, StatusKind> = {
+  creating: "draft",
+  open: "waiting",
+  processing: "progress",
+  succeeded: "done",
+  failed: "failed",
+  expired: "expired",
+  canceled: "closed",
+  partially_refunded: "returned",
+  refunded: "returned",
 };
 
-export function BookingStatusBadge({ status }: { status: BookingStatus }) {
-  const meta = bookingStatusMeta[status];
-  const Icon = bookingIcons[status];
-  return (
-    <Badge tone={meta.tone}>
-      <Icon aria-hidden />
-      {meta.label}
-    </Badge>
-  );
+const outcomeKinds: Record<string, StatusKind> = {
+  processed: "done",
+  orphan: "attention",
+  mismatch: "attention",
+  stale: "neutral",
+  ignored: "neutral",
+  failed: "failed",
+};
+
+export function BookingStatusBadge({ status, prominent = false }: { status: BookingStatus; prominent?: boolean }) {
+  const Component = prominent ? StatusTag : Status;
+  return <Component kind={bookingKinds[status]}>{bookingStatusMeta[status].label}</Component>;
 }
 
 export function PaymentStatusBadge({ status }: { status: string }) {
-  const meta = paymentStatusMeta[status] ?? { label: status, tone: "neutral" as const };
-  const Icon = toneIcons[meta.tone];
-  return (
-    <Badge tone={meta.tone}>
-      <Icon aria-hidden />
-      {meta.label}
-    </Badge>
-  );
+  return <Status kind={paymentKinds[status] ?? "neutral"}>{paymentStatusMeta[status]?.label ?? status}</Status>;
 }
 
 export function EventOutcomeBadge({ outcome }: { outcome: string }) {
-  const meta = eventOutcomeMeta[outcome] ?? { label: outcome, tone: "neutral" as const, help: "" };
-  const Icon = outcome === "orphan" ? CircleAlert : toneIcons[meta.tone];
+  const meta = eventOutcomeMeta[outcome];
   return (
-    <Badge tone={meta.tone} title={meta.help}>
-      <Icon aria-hidden />
-      {meta.label}
-    </Badge>
+    <Status kind={outcomeKinds[outcome] ?? "neutral"} title={meta?.help}>
+      {meta?.label ?? outcome}
+    </Status>
   );
 }
 
 export function DeliveryCountBadge({ count }: { count: number }) {
   if (count <= 1) return null;
   return (
-    <Badge tone="neutral" title="La même notification a été reçue plusieurs fois ; elle n'a été traitée qu'une fois.">
-      <Copy aria-hidden />
+    <span
+      title="La même notification a été reçue plusieurs fois ; elle n'a été traitée qu'une fois."
+      className="inline-flex items-center gap-1.5 rounded-md bg-subtle px-2 py-1 text-[12px] font-medium whitespace-nowrap text-ink-2"
+    >
+      <Copy className="size-3.5" aria-hidden />
       Reçue {count} fois
-    </Badge>
+    </span>
   );
 }
