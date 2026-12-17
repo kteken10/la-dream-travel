@@ -118,7 +118,6 @@ async function VerificationStep({ params, searchParams }: Props) {
           collapsible
           itinerary={snapshot.itinerary}
           passengerTypes={snapshot.passengerTypes}
-          isDemo={snapshot.isDemo}
           providerAmountCents={check.status === "decreased" ? null : booking.providerAmountCents}
           marginCents={check.status === "decreased" ? null : booking.marginCents}
           totalCents={totalCents}

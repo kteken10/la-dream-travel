@@ -99,7 +99,6 @@ async function OfferStep({ params }: { params: PageProps<"/reservation/offre/[of
         <BookingSummary
           itinerary={itinerary}
           passengerTypes={offer.providerPassengers.map((p) => p.type)}
-          isDemo={offer.provider === "demo"}
           providerAmountCents={offer.providerAmountCents}
           marginCents={offer.marginCents}
           totalCents={offer.totalCents}

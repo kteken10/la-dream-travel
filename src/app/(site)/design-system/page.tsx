@@ -170,12 +170,12 @@ export default function DesignSystemPage() {
             </div>
           </Specimen>
 
-          <Specimen title="Étiquettes et prix" note="Une étiquette qualifie (le moins cher, vol fictif), elle ne dit jamais un état. Le prix se lit en euros, les centimes suivent.">
+          <Specimen title="Étiquettes et prix" note="Une étiquette qualifie (le moins cher, le plus rapide), elle ne dit jamais un état. Le prix se lit en euros, les centimes suivent.">
             <div className="flex flex-wrap gap-2">
               <Badge tone="sun">Le moins cher</Badge>
               <Badge tone="sky">Le plus rapide</Badge>
               <Badge tone="accent">Sélection</Badge>
-              <Badge tone="neutral">Démo, vol fictif</Badge>
+              <Badge tone="neutral">Vol complet</Badge>
             </div>
             <div className="flex flex-wrap items-end gap-8">
               <Price cents={68_415} className="text-[34px]" />

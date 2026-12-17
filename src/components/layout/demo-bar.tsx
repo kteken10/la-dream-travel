@@ -41,7 +41,7 @@ export function DemoBar({ status }: { status: InstanceStatus }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           title="Visite guidée"
-          description="Ce site est un prototype réalisé dans le cadre d'un test technique. Les vols de démonstration sont fictifs et signalés comme tels."
+          description="Ce site est un prototype réalisé dans le cadre d'un test technique. Les deux imprévus ci-dessous sont rejoués par un fournisseur simulé, sur des vols fictifs."
           className="sm:max-w-xl"
         >
           <div className="flex flex-col gap-6 pb-3">

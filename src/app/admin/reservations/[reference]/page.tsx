@@ -20,6 +20,7 @@ import { channelLabels, eventTypeLabels, providerLabels } from "@/modules/backof
 import { isPast, type OfferSnapshot } from "@/modules/booking";
 import { passengerTypeLabels, titles } from "@/modules/booking/domain/travellers";
 import { cityName } from "@/modules/flights/domain/airports";
+import { providerNames } from "@/modules/search/domain/view";
 import { loadBookingInvoicing, type BookingInvoicing } from "@/modules/invoicing";
 import { documentCauseLabels } from "@/modules/invoicing/domain/documents";
 import { isStripeConfigured, serverEnv } from "@/shared/env";
@@ -152,7 +153,7 @@ async function BookingDetailView({ params }: Pick<Props, "params">) {
                   </span>
                 </p>
                 <p className="text-ink-2">
-                  {snapshot.itinerary.owner.name} · {booking.provider === "demo" ? "fournisseur de démonstration (vol fictif)" : "Duffel (environnement de test)"}
+                  {snapshot.itinerary.owner.name}{booking.provider ? ` · ${providerNames[booking.provider]}` : ""}
                   {booking.providerBookingReference && (
                     <>
                       {" "}

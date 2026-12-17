@@ -31,7 +31,7 @@ export function enabledProviders(): { providers: FlightProvider[]; disabled: Pro
       message: "Duffel n'est pas configuré sur cet environnement.",
     });
   }
-  providers.push(createDemoProvider({ getMargin: () => getMarginSettings() }));
+  providers.push(createDemoProvider({ getMargin: () => getMarginSettings(), alongsideRealProvider: Boolean(env.DUFFEL_ACCESS_TOKEN) }));
   return { providers, disabled };
 }
 

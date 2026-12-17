@@ -72,7 +72,6 @@ async function NewRequest({ searchParams }: Pick<Props, "searchParams">) {
         <BookingSummary
           itinerary={offer.itinerary}
           passengerTypes={offer.providerPassengers.map((p) => p.type)}
-          isDemo={offer.provider === "demo"}
           providerAmountCents={offer.providerAmountCents}
           marginCents={offer.marginCents}
           totalCents={offer.totalCents}

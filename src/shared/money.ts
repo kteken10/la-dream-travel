@@ -75,7 +75,7 @@ export function computeMargin(providerCents: Cents, passengerCount: number, sett
 
 /**
  * Inverse de computeMargin : le prix fournisseur qui donne exactement `targetTotal` avec la marge en vigueur.
- * Sert au fournisseur de démonstration (scénario 430 € → 495 €). Retourne null si aucun prix entier ne convient.
+ * Sert au fournisseur simulé (scénario 430 € → 495 €). Retourne null si aucun prix entier ne convient.
  */
 export function providerPriceForTotal(targetTotal: Cents, passengerCount: number, settings: MarginSettings): Cents | null {
   const fixed = settings.marginFixedPerPaxCents * passengerCount;

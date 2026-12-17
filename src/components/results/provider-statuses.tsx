@@ -20,7 +20,7 @@ export function ProviderStatuses({ statuses }: { statuses: ProviderStatus[] }) {
         return (
           <li key={s.provider} className="flex items-center gap-1.5" title={s.message}>
             <StatusGlyph kind={d.kind} className="size-3.5" />
-            <span className="font-medium text-ink">{s.isDemo ? "Démo (vols fictifs)" : s.label}</span>
+            <span className="font-medium text-ink">{s.isDemo ? "Fournisseur simulé" : s.label}</span>
             <span>{d.text(s)}</span>
             {s.outcome !== "disabled" && (
               <span className="tabular text-ink-3">· {(s.durationMs / 1000).toFixed(1).replace(".", ",")} s</span>

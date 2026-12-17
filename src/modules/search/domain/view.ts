@@ -19,5 +19,5 @@ export type SearchResult = { searchId: string; offers: OfferView[]; statuses: Pr
 
 export const providerNames: Record<ProviderId, string> = {
   duffel: "Duffel (environnement de test)",
-  demo: "Fournisseur de démonstration",
+  demo: "Fournisseur simulé",
 };

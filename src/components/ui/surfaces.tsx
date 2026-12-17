@@ -29,7 +29,7 @@ export function CardContent({ className, ...props }: ComponentProps<"div">) {
 /* ----------------------------------------------------------------------------- Étiquette */
 
 /**
- * Étiquette : une information courte posée à côté d'un nom (« Le moins cher », « Vol fictif »).
+ * Étiquette : une information courte posée à côté d'un nom (« Le moins cher », « Le plus rapide »).
  * Ce n'est pas un statut (voir ui/status.tsx) : jamais de vert, d'orange ni de rouge ici.
  */
 export const badgeVariants = cva(

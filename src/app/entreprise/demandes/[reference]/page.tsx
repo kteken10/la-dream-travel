@@ -143,7 +143,6 @@ async function RequestView({ params, searchParams }: Props) {
           <BookingSummary
             itinerary={snapshot.itinerary}
             passengerTypes={snapshot.passengerTypes}
-            isDemo={snapshot.isDemo}
             providerAmountCents={request.providerAmountCents}
             marginCents={request.marginCents}
             totalCents={request.totalCents}

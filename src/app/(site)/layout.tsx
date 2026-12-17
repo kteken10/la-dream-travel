@@ -9,7 +9,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
   const duffel = isDuffelConfigured();
   const stripe = isStripeConfigured();
   const status: InstanceStatus = [
-    { label: "Vols", value: duffel ? "Duffel (mode test) et démonstration" : "Fournisseur de démonstration", live: duffel },
+    { label: "Vols", value: duffel ? "Duffel (mode test), fournisseur simulé sur les scénarios" : "Fournisseur simulé", live: duffel },
     { label: "Paiements", value: stripe ? "Stripe en mode test" : "Simulateur, aucune banque contactée", live: stripe },
   ];
   return (

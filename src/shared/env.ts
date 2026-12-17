@@ -27,7 +27,7 @@ const schema = z.object({
   /** Affiche les comptes de démonstration sur la page de connexion (instance de démonstration). */
   SHOW_DEMO_ACCOUNTS: z.stringbool().default(true),
   /**
-   * Ignore les clés Stripe et Duffel éventuellement présentes : simulateur de paiement et vols de démonstration.
+   * Ignore les clés Stripe et Duffel éventuellement présentes : simulateur de paiement et fournisseur simulé sur tous les trajets.
    * Rend les tests de bout en bout reproductibles, sans service externe.
    */
   FORCE_DEMO_PROVIDERS: z.stringbool().default(false),

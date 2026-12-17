@@ -206,7 +206,6 @@ async function ConfirmationStep({ params }: Pick<Props, "params">) {
           <BookingSummary
             itinerary={snapshot.itinerary}
             passengerTypes={snapshot.passengerTypes}
-            isDemo={snapshot.isDemo}
             providerAmountCents={booking.providerAmountCents}
             marginCents={booking.marginCents}
             totalCents={booking.amountCents}

@@ -2,7 +2,6 @@ import { Luggage, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { CarrierMark } from "@/components/results/carrier-mark";
 import { baggageLabel, SliceLine, sliceLabel } from "@/components/results/itinerary";
-import { Badge } from "@/components/ui/surfaces";
 import { cityName } from "@/modules/flights/domain/airports";
 import { cabinLabels, type Itinerary, type PassengerType } from "@/modules/flights/domain/types";
 import { formatDay, pluralize } from "@/shared/format";
@@ -12,7 +11,6 @@ import { SummaryDetails } from "./summary-details";
 type Props = {
   itinerary: Itinerary;
   passengerTypes: PassengerType[];
-  isDemo: boolean;
   providerAmountCents: number | null;
   marginCents: number | null;
   totalCents: number;
@@ -35,7 +33,7 @@ export function passengerSummary(types: PassengerType[]): string {
 }
 
 /** Récapitulatif du voyage et du prix, colonne de droite du parcours (en tête sur téléphone). */
-export function BookingSummary({ itinerary, passengerTypes, isDemo, providerAmountCents, marginCents, totalCents, reference, footer, collapsible }: Props) {
+export function BookingSummary({ itinerary, passengerTypes, providerAmountCents, marginCents, totalCents, reference, footer, collapsible }: Props) {
   const first = itinerary.slices[0]!;
   const last = itinerary.slices[itinerary.slices.length - 1]!;
   const flight = (
@@ -43,7 +41,6 @@ export function BookingSummary({ itinerary, passengerTypes, isDemo, providerAmou
       <div className="flex flex-wrap items-center gap-2">
         <CarrierMark carrier={itinerary.owner} className="size-7" />
         <span className="text-sm font-medium text-ink">{itinerary.owner.name}</span>
-        {isDemo && <Badge tone="neutral">Démo, vol fictif</Badge>}
       </div>
       {itinerary.slices.map((slice, i) => (
         <SliceLine key={i} slice={slice} label={sliceLabel(i, itinerary.slices.length)} />

@@ -132,8 +132,7 @@ export function OfferCard({ offer, highlight }: Props) {
             </section>
             <section className="text-xs leading-relaxed text-ink-3">
               <p>
-                Proposé par : {providerNames[offer.provider]}
-                {offer.isDemo ? ", vol fictif" : ""}.
+                Proposé par : {providerNames[offer.provider]}.
               </p>
               {offer.alsoOfferedBy.length > 0 && (
                 <p>Également proposé, plus cher, par : {offer.alsoOfferedBy.map((p) => providerNames[p]).join(", ")}.</p>

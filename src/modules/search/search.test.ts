@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { primaryAirport } from "@/modules/flights/domain/airports";
-import { createDemoProvider, demoTotal } from "@/modules/flights/infrastructure/demo-provider";
+import { createDemoProvider, demoTotal, isScenarioRoute } from "@/modules/flights/infrastructure/demo-provider";
 import type { FlightProvider, ProviderOffer, SearchQuery } from "@/modules/flights/domain/types";
 import { searchFlights } from "./application/search-flights";
 import { filterOffers, emptyFilters, facets, mergeOffers, priceOffer, sortOffers } from "./domain/results";
@@ -27,7 +27,7 @@ function fakeProvider(id: "duffel" | "demo", impl: FlightProvider["search"]): Fl
   };
 }
 
-describe("fournisseur de démonstration", () => {
+describe("fournisseur simulé", () => {
   it("est déterministe : même recherche, mêmes offres", async () => {
     const a = await demo.search(parisLisbon, { signal: new AbortController().signal });
     const b = await demo.search(parisLisbon, { signal: new AbortController().signal });
@@ -86,6 +86,55 @@ describe("fournisseur de démonstration", () => {
       expect(o.itinerary.slices[1]!.origin).toBe("JFK");
       for (const s of o.itinerary.slices) expect(s.arrivingAt > s.departingAt || s.durationMinutes > 0).toBe(true);
     }
+  });
+});
+
+describe("fournisseur simulé à côté d'un vrai fournisseur", () => {
+  const alongside = createDemoProvider({
+    getMargin: async () => margin,
+    now: () => new Date("2026-12-16T12:00:00Z"),
+    alongsideRealProvider: true,
+  });
+  const signal = () => ({ signal: new AbortController().signal });
+  const flight = (o: ProviderOffer) => o.itinerary.slices[0]!.segments[0]!.flightNumber;
+
+  it("reconnaît les trajets des deux scénarios, et eux seuls", () => {
+    expect(isScenarioRoute({ origin: "PAR", destination: "LIS" })).toBe(true);
+    expect(isScenarioRoute({ origin: "CDG", destination: "FCO" })).toBe(true);
+    expect(isScenarioRoute({ origin: "PAR", destination: "LON" })).toBe(false);
+    expect(isScenarioRoute({ origin: "LIS", destination: "PAR" })).toBe(false);
+  });
+
+  it("répond sans offre hors des trajets des scénarios", async () => {
+    expect(await alongside.search({ ...parisLisbon, destination: "LON" }, signal())).toEqual([]);
+  });
+
+  it("garde trois vols sur Paris → Lisbonne, dont X1 430 qui passe toujours de 430 € à 495 €", async () => {
+    const offers = await alongside.search(parisLisbon, signal());
+    expect(offers).toHaveLength(3);
+    const volatile = offers.find((o) => flight(o) === "X1 430")!;
+    expect(volatile).toBeDefined();
+    expect(demoTotal(volatile, margin)).toBe(43_000);
+    const full = await demo.search(parisLisbon, signal());
+    expect(full.map((o) => o.providerOfferId)).toEqual(expect.arrayContaining(offers.map((o) => o.providerOfferId)));
+    const repriced = await alongside.reprice(volatile);
+    expect(repriced.status).toBe("available");
+  });
+
+  it("garde le vol complet X2 412 sur Paris → Rome", async () => {
+    const offers = await alongside.search({ ...parisLisbon, destination: "ROM" }, signal());
+    const soldOut = offers.find((o) => flight(o) === "X2 412")!;
+    expect(soldOut).toBeDefined();
+    expect((await alongside.reprice(soldOut)).status).toBe("unavailable");
+  });
+
+  it("reste interrogé : la recherche le compte « sans offre » à côté du vrai fournisseur", async () => {
+    const real = fakeProvider("duffel", async () => (await demo.search({ ...parisLisbon, destination: "LON" }, signal())).slice(0, 2));
+    const outcome = await searchFlights({ ...parisLisbon, destination: "LON" }, { providers: [real, alongside], margin, timeoutMs: 2_000 });
+    expect(outcome.statuses.map((st) => [st.provider, st.outcome])).toEqual([
+      ["duffel", "ok"],
+      ["demo", "empty"],
+    ]);
   });
 });
 

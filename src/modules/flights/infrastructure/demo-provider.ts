@@ -16,10 +16,12 @@ import type {
 import { passengerCount } from "../domain/types";
 
 /**
- * Fournisseur de démonstration : offres DÉTERMINISTES (même recherche, mêmes vols), clairement étiquetées « Démo ».
- * Compagnies fictives. Deux scénarios scriptés pour démontrer le parcours :
+ * Fournisseur simulé (l'« API simulée » que l'énoncé autorise) : offres DÉTERMINISTES (même recherche, mêmes vols),
+ * de compagnies fictives dont le nom le dit. Deux scénarios scriptés pour démontrer le parcours :
  *  - Paris → Lisbonne, vol X1 430 de 07:05 : 430 € affichés, 495 € à la vérification (R-PRIX-3) ;
  *  - Paris → Rome, vol X2 412 de 12:30 : complet au moment de la vérification (disponibilité).
+ * À côté d'un vrai fournisseur (Duffel), il reste interrogé à chaque recherche mais ne répond que sur ces deux trajets,
+ * avec trois vols : ailleurs, seules les vraies compagnies s'affichent (option `alongsideRealProvider`).
  */
 
 const carriers: Carrier[] = [
@@ -37,6 +39,13 @@ export const VOLATILE_FLIGHT = "X1 430";
 export const SOLD_OUT_FLIGHT = "X2 412";
 const VOLATILE_INITIAL_PER_ADULT: Cents = 43_000;
 const VOLATILE_REPRICED_PER_ADULT: Cents = 49_500;
+/** À côté d'un vrai fournisseur : le vol du scénario et deux autres vols du trajet. */
+const SCENARIO_ROUTE_OFFERS = 3;
+
+/** Trajets des scénarios scriptés : Paris → Lisbonne (prix modifié) et Paris → Rome (vol complet). */
+export function isScenarioRoute(q: Pick<SearchQuery, "origin" | "destination">): boolean {
+  return PARIS.has(q.origin) && (q.destination === "LIS" || ROME.has(q.destination));
+}
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -218,7 +227,26 @@ function generate(q: SearchQuery, margin: MarginSettings): Generated[] {
 
 export const DEMO_OFFER_VALIDITY_MS = 48 * 3600_000;
 
-export function createDemoProvider(deps: { getMargin: () => Promise<MarginSettings>; now?: () => Date }): FlightProvider {
+/**
+ * À côté d'un vrai fournisseur : rien hors des trajets des scénarios ; sur ces trajets, les offres des scénarios
+ * complétées par les premières du trajet. Les identifiants restent ceux de la génération complète.
+ */
+function alongsideReal(q: SearchQuery, list: Generated[]): Generated[] {
+  if (!isScenarioRoute(q)) return [];
+  const scripted = list.filter((g) => g.scenario);
+  const others = list.filter((g) => !g.scenario).slice(0, Math.max(0, SCENARIO_ROUTE_OFFERS - scripted.length));
+  return list.filter((g) => g.scenario || others.includes(g));
+}
+
+/**
+ * `alongsideRealProvider` : le fournisseur simulé complète un vrai fournisseur au lieu de remplir seul les résultats.
+ * La revérification et la commande retrouvent toujours une offre par son identifiant, quel que soit ce réglage.
+ */
+export function createDemoProvider(deps: {
+  getMargin: () => Promise<MarginSettings>;
+  now?: () => Date;
+  alongsideRealProvider?: boolean;
+}): FlightProvider {
   const now = deps.now ?? (() => new Date());
   const expiry = () => new Date(now().getTime() + DEMO_OFFER_VALIDITY_MS).toISOString();
 
@@ -241,12 +269,13 @@ export function createDemoProvider(deps: { getMargin: () => Promise<MarginSettin
 
   return {
     id: "demo",
-    label: "Fournisseur de démonstration",
+    label: "Fournisseur simulé",
     isDemo: true,
 
     async search(query) {
       const margin = await deps.getMargin();
-      return generate(query, margin).map((g) => ({ ...g.offer, expiresAt: expiry() }));
+      const generated = generate(query, margin);
+      return (deps.alongsideRealProvider ? alongsideReal(query, generated) : generated).map((g) => ({ ...g.offer, expiresAt: expiry() }));
     },
 
     reprice: ({ providerOfferId }) => reprice(providerOfferId),
