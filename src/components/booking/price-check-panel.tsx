@@ -30,8 +30,8 @@ type Busy = "accept" | "search" | "abandon" | "pay" | "retry" | null;
 export function PriceCheckPanel({ reference, check: initial, totalCents, gatewayLabel, paymentCancelled, previousFailure }: Props) {
   const router = useRouter();
   const [check, setCheck] = useState(initial);
-  // Montant du bouton « Payer » : mis à jour dès l'acceptation, sans attendre le rechargement de la page.
-  const [amount, setAmount] = useState(totalCents);
+  // Montant du bouton « Payer » : celui que le serveur vient de calculer (voir showCheck).
+  const amount = totalCents;
   const [dialogOpen, setDialogOpen] = useState(initial.status === "increased");
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,23 +49,27 @@ export function PriceCheckPanel({ reference, check: initial, totalCents, gateway
     });
   };
 
+  /*
+   * Règle d'affichage : le montant du bouton « Payer » et celui du récapitulatif changent dans le même rendu.
+   * Ils viennent donc tous deux du serveur (page recalculée, ce panneau remonté par sa clé) ; aucun montant
+   * n'est mis à jour localement après un `await`, car une telle mise à jour s'afficherait un rendu avant
+   * le récapitulatif. Seule exception : une hausse s'affiche dans la fenêtre de décision, sans rien changer
+   * au montant à payer tant qu'elle n'est pas acceptée.
+   */
   const showCheck = (next: PriceCheck) => {
-    setCheck(next);
-    if (next.status === "unchanged") setAmount(next.totalCents);
-    if (next.status === "decreased") setAmount(next.toCents);
-    if (next.status === "increased") setDialogOpen(true);
-    else router.refresh(); // montants à jour (baisse appliquée, nouveau prix accepté)
+    if (next.status === "increased") {
+      setCheck(next);
+      setDialogOpen(true);
+    } else {
+      router.refresh();
+    }
   };
 
-  // La page est recalculée côté serveur dans la réponse de l'action (récapitulatif compris).
+  // L'action appelle refresh() : la page revient recalculée dans la même réponse, récapitulatif compris.
   const accept = (seen: number) =>
     run("accept", async () => {
       const r = await acceptPriceAction(reference, seen);
-      if (!r.ok) return setError(r.error.message);
-      setCheck(r.data);
-      setDialogOpen(r.data.status === "increased");
-      if (r.data.status === "unchanged") setAmount(r.data.totalCents);
-      if (r.data.status === "decreased") setAmount(r.data.toCents);
+      if (!r.ok) setError(r.error.message);
     });
 
   const leave = (then: "search" | "home") =>
