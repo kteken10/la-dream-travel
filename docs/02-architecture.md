@@ -12,7 +12,7 @@
 | Vols | **Duffel** (API réelle, mode test) + **fournisseur de démonstration** | Le test demande au moins une API externe. Le fournisseur de démonstration rend les scénarios reproductibles, dont le passage de 430 € à 495 €. |
 | Images | **Unsplash**, sélectionnées une fois par un script | Aucune clé ni requête à l'exécution. Crédit du photographe affiché. |
 | Tests | **Vitest** (unitaires et intégration), **Playwright** (bout en bout, ordinateur et mobile), **MSW** (fournisseurs simulés) | Voir [07-plan-de-tests.md](07-plan-de-tests.md) |
-| Hébergement de la démo | **Vercel (Paris) + Supabase cloud (Paris) + Stripe en mode test**, domaine chez Cloudflare | URL publique pour l'évaluateur. Les webhooks Stripe arrivent sur la démo. Procédure et alternative écartée (Cloudflare Workers) : [09-deploiement.md](09-deploiement.md). |
+| Hébergement de la démo | **Vercel (Dublin) + Supabase cloud (Irlande) + Stripe en mode test**, domaine chez Cloudflare | URL publique pour l'évaluateur. Les webhooks Stripe arrivent sur la démo. Procédure et alternative écartée (Cloudflare Workers) : [09-deploiement.md](09-deploiement.md). |
 
 **Alternatives écartées :**
 - *Back-end séparé* (NestJS, Express) : un deuxième déploiement et des contrats d'API à maintenir, sans bénéfice à cette échelle. Les frontières métier sont tenues par les modules (§2.3).
