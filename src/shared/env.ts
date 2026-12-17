@@ -26,7 +26,16 @@ const schema = z.object({
   PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(8000),
   /** Affiche les comptes de démonstration sur la page de connexion (instance de démonstration). */
   SHOW_DEMO_ACCOUNTS: z.stringbool().default(true),
-});
+  /**
+   * Ignore les clés Stripe et Duffel éventuellement présentes : simulateur de paiement et vols de démonstration.
+   * Rend les tests de bout en bout reproductibles, sans service externe.
+   */
+  FORCE_DEMO_PROVIDERS: z.stringbool().default(false),
+}).transform((env) =>
+  env.FORCE_DEMO_PROVIDERS
+    ? { ...env, STRIPE_SECRET_KEY: undefined, STRIPE_WEBHOOK_SECRET: undefined, DUFFEL_ACCESS_TOKEN: undefined }
+    : env,
+);
 
 export type ServerEnv = z.infer<typeof schema>;
 
@@ -34,13 +43,18 @@ let cached: ServerEnv | undefined;
 
 export function serverEnv(): ServerEnv {
   if (cached) return cached;
-  const parsed = schema.safeParse(process.env);
+  cached = parseServerEnv(process.env);
+  return cached;
+}
+
+/** Valide un jeu de variables (exporté pour les tests). */
+export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
+  const parsed = schema.safeParse(source);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join(".")} : ${i.message}`).join("\n");
     throw new Error(`Configuration invalide :\n${issues}`);
   }
-  cached = parsed.data;
-  return cached;
+  return parsed.data;
 }
 
 /** Vrai si Stripe est configuré (sinon le paiement affiche un message clair au lieu d'échouer). */
