@@ -9,6 +9,7 @@ import { Alert, Container, PageHeader } from "@/components/ui/surfaces";
 import type { SearchQuery } from "@/modules/flights/domain/types";
 import { runSearch } from "@/modules/search";
 import { parseSearchParams, searchQueryToParams, toSearchQuery } from "@/modules/search/domain/query";
+import { destinationImage } from "@/content/images";
 import { todayIso } from "@/shared/format";
 
 export const metadata: Metadata = { title: "Résultats de recherche" };
@@ -44,7 +45,7 @@ async function FlightsContent({ searchParams }: { searchParams: PageProps<"/vols
   const query = toSearchQuery(parsed.data);
   return (
     <>
-      <SearchSummary query={query} today={today} />
+      <SearchSummary query={query} today={today} image={destinationImage(query.destination)} />
       <Container className="py-6 sm:py-8">
         {/* La clé relance l'attente (squelette) à chaque nouvelle recherche. */}
         <Suspense key={searchQueryToParams(query).toString()} fallback={<ResultsSkeleton />}>
@@ -84,7 +85,7 @@ function firstIssuePerField(issues: { path: PropertyKey[]; message: string }[]):
 function FlightsPageFallback() {
   return (
     <>
-      <div className="h-[170px] border-b border-line bg-surface sm:h-[175px]" aria-hidden />
+      <div className="h-[228px] bg-accent sm:h-[244px]" aria-hidden />
       <Container className="py-6 sm:py-8">
         <ResultsSkeleton />
       </Container>
