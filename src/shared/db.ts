@@ -3,24 +3,17 @@ import postgres from "postgres";
 import { serverEnv } from "./env";
 
 /**
- * Accès à PostgreSQL (Supabase en ligne, PostgreSQL local en test).
- *
  * Deux façons d'ouvrir une transaction :
- *  - withSystem : traitements de confiance du serveur (webhooks, parcours invité, facturation),
- *    exécutés avec le rôle propriétaire ; l'acteur est déclaré pour l'historique.
- *  - withUser : lectures et écritures au nom d'un utilisateur connecté, sous le rôle `authenticated` :
- *    la RLS s'applique exactement comme pour un appel direct à Supabase.
+ *  - withSystem : traitements de confiance du serveur (webhooks, parcours invité, facturation), rôle propriétaire ;
+ *  - withUser : au nom d'un utilisateur connecté, sous le rôle `authenticated`, donc soumis à la RLS.
  */
 export type Sql = postgres.Sql;
 export type Tx = postgres.TransactionSql;
 
 /**
- * Délai d'inactivité, en secondes, au-delà duquel une connexion n'est plus réutilisée.
- *
- * Sur Vercel, l'instance est gelée entre deux requêtes : les minuteurs de postgres.js s'arrêtent, et le pooler
- * ou le réseau peut fermer une connexion inactive sans que le client le sache. Au réveil, réutiliser cette
- * connexion bloquerait la requête (guide Supabase « CONNECT_TIMEOUT or hanging queries in Serverless Functions »).
- * `idle_timeout` ne suffit donc pas : après une pause plus longue, mesurée à l'horloge, db() ouvre un nouveau pool.
+ * Sur Vercel, l'instance est gelée entre deux requêtes et le pooler peut fermer une connexion inactive sans que
+ * le client le sache. Après 20 s d'inactivité, db() ouvre donc un nouveau pool. La durée se mesure avec
+ * performance.now() : Next.js refuse Date.now() pendant le prérendu d'une page.
  */
 const IDLE_SECONDS = 20;
 
@@ -31,12 +24,10 @@ function connect(): Sql {
     max: 5,
     idle_timeout: IDLE_SECONDS,
     connect_timeout: 10,
-    // Pooler de Supabase en mode transaction (port 6543) : pas de requêtes préparées, et une seule requête à la fois
-    // par connexion, car Supavisor peut ne jamais répondre à des requêtes envoyées à la suite (doc. postgres.js, « Supavisor »).
+    // Pooler Supabase en mode transaction : pas de requêtes préparées, une requête à la fois par connexion.
     prepare: false,
     max_pipeline: 1,
-    // Filet de sécurité : une requête sans réponse (connexion morte, pooler muet) échoue au lieu de bloquer la page,
-    // et la connexion est remplacée. Le temps d'un appel externe entre deux requêtes d'une transaction n'est pas compté.
+    // Une requête sans réponse échoue au lieu de bloquer la page.
     query_timeout: 15,
     onnotice: () => {},
     transform: { undefined: null },
@@ -44,12 +35,12 @@ function connect(): Sql {
 }
 
 function touch() {
-  globalForDb.__sqlUsedAt = Date.now();
+  globalForDb.__sqlUsedAt = performance.now();
 }
 
 export function db(): Sql {
   const current = globalForDb.__sql;
-  if (current && Date.now() - (globalForDb.__sqlUsedAt ?? 0) > IDLE_SECONDS * 1000) {
+  if (current && performance.now() - (globalForDb.__sqlUsedAt ?? 0) > IDLE_SECONDS * 1000) {
     // L'ancien pool termine ses transactions en cours, puis se ferme ; les nouvelles requêtes vont au nouveau.
     globalForDb.__sql = undefined;
     current.end({ timeout: 30 }).catch(() => {});

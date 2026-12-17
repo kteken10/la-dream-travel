@@ -8,7 +8,7 @@ const { db } = await import("./db");
 describe("pool de connexions après une période d'inactivité", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  const at = (ms: number) => vi.spyOn(Date, "now").mockReturnValue(ms);
+  const at = (ms: number) => vi.spyOn(performance, "now").mockReturnValue(ms);
 
   it("réutilise le pool tant que les appels se suivent", () => {
     at(1_000_000);
