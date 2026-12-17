@@ -22,7 +22,7 @@ Le gain, tout héberger chez le même fournisseur, ne justifiait pas ces risques
 
 | Variable | Obligatoire | Valeur en ligne |
 |---|:-:|---|
-| `DATABASE_URL` | oui | Supabase > *Connect* > **Transaction pooler** (port 6543) : adapté aux fonctions serverless, et l'application désactive déjà les requêtes préparées (`prepare: false`). |
+| `DATABASE_URL` | oui | Supabase > *Connect* > **Transaction pooler** (port 6543) : adapté aux fonctions serverless. L'application s'y adapte dans `src/shared/db.ts` : pas de requêtes préparées, une requête à la fois par connexion, délai maximal par requête, et nouveau pool après 20 s d'inactivité (voir §9.5). |
 | `GUEST_ACCESS_SECRET` | oui | 32 caractères aléatoires au moins (signature des accès invités). |
 | `APP_URL` | oui | `https://travel.dissangkevin.work` (liens de retour de paiement). |
 | `SHOW_DEMO_ACCOUNTS` | non | `true` : la page de connexion propose les comptes de démonstration. |
@@ -72,5 +72,6 @@ Durcissement possible : l'application n'utilise pas l'API de données de Supabas
 ## 9.5 Après la mise en ligne
 
 - **Remettre la démo à zéro** : le script `npm run db:seed` est idempotent ; il recrée ce qui manque sans dupliquer. Pour repartir de zéro, recréer la base puis relancer les étapes 3 et 4.
+- **Connexions à la base sur Vercel** : lors de la recette finale, environ une page connectée sur cinquante est restée bloquée plus de 30 s avant de répondre normalement au second essai. Deux causes sont documentées : l'instance Vercel gelée entre deux requêtes, qui garde des connexions que le pooler a fermées entre-temps (guide Supabase « CONNECT_TIMEOUT or hanging queries in Serverless Functions »), et Supavisor en mode transaction, qui peut ne pas répondre à des requêtes envoyées à la suite sur une même connexion (documentation de postgres.js). `src/shared/db.ts` traite les deux : un nouveau pool après 20 s d'inactivité, une seule requête à la fois par connexion, et `query_timeout` (15 s) qui fait échouer une requête restée sans réponse et remplace sa connexion.
 - **Limitation des connexions** : le compteur est en mémoire de chaque instance Vercel. Il protège contre les essais en rafale sur une instance, pas contre une attaque répartie ; en production, il passerait dans une table PostgreSQL ou dans Redis (voir [05-securite-roles-permissions.md](05-securite-roles-permissions.md), §5.5).
 - **Offres de démonstration** : les demandes B2B de démonstration s'appuient sur des offres conservées 30 jours, pour rester décidables pendant l'évaluation. Au-delà, relancer `npm run db:seed` sur une base neuve.
