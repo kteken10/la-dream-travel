@@ -16,19 +16,23 @@ if (!key) {
 }
 
 /**
- * Direction photographique « Horizon » : lumière d'heure dorée, ciels pastel, compositions aérées.
- * Chaque photo est choisie à la main (identifiant Unsplash) pour que la série reste homogène.
+ * Direction photographique de la charte L.A Dream Travel : lumière franche, eaux turquoise, ciels bleus,
+ * comme le site officiel. Chaque photo est choisie à la main (identifiant Unsplash) pour que la série reste homogène.
+ * Le texte alternatif décrit ce qui se voit ; le lieu indiqué par Unsplash est affiché pour vérification.
  */
 const wanted: { id: string; photoId: string; alt: string }[] = [
-  { id: "hero", photoId: "rf6ywHVkrlY", alt: "Aile d'avion au-dessus des nuages, dans la lumière du soleil couchant" },
+  { id: "hero", photoId: "lT9rqfG7lcQ", alt: "Île étroite couverte de cocotiers, bordée d'un lagon turquoise, vue du ciel" },
   { id: "signin", photoId: "1dCiPJpAWEE", alt: "Hublot d'avion ouvert sur des nuages roses au coucher du soleil" },
-  { id: "LIS", photoId: "SXmFaVKxAwk", alt: "Tramway de Lisbonne dans la lumière dorée du soir" },
+  { id: "CPT", photoId: "JE56S222Rw0", alt: "La montagne de la Table dans les nuages, fleurs jaunes au premier plan" },
+  { id: "ZNZ", photoId: "6J3gBcvfbfo", alt: "Boutre à voile blanche posé sur une plage de sable blanc, mer turquoise" },
+  { id: "MPM", photoId: "aexdWGJu7Gs", alt: "Cocotier penché au-dessus d'une plage de sable blanc et d'une barque" },
+  { id: "LIS", photoId: "_tvHkvtlG9c", alt: "Toits de tuiles rouges de l'Alfama, à Lisbonne, sous un ciel rose" },
   { id: "JFK", photoId: "o0pifdpvJ_o", alt: "Manhattan et l'Empire State Building dans une brume dorée" },
   { id: "RAK", photoId: "aKuceSAAcGU", alt: "Le minaret de la Koutoubia et ses palmiers, à Marrakech" },
   { id: "HND", photoId: "2wPZx8dTUSo", alt: "Le mont Fuji au-dessus des toits de Tokyo" },
   { id: "FCO", photoId: "p60WKVWDXf0", alt: "Les dômes de Rome au coucher du soleil" },
   { id: "YUL", photoId: "ZORLGtVqtQg", alt: "Le dôme du marché Bonsecours, dans le Vieux-Montréal, au crépuscule" },
-  { id: "KEF", photoId: "zxqebZAJH1U", alt: "Route le long d'un fjord islandais sous un ciel rose" },
+  { id: "KEF", photoId: "zxqebZAJH1U", alt: "Route au pied du Vestrahorn, en Islande, sous un ciel rose" },
   { id: "LAX", photoId: "oWpKOgwssTI", alt: "Palmiers de Los Angeles dans la lumière dorée du soir" },
 ];
 
@@ -41,6 +45,7 @@ type Photo = {
   urls: { raw: string };
   links: { html: string; download_location: string };
   user: { name: string; links: { html: string } };
+  location?: { name: string | null; city: string | null; country: string | null };
 };
 
 async function api<T>(url: string): Promise<T> {
@@ -79,7 +84,8 @@ for (const w of wanted) {
     authorUrl: `${photo.user.links.html}?${utm}`,
     photoUrl: `${photo.links.html}?${utm}`,
   };
-  console.log(`  ${w.id} : photo de ${photo.user.name}`);
+  const place = [photo.location?.name, photo.location?.city, photo.location?.country].filter(Boolean).join(", ");
+  console.log(`  ${w.id} : photo de ${photo.user.name} · lieu indiqué : ${place || "non renseigné"}`);
   save(); // enregistrement au fil de l'eau : une erreur (quota de 50 requêtes par heure) ne fait rien perdre
 }
 for (const id of Object.keys(out)) if (!wanted.some((w) => w.id === id)) delete out[id];
