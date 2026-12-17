@@ -15,7 +15,7 @@ export function NotFoundPanel({ backHref, backLabel }: { backHref: string; backL
       <div className="flex max-w-md flex-col gap-2">
         <h1 className="font-display text-display-sm text-ink sm:text-display-md">Page introuvable</h1>
         <p className="text-[15px] leading-relaxed text-ink-2">
-          Cette page n&apos;existe pas, ou elle n&apos;est pas accessible avec votre compte. Vérifiez l&apos;adresse, ou repartez de l&apos;accueil.
+          Cette page n&apos;existe pas, ou elle n&apos;est pas accessible avec votre compte. Vérifiez l&apos;adresse, ou repartez du lien ci-dessous.
         </p>
       </div>
       <Link href={backHref} className={buttonVariants({ size: "md" })}>
