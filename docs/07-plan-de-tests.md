@@ -32,20 +32,32 @@ Les tests d'intégration ne touchent **jamais** le projet Supabase de la démo.
 
 ## 7.3 Paiements dans les tests de bout en bout
 
-Stripe recommande de ne pas automatiser sa page de paiement hébergée. Le test de bout en bout procède donc ainsi :
+Les tests de bout en bout tournent **sans service externe**, pour être reproductibles :
 
-1. Il vérifie la redirection vers Stripe et le montant de la session créée, en mode test.
-2. Il simule ensuite le retour de Stripe en envoyant à `/api/webhooks/stripe` une notification **signée avec le secret du webhook**. C'est exactement le chemin de production.
-3. Il contrôle la page de confirmation et le back-office.
+- l'application est construite puis lancée avec `FORCE_DEMO_PROVIDERS=true` : simulateur de paiement et vols de démonstration, même si des clés Stripe ou Duffel sont présentes sur le poste ;
+- la base `travel_e2e` est recréée à chaque exécution (migrations et données de démonstration) ; le serveur de test refuse de recréer toute autre base ;
+- le simulateur suit le même chemin que Stripe : tentative de paiement ouverte au montant accepté, puis notification appliquée par la même fonction SQL `app.apply_payment_event`.
 
-Le passage réel par la page Stripe se vérifie à la main, avec la carte `4242 4242 4242 4242`, sur la démo en ligne. La procédure figure dans le README.
+La route Stripe elle-même est couverte par `tests/integration/stripe-webhook.test.ts`, avec le SDK Stripe et un secret de test : notification non signée, signée avec un autre secret ou modifiée après signature refusée (400, rien n'est enregistré) ; notification valide appliquée une seule fois, billet déclenché une seule fois.
 
-## 7.4 Commandes prévues
+Stripe recommande de ne pas automatiser sa page de paiement hébergée. Le passage réel par Stripe (carte `4242 4242 4242 4242`) se vérifie à la main sur la démo en ligne, et le laboratoire de paiement du back-office rejoue les 6 scénarios avec de vrais objets Stripe en mode test, dès que les clés sont configurées.
+
+### Parcours couverts
+
+| Fichier | Parcours | Écrans |
+|---|---|---|
+| `tests/e2e/reservation.spec.ts` | Résultats triés par prix ; offre à 430 € ; contrôle des champs voyageur ; prix annoncé à 495 € à la vérification, aucun paiement possible avant acceptation, saisies conservées, bouton et base à 495 € ; paiement accepté et confirmation ; réservation retrouvée par référence et email, refusée avec un autre email | Ordinateur et mobile |
+| `tests/e2e/reservation.spec.ts` | Vol complet à la vérification, retour aux résultats avec saisies conservées, paiement refusé puis réessayé | Ordinateur |
+| `tests/e2e/agence.spec.ts` | Back-office refusé sans connexion ; total = encaissé + reste à encaisser − trop-perçu, et total du tableau par statut identique ; remboursement partiel avec avoir `AV-` | Ordinateur |
+| `tests/e2e/entreprise.spec.ts` | Approbation par le manager ; approbation impossible au-delà du plafond ; une autre entreprise ne voit ni la demande ni le back-office | Ordinateur |
+
+## 7.4 Commandes
 
 ```bash
 npm run test            # unitaires
 npm run test:integration  # PostgreSQL local requis (voir README)
-npm run test:e2e        # Playwright, ordinateur et mobile
+npm run test:e2e        # Playwright, ordinateur et mobile : build, base travel_e2e, serveur sur le port 3200
+E2E_SKIP_BUILD=1 npm run test:e2e   # réutilise le dernier build
 npm run verify          # types + lint + unitaires + intégration (avant chaque commit)
 ```
 
