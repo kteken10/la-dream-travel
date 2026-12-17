@@ -21,7 +21,6 @@ export default function NotificationsPage({ searchParams }: Props) {
   return (
     <>
       <PageHeader
-        eyebrow="Agence"
         title="Notifications de paiement"
         description="Chaque notification reçue du prestataire de paiement, une seule fois en base même si elle arrive plusieurs fois. Celles sans réservation ou au montant inattendu sont conservées pour vérification."
       />

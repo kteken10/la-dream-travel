@@ -28,7 +28,7 @@ type Props = PageProps<"/admin/reservations">;
 export default function BookingsPage({ searchParams }: Props) {
   return (
     <>
-      <PageHeader eyebrow="Agence" title="Réservations" description="Toutes les réservations : site, entreprises et agence. Les brouillons n'apparaissent pas." />
+      <PageHeader title="Réservations" description="Toutes les réservations : site, entreprises et agence. Les brouillons n'apparaissent pas." />
       <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
         <Bookings searchParams={searchParams} />
       </Suspense>

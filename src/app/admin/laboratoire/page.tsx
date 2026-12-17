@@ -13,7 +13,6 @@ export default function LabPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Agence"
         title="Laboratoire de paiement"
         description="Les six scénarios de l'exercice 2, rejoués sur des réservations créées pour l'occasion. Chaque résultat est vérifié en base."
       />

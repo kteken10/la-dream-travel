@@ -31,7 +31,7 @@ async function FlightsContent({ searchParams }: { searchParams: PageProps<"/vols
   if (!parsed.success) {
     return (
       <Container className="flex flex-col gap-6 py-10">
-        <PageHeader eyebrow="Recherche" title="Précisez votre recherche" />
+        <PageHeader title="Précisez votre recherche" />
         <Alert tone="warning" title="Certains critères manquent ou ne sont pas valides">
           {firstIssuePerField(parsed.error.issues).join(" · ")}
         </Alert>

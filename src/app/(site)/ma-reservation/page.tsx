@@ -9,7 +9,6 @@ export default function LookupPage({ searchParams }: PageProps<"/ma-reservation"
   return (
     <Container className="max-w-lg py-10 sm:py-14">
       <PageHeader
-        eyebrow="Voyageur invité"
         title="Retrouver ma réservation"
         description="Saisissez la référence reçue à la fin de votre réservation et l'email utilisé. L'accès reste ouvert 24 heures sur cet appareil."
         className="mb-6"

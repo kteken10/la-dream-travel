@@ -3,38 +3,54 @@ import { cn } from "@/lib/cn";
 
 export const bookingSteps = ["Offre", "Voyageurs", "Vérification", "Paiement", "Confirmation"] as const;
 
-/** Progression du parcours en 5 étapes (R-RES-1). Sur téléphone : « Étape 2 sur 5 » et une barre. */
+/**
+ * Progression du parcours en 5 étapes (R-RES-1) : cinq segments qui se remplissent en marine,
+ * l'étape en cours passe du marine au ciel. Sur ordinateur, chaque segment porte son nom ;
+ * sur téléphone, une seule ligne dit « Étape 2 sur 5 · Voyageurs ».
+ */
 export function BookingSteps({ current }: { current: 1 | 2 | 3 | 4 | 5 }) {
   return (
-    <nav aria-label="Étapes de la réservation" className="mb-6 sm:mb-8">
-      <p className="mb-2 text-sm text-ink-2 sm:hidden">
-        Étape {current} sur {bookingSteps.length} · <span className="font-semibold text-ink">{bookingSteps[current - 1]}</span>
-      </p>
-      <div className="h-1 overflow-hidden rounded-full bg-muted sm:hidden" aria-hidden>
-        <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(current / bookingSteps.length) * 100}%` }} />
-      </div>
-      <ol className="hidden items-center sm:flex">
+    <nav aria-label="Étapes de la réservation" className="mb-7 sm:mb-10">
+      <ol className="grid grid-cols-5 gap-1.5 sm:gap-3">
         {bookingSteps.map((label, i) => {
           const n = i + 1;
           const state = n < current ? "done" : n === current ? "current" : "todo";
           return (
-            <li key={label} className="flex flex-1 items-center gap-2.5 last:flex-none" aria-current={state === "current" ? "step" : undefined}>
+            <li key={label} className="flex flex-col gap-2.5" aria-current={state === "current" ? "step" : undefined}>
+              <span
+                aria-hidden
+                className={cn(
+                  "h-1 rounded-full",
+                  state === "done" && "bg-accent",
+                  state === "current" && "bg-[linear-gradient(90deg,var(--color-accent)_0%,var(--color-sky)_100%)]",
+                  state === "todo" && "bg-muted",
+                )}
+              />
               <span
                 className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                  state === "done" && "bg-accent text-ink-inverse",
-                  state === "current" && "bg-accent-soft text-accent-ink ring-2 ring-accent",
-                  state === "todo" && "bg-surface text-ink-3 ring-1 ring-line-strong",
+                  "hidden items-center gap-1.5 text-[13.5px] whitespace-nowrap sm:flex",
+                  state === "done" && "font-medium text-ink-2",
+                  state === "current" && "font-semibold text-ink",
+                  state === "todo" && "text-ink-3",
                 )}
               >
-                {state === "done" ? <Check className="size-3.5" aria-label="terminée" /> : n}
+                {state === "done" ? (
+                  <Check className="size-3.5 text-sky-ink" strokeWidth={2.75} aria-hidden />
+                ) : (
+                  <span className="tabular text-[12px] font-semibold text-ink-3" aria-hidden>
+                    {n}
+                  </span>
+                )}
+                {label}
+                {state === "done" && <span className="sr-only"> (terminée)</span>}
               </span>
-              <span className={cn("text-sm whitespace-nowrap", state === "todo" ? "text-ink-3" : "font-medium text-ink")}>{label}</span>
-              {n < bookingSteps.length && <span aria-hidden className={cn("mx-2 h-px flex-1", n < current ? "bg-accent" : "bg-line-strong")} />}
             </li>
           );
         })}
       </ol>
+      <p className="mt-2.5 text-[13.5px] text-ink-2 sm:hidden">
+        Étape {current} sur {bookingSteps.length} · <span className="font-semibold text-ink">{bookingSteps[current - 1]}</span>
+      </p>
     </nav>
   );
 }

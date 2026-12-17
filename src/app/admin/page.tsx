@@ -21,7 +21,6 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Agence"
         title="Tableau de bord"
         description="Encaissements et réservations, mis à jour à chaque notification de paiement."
         actions={

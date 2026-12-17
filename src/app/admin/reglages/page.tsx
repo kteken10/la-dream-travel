@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Réglages" };
 export default function SettingsPage() {
   return (
     <>
-      <PageHeader eyebrow="Agence" title="Réglages" description="Marge commerciale appliquée aux tarifs des fournisseurs." />
+      <PageHeader title="Réglages" description="Marge commerciale appliquée aux tarifs des fournisseurs." />
       <Suspense fallback={<Skeleton className="h-80 rounded-xl" />}>
         <Settings />
       </Suspense>
