@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Clock } from "lucide-react";
 import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,6 +12,7 @@ import { StepSkeleton } from "@/components/booking/step-skeleton";
 import { conditionLabel, SliceTimeline, sliceLabel } from "@/components/results/itinerary";
 import { buttonVariants } from "@/components/ui/button";
 import { Alert, Container } from "@/components/ui/surfaces";
+import { currentUser } from "@/modules/auth";
 import { findOffer, isOfferId, isPast } from "@/modules/booking";
 import { searchQueryToParams } from "@/modules/search/domain/query";
 import { db } from "@/shared/db";
@@ -38,6 +39,9 @@ async function OfferStep({ params }: { params: PageProps<"/reservation/offre/[of
   const expired = isPast(offer.expiresAt);
   const searchHref = `/vols?${searchQueryToParams(offer.query)}`;
   const { itinerary } = offer;
+  // Un membre d'entreprise connecté demande l'approbation de son manager au lieu de payer lui-même.
+  const member = (await currentUser())?.org ?? null;
+  const singleTraveller = offer.providerPassengers.length === 1;
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
@@ -104,6 +108,25 @@ async function OfferStep({ params }: { params: PageProps<"/reservation/offre/[of
               <Link href={searchHref} className={buttonVariants({ size: "lg", className: "w-full" })}>
                 Relancer la recherche
               </Link>
+            ) : member ? (
+              <div className="flex flex-col gap-3">
+                {singleTraveller ? (
+                  <Link href={`/entreprise/demandes/nouvelle?offre=${offer.id}`} className={buttonVariants({ size: "lg", className: "w-full" })}>
+                    <Building2 aria-hidden />
+                    Demander l&apos;approbation
+                  </Link>
+                ) : (
+                  <p className="text-[13px] leading-relaxed text-ink-2">
+                    Une demande de voyage concerne un seul voyageur : relancez la recherche pour 1 adulte.
+                  </p>
+                )}
+                <p className="text-[12.5px] leading-relaxed text-ink-3">
+                  Voyage professionnel pour {member.name} : votre manager l&apos;approuve, puis l&apos;entreprise règle la réservation.
+                </p>
+                <ActionButton action={startBookingAction.bind(null, offer.id)} variant="ghost" size="sm" className="w-full">
+                  Réserver à titre personnel
+                </ActionButton>
+              </div>
             ) : (
               <ActionButton action={startBookingAction.bind(null, offer.id)} className="w-full">
                 Continuer

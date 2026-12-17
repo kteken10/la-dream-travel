@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, FlaskConical, LayoutDashboard, Menu, ReceiptText, Settings, Ticket, type LucideIcon } from "lucide-react";
+import { Bell, FlaskConical, LayoutDashboard, Menu, PlaneTakeoff, ReceiptText, Settings, Ticket, Users, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
@@ -8,18 +8,41 @@ import { Logo } from "@/components/brand/logo";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
 
-type Item = { href: string; label: string; icon: LucideIcon; exact?: boolean };
+type Item = { href: string; label: string; icon: LucideIcon; exact?: boolean; roles?: readonly string[] };
+type Space = "admin" | "entreprise";
 
-const items: Item[] = [
-  { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
-  { href: "/admin/reservations", label: "Réservations", icon: Ticket },
-  { href: "/admin/factures", label: "Factures et avoirs", icon: ReceiptText },
-  { href: "/admin/notifications", label: "Notifications de paiement", icon: Bell },
-  { href: "/admin/laboratoire", label: "Laboratoire de paiement", icon: FlaskConical },
-  { href: "/admin/reglages", label: "Réglages", icon: Settings },
-];
+const SUPERVISORS = ["manager", "org_admin"] as const;
 
-function NavLinks({ pathname, onNavigate }: { pathname: string | null; onNavigate?: () => void }) {
+/** Les deux espaces connectés partagent le même cadre ; seules leurs entrées changent. */
+const spaces: Record<Space, { label: string; home: string; items: Item[] }> = {
+  admin: {
+    label: "Back-office",
+    home: "/admin",
+    items: [
+      { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
+      { href: "/admin/reservations", label: "Réservations", icon: Ticket },
+      { href: "/admin/factures", label: "Factures et avoirs", icon: ReceiptText },
+      { href: "/admin/notifications", label: "Notifications de paiement", icon: Bell },
+      { href: "/admin/laboratoire", label: "Laboratoire de paiement", icon: FlaskConical },
+      { href: "/admin/reglages", label: "Réglages", icon: Settings },
+    ],
+  },
+  entreprise: {
+    label: "Espace entreprise",
+    home: "/entreprise",
+    items: [
+      { href: "/entreprise", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
+      { href: "/entreprise/demandes", label: "Demandes de voyage", icon: PlaneTakeoff },
+      { href: "/entreprise/reservations", label: "Réservations et dépenses", icon: Wallet, roles: SUPERVISORS },
+      { href: "/entreprise/membres", label: "Membres", icon: Users, roles: ["org_admin"] },
+    ],
+  },
+};
+
+const visibleItems = (space: Space, role?: string | null) =>
+  spaces[space].items.filter((i) => !i.roles || (role != null && i.roles.includes(role)));
+
+function NavLinks({ items, pathname, onNavigate }: { items: Item[]; pathname: string | null; onNavigate?: () => void }) {
   return (
     <ul className="flex flex-col gap-0.5">
       {items.map(({ href, label, icon: Icon, exact }) => {
@@ -47,42 +70,47 @@ function NavLinks({ pathname, onNavigate }: { pathname: string | null; onNavigat
   );
 }
 
-function CurrentNavLinks(props: { onNavigate?: () => void }) {
+function CurrentNavLinks(props: { items: Item[]; onNavigate?: () => void }) {
   return <NavLinks pathname={usePathname()} {...props} />;
 }
 
+type NavProps = { space?: Space; role?: string | null };
+
 /** Navigation latérale (ordinateur). Le lien actif dépend de l'URL : rendu dans un Suspense. */
-export function AdminSidebarNav() {
+export function AdminSidebarNav({ space = "admin", role }: NavProps) {
+  const items = visibleItems(space, role);
   return (
-    <nav aria-label="Back-office" className="px-4 py-3">
-      <Suspense fallback={<NavLinks pathname={null} />}>
-        <CurrentNavLinks />
+    <nav aria-label={spaces[space].label} className="px-4 py-3">
+      <Suspense fallback={<NavLinks items={items} pathname={null} />}>
+        <CurrentNavLinks items={items} />
       </Suspense>
     </nav>
   );
 }
 
 /** Barre supérieure (téléphone et tablette) : la navigation s'ouvre dans une feuille. */
-export function AdminMobileBar({ account }: { account: ReactNode }) {
+export function AdminMobileBar({ account, space = "admin", role, subtitle }: NavProps & { account: ReactNode; subtitle?: string }) {
   const [open, setOpen] = useState(false);
+  const { label, home } = spaces[space];
+  const items = visibleItems(space, role);
   return (
     <div className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-white/85 px-5 backdrop-blur-xl lg:hidden print:hidden">
-      <Link href="/admin" aria-label="Tableau de bord">
+      <Link href={home} aria-label="Tableau de bord">
         <Logo />
       </Link>
       <button
         type="button"
         onClick={() => setOpen(true)}
         className="grid size-10 place-items-center rounded-full text-ink-2 hover:bg-subtle hover:text-ink"
-        aria-label="Ouvrir le menu du back-office"
+        aria-label={`Ouvrir le menu : ${label.toLowerCase()}`}
       >
         <Menu className="size-5" aria-hidden />
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title="Back-office" description="Agence L.A Dream Travel">
-          <nav aria-label="Back-office">
-            <Suspense fallback={<NavLinks pathname={null} />}>
-              <CurrentNavLinks onNavigate={() => setOpen(false)} />
+        <DialogContent title={label} description={subtitle ?? "Agence L.A Dream Travel"}>
+          <nav aria-label={label}>
+            <Suspense fallback={<NavLinks items={items} pathname={null} />}>
+              <CurrentNavLinks items={items} onNavigate={() => setOpen(false)} />
             </Suspense>
           </nav>
           <div className="mt-4 border-t border-line pt-4">{account}</div>
