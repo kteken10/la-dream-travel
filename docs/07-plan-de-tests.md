@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Unitaire | Vitest | Règles pures : marge, arrondis, fusion et tri des offres, filtres, machine à états, permissions, schémas Zod, conversion des notifications | Node, sans réseau ni base |
 | Intégration | Vitest + `pg` | Fonctions SQL, RLS, concurrence, idempotence, déclencheurs d'immutabilité, adaptateurs Duffel et Stripe (réponses simulées avec MSW) | PostgreSQL 17 local, recréé à chaque exécution. Une couche de compatibilité reproduit les rôles et `auth.uid()` de Supabase. |
-| Bout en bout | Playwright | Parcours réels dans le navigateur, sur ordinateur (1440 px) et sur mobile (390 px) | Application locale, fournisseur de démonstration, notifications Stripe signées par le test |
+| Bout en bout | Playwright | Parcours réels dans le navigateur, sur ordinateur (1440 px) et sur mobile (390 px) | Application locale, fournisseur simulé, notifications Stripe signées par le test |
 
 Les tests d'intégration ne touchent **jamais** le projet Supabase de la démo.
 
@@ -34,7 +34,7 @@ Les tests d'intégration ne touchent **jamais** le projet Supabase de la démo.
 
 Les tests de bout en bout tournent **sans service externe**, pour être reproductibles :
 
-- l'application est construite puis lancée avec `FORCE_DEMO_PROVIDERS=true` : simulateur de paiement et vols de démonstration, même si des clés Stripe ou Duffel sont présentes sur le poste ;
+- l'application est construite puis lancée avec `FORCE_DEMO_PROVIDERS=true` : simulateur de paiement et fournisseur simulé sur tous les trajets, même si des clés Stripe ou Duffel sont présentes sur le poste ;
 - la base `travel_e2e` est recréée à chaque exécution (migrations et données de démonstration) ; le serveur de test refuse de recréer toute autre base ;
 - le simulateur suit le même chemin que Stripe : tentative de paiement ouverte au montant accepté, puis notification appliquée par la même fonction SQL `app.apply_payment_event`.
 

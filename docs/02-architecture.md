@@ -9,7 +9,7 @@
 | Validation | **Zod** | Un schéma par entrée (formulaire, paramètres d'URL, métadonnées de webhook), réutilisé côté client et côté serveur |
 | Données | **Supabase : PostgreSQL 17 et RLS** ; sessions gérées par l'application | Isolation entre entreprises garantie par la base. Transactions et contraintes SQL pour l'argent et les factures. Les comptes vivent dans `auth.users` (mot de passe bcrypt), mais la session est un jeton opaque de l'application, révocable en base : écart à Supabase Auth expliqué en [05 §5.5](05-securite-roles-permissions.md). |
 | Paiement | **Stripe Checkout + webhooks signés**, en mode test uniquement | Page de paiement hébergée, donc aucune donnée de carte ne passe chez nous. Notifications signées qui servent de preuve de paiement. |
-| Vols | **Duffel** (API réelle, mode test) + **fournisseur de démonstration** | Le test demande au moins une API externe. Le fournisseur de démonstration rend les scénarios reproductibles, dont le passage de 430 € à 495 €. |
+| Vols | **Duffel** (API réelle, mode test) + **fournisseur simulé** | Le test demande au moins une API externe. Le fournisseur simulé rend les scénarios reproductibles, dont le passage de 430 € à 495 €. À côté de Duffel, il ne propose des vols que sur Paris → Lisbonne et Paris → Rome. |
 | Images | **Unsplash**, sélectionnées une fois par un script | Aucune clé ni requête à l'exécution. Crédit du photographe affiché. |
 | Tests | **Vitest** (unitaires et intégration), **Playwright** (bout en bout, ordinateur et mobile), **MSW** (fournisseurs simulés) | Voir [07-plan-de-tests.md](07-plan-de-tests.md) |
 | Hébergement de la démo | **Vercel (Dublin) + Supabase cloud (Irlande) + Stripe en mode test**, domaine chez Cloudflare | URL publique pour l'évaluateur. Les webhooks Stripe arrivent sur la démo. Procédure et alternative écartée (Cloudflare Workers) : [09-deploiement.md](09-deploiement.md). |
@@ -101,7 +101,7 @@ Les dépendances vont toujours vers le domaine. Une page n'appelle jamais direct
 interface FlightProvider {
   readonly id: ProviderId;               // 'duffel' | 'demo'
   readonly label: string;                // affiché à l'utilisateur
-  readonly isDemo: boolean;              // ajoute la mention « Démo »
+  readonly isDemo: boolean;              // fournisseur simulé, nommé comme tel
   search(query: SearchQuery, opts: { signal: AbortSignal }): Promise<ProviderOffer[]>;
   reprice(offerRef: ProviderOfferRef): Promise<RepriceResult>;   // disponible, prix, expiré
   createOrder(input: OrderInput): Promise<OrderResult>;          // émission (en test)
@@ -189,7 +189,7 @@ Chaque objet garde aussi la référence qu'il porte chez le prestataire (`provid
 
 | Risque | Mesure |
 |---|---|
-| Duffel indisponible ou sans résultat sur certaines routes | Le fournisseur de démonstration assure le parcours. L'état de chaque fournisseur est affiché. |
+| Duffel indisponible ou sans résultat sur certaines routes | Sans jeton Duffel, le fournisseur simulé répond sur tous les trajets. L'état de chaque fournisseur est affiché. |
 | Une offre Duffel expire pendant le parcours | Vérification avant le paiement. En cas d'expiration, message explicite et retour aux résultats avec les saisies conservées. |
 | Une notification Stripe est perdue | Rattrapage depuis la fiche de la réservation, en interrogeant directement Stripe. Les séances expirées sont traitées. |
 | Délai de livraison court | Livraison par lots. Chaque lot est utilisable avant que le suivant commence. Ce qui n'est pas terminé est listé dans le README. |

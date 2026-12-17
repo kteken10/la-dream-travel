@@ -51,7 +51,7 @@ Les pastilles teintées (vert « Payée », orange « En attente », rouge, bleu
 | Élément | Rôle | Forme |
 |---|---|---|
 | **Statut** (`ui/status.tsx`) | Où en est un dossier | Un pictogramme de 16 px suivi d'un mot, dans l'encre du texte. Le cycle normal remplit un cercle en marine : brouillon (pointillés), en attente (un quart, ciel), payée (trois quarts, marine), confirmée (disque plein, coche). Le **soleil** de la marque signale ce qu'un humain doit regarder (« À vérifier », notification sans réservation) ; le **rouge** est réservé à l'échec. Annulée, expirée, remboursée restent grises, avec leur propre forme (barre, aiguilles, flèche de retour). Sur une fiche, le même statut se pose sur une étiquette blanche cerclée. |
-| **Étiquette** (`Badge`) | Qualifier un élément | Coin de 6 px, quatre tons seulement : soleil (« Le moins cher »), ciel (« Le plus rapide »), marine pâle (sélection), blanc cerclé (« Démo, vol fictif »). Jamais de vert, d'orange ni de rouge : une étiquette n'est pas un état. |
+| **Étiquette** (`Badge`) | Qualifier un élément | Coin de 6 px, quatre tons seulement : soleil (« Le moins cher »), ciel (« Le plus rapide »), marine pâle (sélection), blanc cerclé (« Vol complet », dans la visite guidée). Jamais de vert, d'orange ni de rouge : une étiquette n'est pas un état. |
 | **Message** (`Alert`) | Dire ce qui se passe et quoi faire | Surface blanche, filet ; la couleur tient dans la tuile de l'icône (marine pour une réussite, soleil pour un avertissement, rouge pour une erreur, ciel pour une information). Le titre est en encre. |
 
 Les états du parcours client (confirmation, retour de paiement) suivent la même règle : une réussite est marine, pas verte.

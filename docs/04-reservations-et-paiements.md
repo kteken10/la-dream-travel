@@ -112,7 +112,7 @@ sequenceDiagram
 - Un montant que le client n'a pas accepté **ne peut pas être prélevé**, car la session Stripe est créée avec `amount_cents`, et cette valeur ne change que par un choix explicite du client.
 - Le contrôle est refait juste avant de créer la session. Si le prix bouge entre l'étape 3 et l'étape 4, la même fenêtre réapparaît.
 - Si le prix change **après** le paiement, au moment d'émettre le billet, la règle R-PRIX-4 s'applique : la réservation passe « à vérifier » et elle est remboursée intégralement. Le client n'est jamais débité d'un complément.
-- **Démonstration** : le fournisseur de démonstration propose sur Paris → Lisbonne un vol « tarif volatil ».
+- **Démonstration** : le fournisseur simulé propose sur Paris → Lisbonne un vol « tarif volatil ».
   - Il affiche 430 €, marge comprise, puis 495 € à la vérification.
   - Son prix fournisseur est recalculé à partir de la marge en vigueur, si bien que ces deux montants restent exacts même quand l'administrateur modifie la marge.
 

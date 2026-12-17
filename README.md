@@ -7,7 +7,7 @@ Plateforme de réservation de vols réalisée pour le test technique « Dévelop
 
 **Démo en ligne : https://travel.dissangkevin.work**
 
-> Aucun paiement réel n'est possible : Stripe ne fonctionne qu'en mode test, et les clés live sont refusées au démarrage. Sur la démo en ligne, **Stripe (mode test) et Duffel (mode test) sont branchés** : les vols viennent de l'API Duffel et du fournisseur de démonstration, et le paiement se fait sur la page Stripe. Carte de test acceptée : `4242 4242 4242 4242`, carte refusée (fonds insuffisants) : `4000 0000 0000 9995`, avec une date future et un CVC quelconques. Sans clé, en local par exemple, un bandeau l'indique, et ce sont le simulateur de paiement et les vols de démonstration qui répondent.
+> Aucun paiement réel n'est possible : Stripe ne fonctionne qu'en mode test, et les clés live sont refusées au démarrage. Sur la démo en ligne, **Stripe (mode test) et Duffel (mode test) sont branchés** : les vols viennent de l'API Duffel, et le paiement se fait sur la page Stripe. Un fournisseur simulé, interrogé à chaque recherche, ne propose des vols que sur Paris → Lisbonne et Paris → Rome, les trajets des deux cas imposés. Carte de test acceptée : `4242 4242 4242 4242`, carte refusée (fonds insuffisants) : `4000 0000 0000 9995`, avec une date future et un CVC quelconques. Sans clé, en local par exemple, un bandeau l'indique, et ce sont le simulateur de paiement et le fournisseur simulé, sur tous les trajets, qui répondent.
 
 ![Accueil](docs/captures/01-accueil.png)
 
@@ -15,7 +15,7 @@ Plateforme de réservation de vols réalisée pour le test technique « Dévelop
 
 | | Livré | Où le voir |
 |---|---|---|
-| **Exercice 1** : recherche et réservation | Deux fournisseurs derrière le même port : Duffel (API réelle, mode test) et un fournisseur de démonstration. Délai maximal par fournisseur et résultats partiels. Offres fusionnées et triées par prix croissant, filtres. Marge configurable (pourcentage et montant fixe par passager). Réservation sans compte en 5 étapes : Offre, Voyageurs, Vérification, Paiement, Confirmation. | `/vols`, puis *Réglages* dans l'espace agence pour la marge |
+| **Exercice 1** : recherche et réservation | Deux fournisseurs derrière le même port : Duffel (API réelle, mode test) et un fournisseur simulé, l'« API simulée » que l'énoncé autorise. Délai maximal par fournisseur et résultats partiels. Offres fusionnées et triées par prix croissant, filtres. Marge configurable (pourcentage et montant fixe par passager). Réservation sans compte en 5 étapes : Offre, Voyageurs, Vérification, Paiement, Confirmation. | `/vols`, puis *Réglages* dans l'espace agence pour la marge |
 | **Cas imposé** : 430 € → 495 € | Le prix est revérifié auprès de la compagnie. Le client est prévenu (ancien prix, nouveau prix, écart) et ses saisies sont conservées. Il accepte ou choisit un autre vol. Il ne peut jamais payer un montant qu'il n'a pas accepté : la session de paiement est créée au montant accepté, et l'acceptation est historisée. | Vol **X1 430** Paris → Lisbonne |
 | **Exercice 2** : réservations et paiement | RES-001, RES-002 et RES-003 en attente au départ. Statuts mis à jour par les notifications Stripe signées, traitées dans une seule transaction SQL. Doublons écartés, montant contrôlé, statut qui ne recule jamais. Historique de chaque opération. Tableau de bord avec trois indicateurs (total, encaissé, reste à encaisser), tableau des statuts, journal des notifications. | Espace agence `/admin` |
 | **Les 6 scénarios imposés** | Paiement réussi, échoué, notification reçue plusieurs fois, montant différent, réservation inexistante, navigateur fermé avant la confirmation. Rejoués depuis l'interface par le *Laboratoire de paiement* et couverts par les tests d'intégration. | `/admin/laboratoire` |
@@ -38,9 +38,9 @@ Mot de passe commun : **`LaDream-Demo-2026`**. La page de connexion les propose 
 
 ## Parcours conseillé (5 minutes)
 
-1. **Un vol réel.** Cherchez Paris → Lisbonne : les offres Duffel (mode test) et celles de démonstration sont fusionnées et triées par prix. Choisissez un vol Duffel, payez sur la page Stripe avec la carte `4242 4242 4242 4242` : le billet est émis chez Duffel (commande de test) et la confirmation affiche le code de réservation de la compagnie.
-2. **Le cas imposé.** Même recherche. Les vols de démonstration sont plus chers que les vols Duffel : ouvrez *Filtres* > *Compagnies* > **Azur Démo**, puis choisissez le vol **X1 430** à 430 €. À la vérification, la compagnie annonce 495 € : acceptez, payez 495 € sur la page Stripe, puis retrouvez la réservation dans *Ma réservation*.
-3. **Un vol complet.** Paris → Rome, filtre *Compagnies* > **Brise Démo**, vol **X2 412** : il est complet à la vérification. Choisissez un autre vol sans ressaisir les voyageurs. Sur la page Stripe, la carte `4000 0000 0000 9995` est refusée (la réservation passe « Paiement échoué ») ; réessayez avec `4242 4242 4242 4242`.
+1. **Un vol réel.** Cherchez Paris → Lisbonne : les offres Duffel (mode test) et trois vols simulés sont fusionnés et triés par prix. Sur un autre trajet, Paris → Londres par exemple, seules les compagnies Duffel s'affichent : la ligne *Fournisseurs* montre que le fournisseur simulé a été interrogé, sans offre. Choisissez un vol Duffel, payez sur la page Stripe avec la carte `4242 4242 4242 4242` : le billet est émis chez Duffel (commande de test) et la confirmation affiche le code de réservation de la compagnie.
+2. **Le cas imposé.** Bandeau du haut > *Scénarios de démo* > *Changement de prix* : les résultats Paris → Lisbonne s'ouvrent filtrés sur le vol **X1 430** à 430 € (*Tout effacer* rend les autres vols). À la vérification, la compagnie annonce 495 € : acceptez, payez 495 € sur la page Stripe, puis retrouvez la réservation dans *Ma réservation*.
+3. **Un vol complet.** *Scénarios de démo* > *Vol complet* : le vol **X2 412**, Paris → Rome, est complet à la vérification. Choisissez un autre vol sans ressaisir les voyageurs. Sur la page Stripe, la carte `4000 0000 0000 9995` est refusée (la réservation passe « Paiement échoué ») ; réessayez avec `4242 4242 4242 4242`.
 4. **L'espace agence** (`admin@ladream.example`). Les indicateurs s'équilibrent (total = encaissé + reste à encaisser − trop-perçu). Le *Laboratoire de paiement* rejoue les 6 scénarios. Un remboursement partiel émet un avoir.
 5. **L'espace entreprise** (`manager@horizon.example`). Approuvez DV-0002. DV-0003 dépasse le plafond du manager : seul l'administrateur de l'entreprise peut décider. Connectez-vous ensuite en `admin@nordlys.example` et ouvrez `/entreprise/demandes/DV-0002` : la page est introuvable.
 
@@ -72,7 +72,7 @@ npm run db:seed -- --local         # RES-001 à RES-003, comptes et entreprises 
 npm run dev                        # http://localhost:3000
 ```
 
-Sans clé, l'application tourne entièrement avec le simulateur de paiement et les vols de démonstration. Pour brancher les vrais services, en mode test :
+Sans clé, l'application tourne entièrement avec le simulateur de paiement et le fournisseur simulé. Pour brancher les vrais services, en mode test :
 - **Stripe** : renseigner `STRIPE_SECRET_KEY` (`sk_test_…`), puis lancer `stripe listen --forward-to localhost:3000/api/webhooks/stripe` et copier le secret `whsec_…` affiché dans `STRIPE_WEBHOOK_SECRET`.
 - **Duffel** : renseigner `DUFFEL_ACCESS_TOKEN` (`duffel_test_…`).
 
@@ -82,7 +82,7 @@ Toutes les variables sont décrites dans [.env.example](.env.example). La mise e
 
 | Commande | Contenu | Résultat |
 |---|---|---|
-| `npm run test` | Unitaires : marge et arrondis, fusion et tri des offres, machines à états, permissions, schémas, équilibre du tableau de bord (environ 300 cas générés), configuration | 440 réussis |
+| `npm run test` | Unitaires : marge et arrondis, fusion et tri des offres, machines à états, permissions, schémas, équilibre du tableau de bord (environ 300 cas générés), configuration | 445 réussis |
 | `npm run test:integration` | Sur un vrai PostgreSQL recréé à chaque exécution : les 6 scénarios de paiement, concurrence, signature Stripe, numérotation des factures (20 émissions simultanées numérotées de 1 à 20), immutabilité, avoirs, isolation B2B | 65 réussis |
 | `npm run test:e2e` | Playwright, sur un build de production et une base `travel_e2e` dédiée : parcours invité 430 → 495 € (ordinateur et mobile), vol complet puis paiement refusé et réessayé, espace agence, espace entreprise | 9 réussis |
 | `npm run verify` | Types, lint, tests unitaires et d'intégration | |
@@ -95,13 +95,13 @@ Le détail se trouve dans le [plan de tests](docs/07-plan-de-tests.md).
 flowchart LR
   C[Navigateur<br/>invité · agence · entreprise] --> N[Next.js 16<br/>pages · actions serveur · route webhook]
   N --> M[Modules métier<br/>search · booking · payments · invoicing · b2b · access]
-  M -->|port FlightProvider| F[(Duffel test<br/>Fournisseur démo)]
+  M -->|port FlightProvider| F[(Duffel test<br/>Fournisseur simulé)]
   M -->|port PaymentGateway| S[(Stripe test<br/>Simulateur)]
   S -->|notification signée| N
   M --> P[(PostgreSQL · Supabase<br/>RLS · fonctions transactionnelles · factures immuables)]
 ```
 
-- **Un seul déploiement Next.js**, organisé en modules métier (`src/modules/*`) : domaine pur, cas d'usage, adaptateurs. Les fournisseurs de vols et de paiement sont des ports ; Duffel, la démonstration, Stripe et le simulateur en sont des adaptateurs interchangeables.
+- **Un seul déploiement Next.js**, organisé en modules métier (`src/modules/*`) : domaine pur, cas d'usage, adaptateurs. Les fournisseurs de vols et de paiement sont des ports ; Duffel, le fournisseur simulé, Stripe et le simulateur de paiement en sont des adaptateurs interchangeables.
 - **Les garanties critiques vivent dans PostgreSQL**, pas dans le code de l'interface :
   - application d'une notification de paiement en une transaction (doublon, écart de montant, ordre d'arrivée) ;
   - numérotation et immutabilité des factures ;
@@ -136,6 +136,7 @@ Le détail est dans [docs/05](docs/05-securite-roles-permissions.md).
 ## Non terminé et limites connues
 
 - **Stripe et Duffel en mode test uniquement** : aucun billet ni paiement réel. Les deux ont été exercés de bout en bout sur la démo en ligne (voir [docs/09 §9.4](docs/09-deploiement.md)). La page de paiement Stripe est hébergée par Stripe ; sur téléphone, elle suit la mise en page de Stripe.
+- **Fournisseur simulé limité à deux trajets** : à côté de Duffel, il ne propose des vols que sur Paris → Lisbonne et Paris → Rome, où vivent les cas imposés. Ailleurs, il est interrogé mais répond sans offre : la comparaison entre deux fournisseurs ne se voit donc que sur ces trajets. Ses compagnies (Azur Démo, Brise Démo, Lumen Démo) sont fictives et nommées comme telles.
 - **Invitations de membres B2B** : non réalisées. La conception prévue est décrite dans [docs/05](docs/05-securite-roles-permissions.md).
 - **Code HTTP des pages introuvables** : dans les espaces connectés, elles répondent 200 au lieu de 404, à cause du rendu en streaming de Next.js. Le contenu affiché ne révèle rien et la page n'est pas indexée.
 - **Statut des voyages de démonstration** : les voyages d'entreprise déjà payés restent « Payée » et non « Confirmée », car le script de démonstration n'émet pas de billet.

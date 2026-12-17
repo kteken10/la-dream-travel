@@ -7,7 +7,7 @@ Ce document fixe ce que fait la plateforme, pour qui et selon quelles règles. L
 | Exigence du test | Réponse de la plateforme | Référence |
 |---|---|---|
 | **Ex. 1** : recherche par départ, destination, dates, voyageurs, aller simple ou aller-retour | Formulaire avec suggestions d'aéroports, voyageurs par type (adulte, enfant, bébé) et classe de voyage | US-01 |
-| **Ex. 1** : au moins deux fournisseurs, dont une API externe | Duffel (vraie API, en mode test) et un fournisseur de démonstration, chacun étiqueté | R-FOURN |
+| **Ex. 1** : au moins deux fournisseurs, dont une API externe | Duffel (vraie API, en mode test) et un fournisseur simulé, interrogés à chaque recherche ; à côté de Duffel, le fournisseur simulé ne répond que sur les trajets des cas imposés | R-FOURN |
 | **Ex. 1** : comparaison, tarifs croissants, marge configurable | Offres fusionnées et dédoublonnées, triées par prix total. La marge se règle depuis le back-office. | US-03, R-PRIX-1 |
 | **Ex. 1** : compagnies, horaires, durées, escales | Carte de résultat et fiche détaillée du vol | US-04 |
 | **Ex. 1** : erreurs et délais de réponse des fournisseurs | Délai maximal par fournisseur. Des résultats partiels s'affichent, avec l'état de chaque fournisseur. | R-FOURN-1 |
