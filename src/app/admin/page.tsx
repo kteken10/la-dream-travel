@@ -11,6 +11,7 @@ import { StatusGlyph } from "@/components/ui/status";
 import { PageHeader, Skeleton } from "@/components/ui/surfaces";
 import { requirePermission } from "@/modules/auth";
 import { bookingFilters, loadDashboard, type BookingFilter } from "@/modules/backoffice/application/queries";
+import type { StatusBreakdown } from "@/modules/backoffice/domain/collections";
 import type { BookingStatus } from "@/modules/booking/domain/status";
 import { pluralize } from "@/shared/format";
 import { formatMoney } from "@/shared/money";
@@ -104,41 +105,7 @@ async function Dashboard() {
             </section>
           )}
 
-          <section className="rounded-xl border border-line bg-surface">
-            <h2 className="border-b border-line px-5 py-4 font-semibold text-ink">Réservations par statut</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <caption className="sr-only">Nombre et montant des réservations par statut, hors brouillons</caption>
-                <thead>
-                  <tr className="bg-subtle/70 text-left text-[10.5px] tracking-[0.14em] text-ink-3 uppercase">
-                    <th scope="col" className="py-2.5 pr-2 pl-4 font-medium sm:px-5">
-                      Statut
-                    </th>
-                    <th scope="col" className="px-2 py-2.5 text-right font-medium sm:px-5">
-                      <span className="sm:hidden">Nb</span>
-                      <span className="hidden sm:inline">Réservations</span>
-                    </th>
-                    <th scope="col" className="py-2.5 pr-4 pl-2 text-right font-medium sm:px-5">
-                      Montant
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {byStatus.map((row) => (
-                    <tr key={row.status} className="hover:bg-subtle/60">
-                      <td className="py-3 pr-2 pl-4 sm:px-5">
-                        <Link href={`/admin/reservations?filtre=${filterOf(row.status)}`} className="rounded-full">
-                          <BookingStatusBadge status={row.status} />
-                        </Link>
-                      </td>
-                      <td className="tabular px-2 py-3 text-right text-ink sm:px-5">{row.count}</td>
-                      <td className="tabular py-3 pr-4 pl-2 text-right whitespace-nowrap text-ink sm:px-5">{formatMoney(row.amountCents)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <StatusTable rows={byStatus} total={c.totalCents} count={c.bookingCount} />
 
           <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
             <div className="flex items-center justify-between gap-3">
@@ -198,3 +165,76 @@ function DashboardSkeleton() {
     </div>
   );
 }
+
+/**
+ * Réservations par statut, sur les mêmes définitions que les indicateurs : les lignes du périmètre
+ * totalisent exactement « Montant total des réservations ». Annulées et expirées à part : aucune vente.
+ */
+function StatusTable({ rows, total, count }: { rows: StatusBreakdown[]; total: number; count: number }) {
+  const inScope = rows.filter((r) => r.inScope);
+  const outOfScope = rows.filter((r) => !r.inScope);
+  const cell = "tabular py-3 text-right";
+  const line = (row: StatusBreakdown, muted = false) => (
+    <tr key={row.status} className="hover:bg-subtle/60">
+      <td className="py-3 pr-2 pl-4 sm:px-5">
+        <Link href={`/admin/reservations?filtre=${filterOf(row.status)}`} className={muted ? "rounded-full opacity-75" : "rounded-full"}>
+          <BookingStatusBadge status={row.status} />
+        </Link>
+      </td>
+      <td className={`${cell} px-2 sm:px-5 ${muted ? "text-ink-3" : "text-ink"}`}>{row.count}</td>
+      <td className={`${cell} pr-4 pl-2 sm:px-5 ${muted ? "text-ink-3" : "text-ink"}`}>
+        <span className="whitespace-nowrap">{formatMoney(row.amountCents)}</span>
+        {row.inScope && row.refundedCents > 0 && (
+          <span className="block text-xs leading-snug text-ink-3">
+            <span className="whitespace-nowrap">{formatMoney(row.refundedCents)}</span> remboursés
+          </span>
+        )}
+      </td>
+    </tr>
+  );
+  return (
+    <section className="rounded-xl border border-line bg-surface">
+      <h2 className="border-b border-line px-5 py-4 font-semibold text-ink">Réservations par statut</h2>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <caption className="sr-only">Nombre et montant des réservations par statut, hors brouillons ; le total est celui des indicateurs</caption>
+          <thead>
+            <tr className="bg-subtle/70 text-left text-[10.5px] tracking-[0.14em] text-ink-3 uppercase">
+              <th scope="col" className="py-2.5 pr-2 pl-4 font-medium sm:px-5">
+                Statut
+              </th>
+              <th scope="col" className="px-2 py-2.5 text-right font-medium sm:px-5">
+                <span className="sm:hidden">Nb</span>
+                <span className="hidden sm:inline">Réservations</span>
+              </th>
+              <th scope="col" className="py-2.5 pr-4 pl-2 text-right font-medium sm:px-5">
+                Montant
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">{inScope.map((r) => line(r))}</tbody>
+          <tbody>
+            <tr className="border-t border-line-strong bg-subtle/50 font-semibold text-ink">
+              <th scope="row" className="py-3 pr-2 pl-4 text-left sm:px-5">
+                Total
+              </th>
+              <td className={`${cell} px-2 sm:px-5`}>{count}</td>
+              <td className={`${cell} pr-4 pl-2 whitespace-nowrap sm:px-5`}>{formatMoney(total)}</td>
+            </tr>
+          </tbody>
+          {outOfScope.length > 0 && (
+            <tbody className="divide-y divide-line border-t border-line">
+              <tr>
+                <th scope="rowgroup" colSpan={3} className="px-4 pt-4 pb-1 text-left text-[12.5px] font-medium text-ink-3 sm:px-5">
+                  Sans vente, hors indicateurs
+                </th>
+              </tr>
+              {outOfScope.map((r) => line(r, true))}
+            </tbody>
+          )}
+        </table>
+      </div>
+    </section>
+  );
+}
+

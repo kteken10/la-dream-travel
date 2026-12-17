@@ -3,7 +3,7 @@ import type { CurrentUser } from "@/modules/auth";
 import type { BookingStatus } from "@/modules/booking/domain/status";
 import { cityName } from "@/modules/flights/domain/airports";
 import { withUser, type Tx } from "@/shared/db";
-import { summarizeCollections, type CollectionRow, type CollectionSummary } from "../domain/collections";
+import { breakdownByStatus, summarizeCollections, type CollectionRow, type CollectionSummary, type StatusBreakdown } from "../domain/collections";
 
 /**
  * Lectures du back-office. Toutes passent par `withUser` : la RLS de la base vérifie, en plus du serveur,
@@ -42,7 +42,7 @@ export type ActivityItem = {
 
 export type DashboardData = {
   collections: CollectionSummary;
-  byStatus: { status: BookingStatus; count: number; amountCents: number }[];
+  byStatus: StatusBreakdown[];
   review: { reference: string; customerName: string | null; reason: string | null; amountCents: number; updatedAt: Date }[];
   events: { orphan: number; mismatch: number; duplicates: number };
   activity: ActivityItem[];
@@ -58,10 +58,6 @@ export async function loadDashboard(user: CurrentUser): Promise<DashboardData> {
         from public.bookings b
         left join public.payments p on p.booking_id = b.id
        group by b.id`;
-    const byStatus = await tx<DashboardData["byStatus"]>`
-      select status, count(*)::int as count, sum(amount_cents)::float8 as "amountCents"
-        from public.bookings where status <> 'draft'
-       group by status order by count(*) desc`;
     const review = await tx<DashboardData["review"]>`
       select reference, customer_name as "customerName", review_reason as reason, amount_cents as "amountCents", updated_at as "updatedAt"
         from public.bookings where status = 'needs_review'
@@ -73,7 +69,7 @@ export async function loadDashboard(user: CurrentUser): Promise<DashboardData> {
         from public.payment_events`;
     return {
       collections: summarizeCollections(money),
-      byStatus,
+      byStatus: breakdownByStatus(money),
       review,
       events: events!,
       activity: await recentActivity(tx, 8),
