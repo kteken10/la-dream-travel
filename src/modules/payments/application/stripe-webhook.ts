@@ -1,9 +1,10 @@
 import "server-only";
 import type Stripe from "stripe";
 import { db, type Sql } from "@/shared/db";
-import type { PaymentEventResult } from "../domain/gateway";
-import { fromStripeEvent } from "../infrastructure/stripe-gateway";
+import { asUuid, type PaymentEventResult } from "../domain/gateway";
+import { fromStripeEvent, refundOutcome } from "../infrastructure/stripe-gateway";
 import { applyPaymentEvent, shouldFulfill } from "./payments";
+import { applyRefundOutcome } from "./refunds";
 
 export type WebhookResponse = { status: number; body: Record<string, unknown> };
 
@@ -32,5 +33,20 @@ export async function handleStripeWebhook(
     return { status: 500, body: { error: "Traitement impossible, la notification sera renvoyée" } };
   }
   if (shouldFulfill(result)) deps.onPaid?.(result.bookingId!);
+
+  // Remboursement conclu plus tard par Stripe (demande restée « en cours ») : appliqué une seule fois.
+  if (!result.duplicate && (event.type === "refund.updated" || event.type === "refund.failed")) {
+    const refund = event.data.object as Stripe.Refund;
+    const refundId = asUuid(refund.metadata?.refund_id);
+    const outcome = refundOutcome(refund);
+    if (refundId && outcome.status !== "pending") {
+      try {
+        await applyRefundOutcome(refundId, outcome, { type: "provider", reason: `Stripe · ${event.type}` }, deps.sql ?? db());
+      } catch (error) {
+        console.error(`[webhook ${event.id}] remboursement non appliqué`, error);
+        return { status: 500, body: { error: "Traitement impossible, la notification sera renvoyée" } };
+      }
+    }
+  }
   return { status: 200, body: { received: true, outcome: result.outcome, duplicate: result.duplicate } };
 }

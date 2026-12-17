@@ -95,3 +95,19 @@ flowchart LR
 - **Traitement fiscal simplifié** : la TVA n'est pas détaillée. Le prix du billet et les frais de service apparaissent sur des lignes distinctes, en référence au régime particulier des agences de voyages (TVA sur la marge). Ce point est **à valider par un expert-comptable** avant tout usage réel.
 - **Mentions légales** : les mentions de l'émetteur sont celles d'une entité de démonstration. Chaque document porte la mention « Document de démonstration, sans valeur comptable ».
 - **Évolution prévue** : export au format de facture électronique Factur-X, pour les échanges entre entreprises.
+
+## 6.10 Mise en œuvre et preuves
+
+| Exigence | Où | Prouvé par (tests/integration/invoicing.test.ts) |
+|---|---|---|
+| R-FACT-1, sans trou ni doublon | `app.emit_document` : ligne de `document_counters` verrouillée dans la transaction ; déclencheur qui interdit au compteur de reculer, sauter ou disparaître | « 20 paiements simultanés reçoivent 20 numéros consécutifs », « une émission annulée ne consomme pas de numéro », « refuse de faire reculer ou sauter le compteur » |
+| R-FACT-2, immuable | déclencheurs `invoices_immutable`, `invoice_lines_immutable` (+ `TRUNCATE`), privilèges retirés à `authenticated` et `service_role`, empreinte chaînée vérifiée par `app.verify_invoice_chain` | « refuse toute modification… même au propriétaire », « retire l'écriture aux rôles applicatifs », « détecte une altération faite en contournant les déclencheurs » |
+| R-FACT-3, avoirs plafonnés | `app.issue_credit_note` (verrou de la facture d'origine) ; `app.complete_refund` émet l'avoir de la part facturée qui n'est plus encaissée | « un remboursement partiel émet un avoir… », « le cumul des avoirs ne dépasse jamais le facturé », « rembourser un double encaissement n'émet pas d'avoir » |
+| R-FACT-4, traçabilité | `audit_logs` (`invoice.issued`, `credit_note.issued`, `invoice.chain_verified`, `refund.*`), colonne `cause`, auteur et motif ; `domain_events` pour la comptabilité | « émet la facture dans la même transaction… », « corrige une facture par un avoir total puis une facture de remplacement » |
+| R-FACT-5, rapprochement | `app.booking_ledger` ; fiche réservation (encaissé net / facturé net) ; page « Factures et avoirs » (écarts) | « un remboursement partiel… » (grand livre), tests unitaires de `reconcile` |
+
+**Remboursements.** `app.begin_refund` verrouille le paiement et réserve le montant (demandes en cours comprises) ; le prestataire est appelé hors transaction avec une clé d'idempotence propre à la demande ; `app.complete_refund` applique sa réponse une seule fois. Une réponse perdue laisse la demande « en cours » et la relance réutilise la même clé (test « une réponse perdue laisse la demande en cours »). Avec Stripe, une demande restée en attente est conclue par la notification `refund.updated` ou `refund.failed`.
+
+**Décision d'un agent.** Sur une réservation « À vérifier », `app.accept_review` règle et facture uniquement si l'encaissé net égale le montant attendu ; sinon l'écart doit d'abord être remboursé. Rôles : un agent valide, seul l'administrateur plateforme rembourse ou corrige une facture (`src/modules/access/permissions.ts`).
+
+**Reprise.** Les réservations déjà réglées avant la mise en place de la facturation reçoivent leur facture à la migration, avec la cause « Reprise de l'existant ».

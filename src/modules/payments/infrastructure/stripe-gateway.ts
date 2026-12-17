@@ -1,7 +1,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { serverEnv } from "@/shared/env";
-import { asUuid, translateDecline, type PaymentEvent, type PaymentGateway } from "../domain/gateway";
+import { asUuid, translateDecline, type PaymentEvent, type PaymentGateway, type RefundOutcome } from "../domain/gateway";
 
 let client: Stripe | undefined;
 
@@ -50,7 +50,27 @@ export function createStripeGateway(stripe: Stripe = stripeClient()): PaymentGat
       const session = await stripe.checkout.sessions.retrieve(sessionId);
       if (session.status === "open") await stripe.checkout.sessions.expire(sessionId);
     },
+    async refund(r) {
+      const refund = await stripe.refunds.create(
+        {
+          payment_intent: r.paymentIntentId,
+          amount: r.amountCents,
+          metadata: { refund_id: r.refundId, booking_id: r.bookingId },
+        },
+        { idempotencyKey: r.idempotencyKey },
+      );
+      return refundOutcome(refund);
+    },
   };
+}
+
+/** Statut d'un remboursement Stripe, tel que la base l'applique. */
+export function refundOutcome(refund: Stripe.Refund): RefundOutcome {
+  if (refund.status === "succeeded") return { status: "succeeded", providerRefundId: refund.id };
+  if (refund.status === "failed" || refund.status === "canceled") {
+    return { status: "failed", providerRefundId: refund.id, reason: refund.failure_reason ? `Refusé par Stripe (${refund.failure_reason})` : "Refusé par Stripe" };
+  }
+  return { status: "pending", providerRefundId: refund.id };
 }
 
 const paymentIntentId = (value: string | Stripe.PaymentIntent | null) => (typeof value === "string" ? value : value?.id ?? null);
@@ -83,6 +103,19 @@ export function fromStripeEvent(event: Stripe.Event): PaymentEvent {
       amountCents: event.type === "payment_intent.succeeded" ? pi.amount_received : pi.amount,
       currency: pi.currency,
       failureReason: event.type === "payment_intent.payment_failed" ? translateDecline(pi.last_payment_error) : null,
+    };
+  }
+  if (event.type.startsWith("refund.")) {
+    const refund = object as Stripe.Refund;
+    return {
+      ...base,
+      bookingId: asUuid(refund.metadata?.booking_id),
+      bookingReference: null,
+      sessionId: null,
+      paymentIntentId: paymentIntentId(refund.payment_intent),
+      amountCents: refund.amount,
+      currency: refund.currency,
+      failureReason: null,
     };
   }
   return { ...base, bookingId: null, bookingReference: null, sessionId: null, paymentIntentId: null, amountCents: null, currency: null, failureReason: null };

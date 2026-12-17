@@ -29,6 +29,9 @@ export const permissionMatrix = {
   "payments.reconcile": AGENCY,
   "payments.refund": ["platform_admin"],
   "bookings.resolve_review": AGENCY,
+  "invoices.read": AGENCY,
+  "invoices.verify": AGENCY,
+  "invoices.correct": ["platform_admin"],
   "pricing.update": ["platform_admin"],
   "organizations.create": ["platform_admin"],
 } as const satisfies Record<string, readonly Role[]>;

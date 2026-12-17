@@ -244,6 +244,7 @@ export async function loadBookingDetail(user: CurrentUser, reference: string): P
         left join public.profiles p on p.id = a.actor_id
        where (a.entity_type = 'booking' and a.entity_id = ${booking.id})
           or (a.entity_type = 'payment' and a.entity_id in (select id from public.payments where booking_id = ${booking.id}))
+          or (a.entity_type = 'refund' and a.entity_id in (select id from public.refunds where booking_id = ${booking.id}))
        order by a.occurred_at desc, a.id desc`;
     return { ...booking, passengers, payments, events, history };
   });

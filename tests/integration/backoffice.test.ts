@@ -96,6 +96,6 @@ describe("laboratoire de paiement (simulateur)", () => {
   it("affiche un écart de montant en euros, pas en centimes", async () => {
     const [row] = await sql`
       select review_reason from public.bookings where customer_name = 'Laboratoire · scénario 4' order by created_at desc limit 1`;
-    expect(row!.review_reason).toBe("Montant reçu 400,00 EUR, attendu 450,00 EUR");
+    expect(row!.review_reason).toBe("Montant reçu 400,00\u00a0€, attendu 450,00\u00a0€");
   });
 });

@@ -15,5 +15,9 @@ export function createSimulatorGateway(): PaymentGateway {
       return { sessionId, url: `/paiement-simule/${sessionId}`, expiresAt: new Date(Date.now() + 30 * 60_000) };
     },
     async expireCheckout() {},
+    async refund(r) {
+      // Même clé, même identifiant : une demande rejouée désigne le même remboursement.
+      return { status: "succeeded", providerRefundId: `sim_re_${r.refundId.replaceAll("-", "")}` };
+    },
   };
 }

@@ -28,4 +28,29 @@ describe("describeAudit", () => {
     const d = describeAudit({ action: "booking.price_accepted", entityType: "booking", fromStatus: null, toStatus: null, data: { from_cents: 43_000, to_cents: 49_500 } });
     expect(d.detail).toBe(`${formatMoney(43_000)} → ${formatMoney(49_500)}`);
   });
+
+  it("décrit l'émission d'une facture et d'un avoir avec leur numéro, montant et motif", () => {
+    const invoice = describeAudit({ action: "invoice.issued", entityType: "booking", fromStatus: null, toStatus: null, data: { number: "F-2026-000042", total_cents: 49_500, cause: "payment" } });
+    expect(invoice).toEqual({ title: "Facture F-2026-000042 émise", detail: formatMoney(49_500) });
+    const credit = describeAudit({
+      action: "credit_note.issued",
+      entityType: "booking",
+      fromStatus: null,
+      toStatus: null,
+      data: { number: "AV-2026-000003", corrects: "F-2026-000042", total_cents: 10_000, reason: "Geste commercial" },
+    });
+    expect(credit).toEqual({ title: "Avoir AV-2026-000003 émis sur F-2026-000042", detail: `${formatMoney(10_000)} · Geste commercial` });
+  });
+
+  it("signale une chaîne de documents rompue", () => {
+    const d = describeAudit({
+      action: "invoice.chain_verified",
+      entityType: "invoice_chain",
+      fromStatus: null,
+      toStatus: null,
+      data: { chains: [{ series: "F", year: 2026, documents: 17, valid: true }, { series: "AV", year: 2026, documents: 2, valid: false }] },
+    });
+    expect(d.title).toBe("Anomalie détectée dans les factures");
+    expect(d.detail).toBe("F-2026 : 17 documents · AV-2026 : 2 documents (chaîne rompue)");
+  });
 });

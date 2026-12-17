@@ -19,12 +19,28 @@ export type CheckoutRequest = {
 
 export type CheckoutSession = { sessionId: string; url: string; expiresAt: Date };
 
+export type RefundRequest = {
+  refundId: string;
+  bookingId: string;
+  paymentIntentId: string;
+  amountCents: number;
+  /** Rejouer la même demande avec la même clé ne rembourse jamais deux fois. */
+  idempotencyKey: string;
+};
+
+/** « pending » : le prestataire n'a pas encore conclu ; sa notification le fera. */
+export type RefundOutcome =
+  | { status: "succeeded"; providerRefundId: string }
+  | { status: "pending"; providerRefundId: string }
+  | { status: "failed"; providerRefundId: string | null; reason: string };
+
 export interface PaymentGateway {
   readonly id: GatewayId;
   readonly label: string;
   createCheckout(request: CheckoutRequest): Promise<CheckoutSession>;
   /** Ferme une session remplacée par une nouvelle tentative (aucun double paiement possible). */
   expireCheckout(sessionId: string): Promise<void>;
+  refund(request: RefundRequest): Promise<RefundOutcome>;
 }
 
 /** Notification normalisée, quel que soit le prestataire : c'est ce que la base applique. */

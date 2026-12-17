@@ -89,6 +89,34 @@ export function describeAudit(row: AuditRow): { title: string; detail: string | 
       return { title: "Lien de paiement créé", detail: reason };
     case "pricing.updated":
       return { title: "Marge commerciale modifiée", detail: reason };
+    case "invoice.issued": {
+      const replaces = str(row.data.replaces);
+      return {
+        title: `Facture ${str(row.data.number) ?? ""} émise`.replace("  ", " "),
+        detail: [num(row.data.total_cents) !== null ? formatMoney(num(row.data.total_cents)!) : null, replaces ? `remplace ${replaces}` : null, str(row.data.reason)]
+          .filter(Boolean)
+          .join(" · ") || null,
+      };
+    }
+    case "credit_note.issued":
+      return {
+        title: `Avoir ${str(row.data.number) ?? ""} émis${str(row.data.corrects) ? ` sur ${str(row.data.corrects)}` : ""}`,
+        detail: [num(row.data.total_cents) !== null ? formatMoney(num(row.data.total_cents)!) : null, str(row.data.reason)].filter(Boolean).join(" · ") || null,
+      };
+    case "invoice.chain_verified": {
+      const chains = Array.isArray(row.data.chains) ? (row.data.chains as { series?: string; year?: number; documents?: number; valid?: boolean }[]) : [];
+      return {
+        title: chains.every((c) => c.valid) ? "Intégrité des factures vérifiée" : "Anomalie détectée dans les factures",
+        detail: chains.map((c) => `${c.series}-${c.year} : ${c.documents} document${c.documents === 1 ? "" : "s"}${c.valid ? "" : " (chaîne rompue)"}`).join(" · ") || null,
+      };
+    }
+    case "refund.created":
+      return { title: "Remboursement demandé", detail: reason };
+    case "refund.status_changed":
+      return {
+        title: row.toStatus === "succeeded" ? "Remboursement confirmé par le prestataire" : row.toStatus === "failed" ? "Remboursement refusé" : "Remboursement mis à jour",
+        detail: reason,
+      };
     default:
       return { title: row.action, detail: reason };
   }
@@ -102,6 +130,8 @@ export const eventTypeLabels: Record<string, string> = {
   "payment_intent.payment_failed": "Paiement refusé",
   "payment_intent.processing": "Paiement en cours de traitement",
   "charge.refunded": "Remboursement effectué",
+  "refund.updated": "Remboursement mis à jour",
+  "refund.failed": "Remboursement refusé",
 };
 
 export const providerLabels: Record<string, string> = { stripe: "Stripe (mode test)", simulator: "Simulateur" };
