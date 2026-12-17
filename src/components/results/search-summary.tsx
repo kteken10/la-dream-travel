@@ -26,15 +26,16 @@ export function SearchSummary({ query, today, image }: { query: SearchQuery; tod
           aria-hidden
           className="absolute inset-0 -z-10 bg-[linear-gradient(95deg,rgb(9_21_50/0.88)_0%,rgb(9_21_50/0.62)_45%,rgb(9_21_50/0.25)_100%)]"
         />
-        <div className="mx-auto flex h-full w-full max-w-7xl items-end justify-between gap-4 px-5 pb-7 sm:px-8 sm:pb-9 lg:px-10">
+        {/* Sur téléphone, le bouton passe en haut à droite : le trajet garde toute la largeur. */}
+        <div className="relative mx-auto flex h-full w-full max-w-7xl items-end justify-between gap-4 px-5 pb-7 sm:px-8 sm:pb-9 lg:px-10">
           <div className="min-w-0 text-white">
             <Eyebrow inverse className="mb-3">
               {query.returnDate ? "Vols aller-retour" : "Vol aller simple"}
             </Eyebrow>
-            <h1 className="flex items-center gap-3 font-display text-[30px] leading-none tracking-[-0.03em] sm:text-[44px]">
-              <span className="truncate">{cityName(query.origin)}</span>
+            <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-display text-[30px] leading-none tracking-[-0.03em] sm:flex-nowrap sm:text-[44px]">
+              <span className="min-w-0 sm:truncate">{cityName(query.origin)}</span>
               <ArrowRight className="size-6 shrink-0 text-sky" strokeWidth={2} aria-label="vers" />
-              <span className="truncate">{cityName(query.destination)}</span>
+              <span className="min-w-0 sm:truncate">{cityName(query.destination)}</span>
             </h1>
             <p className="mt-3 text-[14px] text-white/80 sm:text-[15px]">
               {formatDay(query.departureDate)}
@@ -46,7 +47,7 @@ export function SearchSummary({ query, today, image }: { query: SearchQuery; tod
             type="button"
             onClick={() => setEditing((v) => !v)}
             aria-expanded={editing}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-accent shadow-raised transition-colors hover:bg-sky-soft [&_svg]:size-4"
+            className="absolute top-5 right-5 inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-white px-3.5 text-[14px] font-semibold text-accent shadow-raised transition-colors hover:bg-sky-soft sm:static sm:h-10 sm:px-4 [&_svg]:size-4"
           >
             {editing ? <X aria-hidden /> : <PencilLine aria-hidden />}
             <span className="hidden sm:inline">{editing ? "Fermer" : "Modifier la recherche"}</span>
