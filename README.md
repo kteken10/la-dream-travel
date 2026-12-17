@@ -7,7 +7,7 @@ Plateforme de réservation de vols réalisée pour le test technique « Dévelop
 
 **Démo en ligne : https://travel.dissangkevin.work**
 
-> Aucun paiement réel n'est possible : Stripe ne fonctionne qu'en mode test, et les clés live sont refusées au démarrage. Tant que Stripe ou Duffel ne sont pas branchés sur un environnement, un bandeau l'indique, et ce sont le simulateur de paiement et le fournisseur de vols de démonstration qui répondent.
+> Aucun paiement réel n'est possible : Stripe ne fonctionne qu'en mode test, et les clés live sont refusées au démarrage. Sur la démo en ligne, **Stripe (mode test) et Duffel (mode test) sont branchés** : les vols viennent de l'API Duffel et du fournisseur de démonstration, et le paiement se fait sur la page Stripe. Carte de test acceptée : `4242 4242 4242 4242`, carte refusée (fonds insuffisants) : `4000 0000 0000 9995`, avec une date future et un CVC quelconques. Sans clé, en local par exemple, un bandeau l'indique, et ce sont le simulateur de paiement et les vols de démonstration qui répondent.
 
 ![Accueil](docs/captures/01-accueil.png)
 
@@ -38,10 +38,11 @@ Mot de passe commun : **`LaDream-Demo-2026`**. La page de connexion les propose 
 
 ## Parcours conseillé (5 minutes)
 
-1. **Le cas imposé.** Cherchez Paris → Lisbonne, choisissez le vol **X1 430** à 430 € et remplissez les voyageurs. À la vérification, la compagnie annonce 495 € : acceptez, payez avec le simulateur, puis retrouvez la réservation dans *Ma réservation*.
-2. **Un vol complet.** Paris → Rome, vol **X2 412** : il est complet à la vérification. Choisissez un autre vol sans ressaisir les voyageurs, refusez le premier paiement, puis réessayez.
-3. **L'espace agence** (`admin@ladream.example`). Les indicateurs s'équilibrent (total = encaissé + reste à encaisser − trop-perçu). Le *Laboratoire de paiement* rejoue les 6 scénarios. Un remboursement partiel émet un avoir.
-4. **L'espace entreprise** (`manager@horizon.example`). Approuvez DV-0002. DV-0003 dépasse le plafond du manager : seul l'administrateur de l'entreprise peut décider. Connectez-vous ensuite en `admin@nordlys.example` et ouvrez `/entreprise/demandes/DV-0002` : la page est introuvable.
+1. **Un vol réel.** Cherchez Paris → Lisbonne : les offres Duffel (mode test) et celles de démonstration sont fusionnées et triées par prix. Choisissez un vol Duffel, payez sur la page Stripe avec la carte `4242 4242 4242 4242` : le billet est émis chez Duffel (commande de test) et la confirmation affiche le code de réservation de la compagnie.
+2. **Le cas imposé.** Même recherche. Les vols de démonstration sont plus chers que les vols Duffel : ouvrez *Filtres* > *Compagnies* > **Azur Démo**, puis choisissez le vol **X1 430** à 430 €. À la vérification, la compagnie annonce 495 € : acceptez, payez 495 € sur la page Stripe, puis retrouvez la réservation dans *Ma réservation*.
+3. **Un vol complet.** Paris → Rome, filtre *Compagnies* > **Brise Démo**, vol **X2 412** : il est complet à la vérification. Choisissez un autre vol sans ressaisir les voyageurs. Sur la page Stripe, la carte `4000 0000 0000 9995` est refusée (la réservation passe « Paiement échoué ») ; réessayez avec `4242 4242 4242 4242`.
+4. **L'espace agence** (`admin@ladream.example`). Les indicateurs s'équilibrent (total = encaissé + reste à encaisser − trop-perçu). Le *Laboratoire de paiement* rejoue les 6 scénarios. Un remboursement partiel émet un avoir.
+5. **L'espace entreprise** (`manager@horizon.example`). Approuvez DV-0002. DV-0003 dépasse le plafond du manager : seul l'administrateur de l'entreprise peut décider. Connectez-vous ensuite en `admin@nordlys.example` et ouvrez `/entreprise/demandes/DV-0002` : la page est introuvable.
 
 ## Captures d'écran
 
@@ -81,7 +82,7 @@ Toutes les variables sont décrites dans [.env.example](.env.example). La mise e
 
 | Commande | Contenu | Résultat |
 |---|---|---|
-| `npm run test` | Unitaires : marge et arrondis, fusion et tri des offres, machines à états, permissions, schémas, équilibre du tableau de bord (environ 300 cas générés), configuration | 438 réussis |
+| `npm run test` | Unitaires : marge et arrondis, fusion et tri des offres, machines à états, permissions, schémas, équilibre du tableau de bord (environ 300 cas générés), configuration | 440 réussis |
 | `npm run test:integration` | Sur un vrai PostgreSQL recréé à chaque exécution : les 6 scénarios de paiement, concurrence, signature Stripe, numérotation des factures (20 émissions simultanées numérotées de 1 à 20), immutabilité, avoirs, isolation B2B | 65 réussis |
 | `npm run test:e2e` | Playwright, sur un build de production et une base `travel_e2e` dédiée : parcours invité 430 → 495 € (ordinateur et mobile), vol complet puis paiement refusé et réessayé, espace agence, espace entreprise | 9 réussis |
 | `npm run verify` | Types, lint, tests unitaires et d'intégration | |
@@ -134,7 +135,7 @@ Le détail est dans [docs/05](docs/05-securite-roles-permissions.md).
 
 ## Non terminé et limites connues
 
-- **Stripe et Duffel réels n'ont pas encore été exercés de bout en bout.** Leur code est écrit, et la vérification de signature Stripe est testée avec le SDK officiel, mais les parcours complets ont été validés avec le simulateur et le fournisseur de démonstration. Sans jeton Duffel, **un seul fournisseur répond** (la démonstration) ; l'interface le signale.
+- **Stripe et Duffel en mode test uniquement** : aucun billet ni paiement réel. Les deux ont été exercés de bout en bout sur la démo en ligne (voir [docs/09 §9.4](docs/09-deploiement.md)). La page de paiement Stripe est hébergée par Stripe ; sur téléphone, elle suit la mise en page de Stripe.
 - **Invitations de membres B2B** : non réalisées. La conception prévue est décrite dans [docs/05](docs/05-securite-roles-permissions.md).
 - **Code HTTP des pages introuvables** : dans les espaces connectés, elles répondent 200 au lieu de 404, à cause du rendu en streaming de Next.js. Le contenu affiché ne révèle rien et la page n'est pas indexée.
 - **Statut des voyages de démonstration** : les voyages d'entreprise déjà payés restent « Payée » et non « Confirmée », car le script de démonstration n'émet pas de billet.

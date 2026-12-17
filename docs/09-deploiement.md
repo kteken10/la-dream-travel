@@ -7,8 +7,8 @@
 | Application | **Vercel** (plan gratuit), région `dub1` (Dublin, fixée par `vercel.json`) | Next.js 16 pris en charge tel quel (Cache Components, `proxy.ts`, `after()`), sans adaptateur. Déploiement à chaque push sur `main`. |
 | Base de données | **Supabase**, projet dédié, région *West EU (Ireland)* | Même région que les fonctions Vercel : quelques millisecondes par requête SQL. |
 | Adresse | `https://travel.dissangkevin.work`, domaine géré chez **Cloudflare** | Le domaine reste chez Cloudflare ; un enregistrement CNAME désigne Vercel. |
-| Paiements | **Stripe en mode test** (facultatif) | Sans clé Stripe, la démo utilise le simulateur de paiement, signalé comme tel dans le bandeau. |
-| Vols | **Duffel en mode test** (facultatif) + fournisseur de démonstration | Sans jeton Duffel, seuls les vols de démonstration, étiquetés « Démo », sont proposés. |
+| Paiements | **Stripe en mode test**, compte dédié à la démo | La page de paiement porte la marque L.A Dream Travel, fixée à chaque session de paiement (`branding_settings`) : elle ne dépend pas des réglages du compte Stripe. Sans clé Stripe, la démo utilise le simulateur de paiement, signalé comme tel dans le bandeau. |
+| Vols | **Duffel en mode test** + fournisseur de démonstration | Sans jeton Duffel, seuls les vols de démonstration, étiquetés « Démo », sont proposés. |
 
 **Alternative écartée : Cloudflare Workers.** Next.js n'y fonctionne qu'à travers l'adaptateur OpenNext :
 
@@ -45,7 +45,7 @@ Aucune valeur n'est versionnée. En local, `scripts/set-secrets.ps1` les range d
 | 6 | Avec Stripe : Stripe (mode test) > *Developers* > *Webhooks* > endpoint `https://travel.dissangkevin.work/api/webhooks/stripe`, évènements `checkout.session.completed`, `checkout.session.expired`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.processing`, `refund.updated`, `refund.failed`. Copier le secret `whsec_…` dans Vercel, puis redéployer. | Propriétaire ou développeur |
 | 7 | Recette en ligne : parcours invité avec le prix qui passe de 430 € à 495 €, les 6 scénarios du laboratoire de paiement, l'approbation B2B, une facture puis un avoir. | Développeur |
 
-## 9.4 État de la démo (17 décembre 2026)
+## 9.4 État de la démo (17 décembre 2026, 21 h)
 
 | Élément | État |
 |---|---|
@@ -53,15 +53,19 @@ Aucune valeur n'est versionnée. En local, `scripts/set-secrets.ps1` les range d
 | Application | Vercel, région `dub1`, déployée à chaque push sur `main` |
 | Base | Supabase `eu-west-1`, 11 migrations appliquées, données de démonstration chargées. RLS active sur les 18 tables publiques ; aucune n'est lisible sans connexion. |
 | DNS | Cloudflare : `CNAME travel` vers la cible Vercel, proxy désactivé (DNS only) |
-| Paiement et vols | **Simulateur et fournisseur de démonstration** : les clés Stripe et Duffel de test ne sont pas encore configurées. La route `/api/webhooks/stripe` répond 503 tant que Stripe ne l'est pas. |
+| Paiement | **Stripe en mode test**. Webhook `https://travel.dissangkevin.work/api/webhooks/stripe` créé par l'API Stripe, version d'API `2026-11-18.endive` (celle du SDK), avec les 7 évènements de l'étape 6. Clé et secret du webhook rangés dans Vercel en valeurs sensibles. |
+| Vols | **Duffel en mode test** et fournisseur de démonstration, interrogés en parallèle. Jeton rangé dans Vercel en valeur sensible. |
 
-Recette faite en ligne, dans un navigateur :
-- parcours invité 430 → 495 € jusqu'à la confirmation, puis réservation retrouvée par référence et email, sur ordinateur et sur mobile ;
-- résultats triés par prix ;
-- indicateurs de l'agence équilibrés ;
-- approbation bloquée au-delà du plafond ;
-- isolation entre entreprises ;
-- back-office redirigé vers la connexion sans session.
+Recette faite en ligne, dans un navigateur, avec Stripe et Duffel branchés :
+- **les 6 scénarios du laboratoire de paiement**, conformes, avec de vrais PaymentIntents de test et les notifications envoyées par Stripe au webhook de production ;
+- **un vol Duffel réel** (Transavia, Paris → Lisbonne) payé sur la page Stripe : notification reçue, billet émis chez Duffel (commande de test), réservation confirmée ;
+- **le cas imposé 430 → 495 €** : changement de prix annoncé, accepté, puis 495 € payés sur la page Stripe ; sur mobile, vérifié jusqu'à l'ouverture de la page Stripe à 495 € ;
+- **un remboursement partiel** de 20 € : remboursement Stripe réussi, avoir émis ;
+- résultats des deux fournisseurs fusionnés et triés par prix ; filtres « Azur Démo » et « Brise Démo » pour retrouver les vols de démonstration ;
+- sur téléphone (402 px, moteur de Safari) : aucun champ sous 16 px et aucune page qui glisse de côté ;
+- lors de la première recette, avant le branchement de Stripe et Duffel : indicateurs de l'agence équilibrés, approbation bloquée au-delà du plafond, isolation entre entreprises, back-office redirigé vers la connexion sans session.
+
+En local, avec la Stripe CLI : carte refusée puis acceptée dans la même session de paiement, et paiement d'une demande d'entreprise approuvée (facture au nom de l'entreprise).
 
 Durcissement possible : l'application n'utilise pas l'API de données de Supabase (PostgREST). Elle peut être désactivée dans Supabase, ce qui retire un point d'entrée inutile. Aujourd'hui, elle ne donne de toute façon accès qu'à ce que la RLS autorise.
 
