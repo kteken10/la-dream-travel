@@ -64,7 +64,7 @@ describe("4. montant différent de celui attendu", () => {
     const b = await createBooking({ amountCents: 78_000 });
     const r = await applyEvent({ eventId: `evt_${uid()}`, type: "payment_intent.succeeded", reference: b.reference, paymentIntentId: `pi_${uid()}`, amountCents: 70_000 });
     expect(r).toMatchObject({ outcome: "mismatch", booking_status: "needs_review" });
-    expect((await bookingStatus(b.id)).review_reason).toBe("Montant reçu 70000 EUR, attendu 78000 EUR");
+    expect((await bookingStatus(b.id)).review_reason).toBe("Montant reçu 700,00 EUR, attendu 780,00 EUR");
     // L'argent reçu est quand même enregistré, comme paiement externe
     const [payment] = await sql`select source, status, amount_received_cents from public.payments where booking_id = ${b.id}`;
     expect(payment).toMatchObject({ source: "external", status: "succeeded", amount_received_cents: 70_000 });
