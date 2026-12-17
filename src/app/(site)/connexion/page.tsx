@@ -6,7 +6,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 import { Eyebrow } from "@/components/brand/signature";
 import { Photo, PhotoCredit } from "@/components/media/photo";
 import { Container, Skeleton } from "@/components/ui/surfaces";
-import { DEMO_PASSWORD, demoAccounts } from "@/content/demo-accounts";
+import { DEMO_PASSWORD, demoAccounts, demoOrgName } from "@/content/demo-accounts";
 import { curatedImage } from "@/content/images";
 import { homePathFor, roleLabels, safeNextPath } from "@/modules/access/permissions";
 import { currentUser } from "@/modules/auth";
@@ -61,12 +61,14 @@ async function SignIn({ searchParams }: Pick<PageProps<"/connexion">, "searchPar
   const demo = serverEnv().SHOW_DEMO_ACCOUNTS
     ? {
         password: DEMO_PASSWORD,
-        accounts: demoAccounts.map((a) => ({
-          email: a.email,
-          fullName: a.fullName,
-          roleLabel: roleLabels[a.platformRole ?? a.org!.role],
-          scope: a.platformRole ? "Agence" : a.org!.slug,
-        })),
+        accounts: demoAccounts
+          .filter((a) => a.listed)
+          .map((a) => ({
+            email: a.email,
+            fullName: a.fullName,
+            roleLabel: roleLabels[a.platformRole ?? a.org!.role],
+            scope: a.platformRole ? "L.A Dream Travel" : demoOrgName(a.org!.slug),
+          })),
       }
     : null;
   return <SignInForm next={next} demo={demo} />;

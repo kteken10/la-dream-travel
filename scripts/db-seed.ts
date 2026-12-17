@@ -7,6 +7,7 @@ import path from "node:path";
 import postgres from "postgres";
 import { DEMO_PASSWORD, demoAccounts, type DemoAccount } from "../src/content/demo-accounts";
 import { loadLocalEnv } from "./lib/env";
+import { seedCompanies } from "./lib/seed-companies";
 
 /** Réservations fournies par l'énoncé de l'exercice 2. */
 const testBookings = [
@@ -60,6 +61,7 @@ export async function seed(databaseUrl: string, opts: { quiet?: boolean } = {}) 
         log(inserted.length ? `  réservation ${b.reference} créée` : `  réservation ${b.reference} déjà présente`);
       }
     });
+    await seedCompanies(sql, log);
   } finally {
     await sql.end();
   }
