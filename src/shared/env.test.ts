@@ -14,6 +14,13 @@ describe("configuration serveur", () => {
     expect(parseServerEnv({ ...base, ...keys })).toMatchObject(keys);
   });
 
+  it("traite une variable vide comme absente (fichier .env.example copié tel quel)", () => {
+    const env = parseServerEnv({ ...base, STRIPE_SECRET_KEY: "", STRIPE_WEBHOOK_SECRET: "", DUFFEL_ACCESS_TOKEN: "", APP_URL: "" });
+    expect(env.STRIPE_SECRET_KEY).toBeUndefined();
+    expect(env.DUFFEL_ACCESS_TOKEN).toBeUndefined();
+    expect(env.APP_URL).toBe("http://localhost:3000");
+  });
+
   it("FORCE_DEMO_PROVIDERS ignore Stripe et Duffel, même configurés", () => {
     const env = parseServerEnv({ ...base, ...keys, FORCE_DEMO_PROVIDERS: "true" });
     expect(env.STRIPE_SECRET_KEY).toBeUndefined();

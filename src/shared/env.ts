@@ -47,9 +47,9 @@ export function serverEnv(): ServerEnv {
   return cached;
 }
 
-/** Valide un jeu de variables (exporté pour les tests). */
+/** Valide un jeu de variables (exporté pour les tests). Une variable vide (« KEY= ») vaut une variable absente. */
 export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
-  const parsed = schema.safeParse(source);
+  const parsed = schema.safeParse(Object.fromEntries(Object.entries(source).filter(([, value]) => value !== "")));
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join(".")} : ${i.message}`).join("\n");
     throw new Error(`Configuration invalide :\n${issues}`);
