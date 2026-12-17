@@ -24,6 +24,8 @@ const schema = z.object({
   APP_URL: z.url().default("http://localhost:3000"),
   GUEST_ACCESS_SECRET: z.string().min(32, "GUEST_ACCESS_SECRET : 32 caractères au moins"),
   PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(8000),
+  /** Affiche les comptes de démonstration sur la page de connexion (instance de démonstration). */
+  SHOW_DEMO_ACCOUNTS: z.stringbool().default(true),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

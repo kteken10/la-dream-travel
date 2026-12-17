@@ -35,9 +35,11 @@ type FieldProps = {
   /** Le contrôle (Input, Select, Textarea…) : il reçoit id, aria-invalid et aria-describedby. */
   children: ReactElement<Record<string, unknown>>;
   optional?: boolean;
+  /** Élément placé au bout du champ (bouton afficher/masquer…), sans s'interposer entre l'étiquette et le contrôle. */
+  trailing?: ReactNode;
 };
 
-export function Field({ label, hint, error, className, children, optional }: FieldProps) {
+export function Field({ label, hint, error, className, children, optional, trailing }: FieldProps) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -57,7 +59,14 @@ export function Field({ label, hint, error, className, children, optional }: Fie
         {label}
         {optional && <span className="ml-1 font-normal text-ink-3">(facultatif)</span>}
       </label>
-      {control}
+      {trailing ? (
+        <div className="relative">
+          {control}
+          <div className="absolute top-1/2 right-1.5 -translate-y-1/2">{trailing}</div>
+        </div>
+      ) : (
+        control
+      )}
       {hint && !error && (
         <p id={hintId} className="text-[13px] text-ink-3">
           {hint}
