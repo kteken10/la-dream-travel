@@ -32,7 +32,7 @@ async function FlightsContent({ searchParams }: { searchParams: PageProps<"/vols
       <Container className="flex flex-col gap-6 py-10">
         <PageHeader eyebrow="Recherche" title="Précisez votre recherche" />
         <Alert tone="warning" title="Certains critères manquent ou ne sont pas valides">
-          {[...new Set(parsed.error.issues.map((i) => i.message))].join(" · ")}
+          {firstIssuePerField(parsed.error.issues).join(" · ")}
         </Alert>
         <div className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
           <SearchForm today={today} />
@@ -69,6 +69,16 @@ async function SearchResults({ query }: { query: SearchQuery }) {
     );
   }
   return <ResultsView result={result} />;
+}
+
+/** Un seul message par critère : « aéroport manquant » rend inutile « aéroport inconnu ». */
+function firstIssuePerField(issues: { path: PropertyKey[]; message: string }[]): string[] {
+  const seen = new Map<string, string>();
+  for (const issue of issues) {
+    const field = String(issue.path[0] ?? "");
+    if (!seen.has(field)) seen.set(field, issue.message);
+  }
+  return [...new Set(seen.values())];
 }
 
 function FlightsPageFallback() {
